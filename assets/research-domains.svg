@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="230" viewBox="0 0 960 230" role="img" aria-labelledby="title desc">
+  <title id="title">FUNDANICS research domains</title>
+  <desc id="desc">Four connected areas represented in the current research catalogue: theoretical physics, mathematical modelling, computational investigation, and astronomy.</desc>
+  <rect width="960" height="230" fill="#111820"/>
+  <path d="M120 93H840" stroke="#89939C" stroke-opacity=".48" stroke-width="1"/>
+  <g fill="#111820" stroke="#B89B62" stroke-width="1.5">
+    <circle cx="120" cy="93" r="27"/><circle cx="360" cy="93" r="27"/><circle cx="600" cy="93" r="27"/><circle cx="840" cy="93" r="27"/>
+  </g>
+  <g fill="none" stroke="#E9E5DA" stroke-opacity=".8" stroke-width="1.2">
+    <path d="M106 93c7-13 21-13 28 0-7 13-21 13-28 0Z"/><path d="M120 79v28"/>
+    <path d="M347 101l13-16 13 16M347 85h26"/>
+    <path d="M587 101l13-16 13 16M587 85h26"/><circle cx="600" cy="93" r="3" fill="#B89B62"/>
+    <circle cx="840" cy="93" r="13"/><path d="M840 72v42M819 93h42"/>
+  </g>
+  <g fill="#E9E5DA" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" text-anchor="middle">
+    <text x="120" y="148">THEORETICAL PHYSICS</text><text x="360" y="148">MATHEMATICS</text><text x="600" y="148">COMPUTATION</text><text x="840" y="148">ASTRONOMY</text>
+  </g>
+  <g fill="#89939C" font-family="Arial, Helvetica, sans-serif" font-size="11" text-anchor="middle">
+    <text x="120" y="172">models &amp; physical questions</text><text x="360" y="172">formulation &amp; consistency</text><text x="600" y="172">reproducible comparison</text><text x="840" y="172">stellar data &amp; exploration</text>
+  </g>
+  <text x="480" y="214" fill="#B89B62" font-family="Arial, Helvetica, sans-serif" font-size="10" letter-spacing="2" text-anchor="middle">AREAS REFLECT CURRENT PUBLIC PROJECTS · NOT CLAIMS OF COMPLETED RESULTS</text>
+</svg>

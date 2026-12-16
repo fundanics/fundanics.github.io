@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="280" viewBox="0 0 1200 280" role="img" aria-labelledby="title desc">
+  <title id="title">FUNDANICS — Theoretical Physics, Mathematical Modelling, Computational Science</title>
+  <desc id="desc">Minimal ivory research banner with a refined FUNDANICS wordmark, restrained gold rule, coordinate marks, and fine abstract waveforms. No spherical illustration.</desc>
+  <rect width="1200" height="280" fill="#f7f7f5"/>
+
+  <!-- quiet coordinate frame -->
+  <g fill="none" stroke="#b9a36c" stroke-width="1" opacity=".8">
+    <path d="M76 34V232M76 232H1124"/>
+    <path d="M76 66h10M76 108h10M76 150h10M76 192h10M76 232h10"/>
+    <path d="M220 226v12M400 226v12M580 226v12M760 226v12M940 226v12M1124 226v12"/>
+  </g>
+
+  <!-- wordmark -->
+  <text x="112" y="132" fill="#111820" font-family="Georgia, 'Times New Roman', serif" font-size="88" letter-spacing="10">FUNDANICS</text>
+
+  <!-- restrained identity rule -->
+  <path d="M116 158H1085" stroke="#a5a39a" stroke-width="1" opacity=".55"/>
+  <path d="M116 158H302M365 158H1085" stroke="#b9a36c" stroke-width="3"/>
+  <circle cx="334" cy="158" r="7" fill="#c29a35"/>
+
+  <text x="116" y="190" fill="#252a2e" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" letter-spacing="2.5">THEORETICAL PHYSICS  ·  MATHEMATICAL MODELLING  ·  COMPUTATIONAL SCIENCE</text>
+
+  <!-- abstract waveforms: subtle mathematical texture, not a literal physical model -->
+  <g fill="none" stroke-linecap="round">
+    <path d="M76 250C170 216 230 216 316 244S470 269 558 239S718 213 804 239S966 267 1124 220" stroke="#c29a35" stroke-width="1.6"/>
+    <path d="M76 258C170 224 230 224 316 252S470 277 558 247S718 221 804 247S966 275 1124 228" stroke="#89939c" stroke-width="1" opacity=".55"/>
+    <path d="M76 242C170 208 230 208 316 236S470 261 558 231S718 205 804 231S966 259 1124 212" stroke="#111820" stroke-width=".8" opacity=".28"/>
+  </g>
+
+  <!-- fine reference ticks -->
+  <g stroke="#b9a36c" stroke-width="1" opacity=".65">
+    <path d="M76 250v13M316 244v12M558 239v12M804 239v12M1124 220v13"/>
+  </g>
+</svg>

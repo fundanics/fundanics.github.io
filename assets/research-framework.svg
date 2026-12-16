@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="220" viewBox="0 0 960 220" role="img" aria-labelledby="title desc">
+  <title id="title">Research framework</title>
+  <desc id="desc">Six connected stages: established knowledge, mathematical formulation, hypothesis development, computational investigation, critical evaluation, and experimental verification.</desc>
+  <rect width="960" height="220" fill="#111820"/>
+  <path d="M88 94H872" stroke="#89939C" stroke-opacity=".55" stroke-width="1.5"/>
+  <g fill="#111820" stroke="#B89B62" stroke-width="2">
+    <circle cx="88" cy="94" r="9"/><circle cx="245" cy="94" r="9"/><circle cx="402" cy="94" r="9"/><circle cx="559" cy="94" r="9"/><circle cx="716" cy="94" r="9"/><circle cx="872" cy="94" r="9"/>
+  </g>
+  <g fill="#E9E5DA" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" letter-spacing="1">
+    <text x="88" y="53" text-anchor="middle">01</text><text x="245" y="53" text-anchor="middle">02</text><text x="402" y="53" text-anchor="middle">03</text><text x="559" y="53" text-anchor="middle">04</text><text x="716" y="53" text-anchor="middle">05</text><text x="872" y="53" text-anchor="middle">06</text>
+  </g>
+  <g fill="#E9E5DA" font-family="Arial, Helvetica, sans-serif" font-size="12" text-anchor="middle">
+    <text x="88" y="130"><tspan x="88">Established</tspan><tspan x="88" dy="17">knowledge</tspan></text>
+    <text x="245" y="130"><tspan x="245">Mathematical</tspan><tspan x="245" dy="17">formulation</tspan></text>
+    <text x="402" y="130"><tspan x="402">Hypothesis</tspan><tspan x="402" dy="17">development</tspan></text>
+    <text x="559" y="130"><tspan x="559">Computational</tspan><tspan x="559" dy="17">investigation</tspan></text>
+    <text x="716" y="130"><tspan x="716">Critical</tspan><tspan x="716" dy="17">evaluation</tspan></text>
+    <text x="872" y="130"><tspan x="872">Experimental</tspan><tspan x="872" dy="17">verification</tspan></text>
+  </g>
+  <text x="480" y="202" fill="#89939C" font-family="Arial, Helvetica, sans-serif" font-size="10" letter-spacing="2" text-anchor="middle">A RESEARCH PATHWAY — NOT A CLAIM THAT EVERY STAGE HAS BEEN COMPLETED</text>
+</svg>

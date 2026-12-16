@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160" role="img" aria-labelledby="title desc">
+  <title id="title">FUNDANICS research mark</title>
+  <desc id="desc">A minimal geometric mark: a central point, an orbital ellipse, and a horizontal reference axis.</desc>
+  <rect x="1" y="1" width="158" height="158" fill="#111820" stroke="#89939C" stroke-opacity=".42"/>
+  <ellipse cx="80" cy="80" rx="54" ry="25" fill="none" stroke="#B89B62" stroke-width="1.5"/>
+  <ellipse cx="80" cy="80" rx="25" ry="54" fill="none" stroke="#89939C" stroke-opacity=".85" stroke-width="1.2"/>
+  <path d="M20 80h120M80 20v120" stroke="#89939C" stroke-opacity=".4" stroke-width="1"/>
+  <circle cx="80" cy="80" r="5" fill="#E9E5DA"/>
+  <circle cx="134" cy="80" r="3" fill="#B89B62"/>
+</svg>

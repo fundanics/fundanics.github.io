@@ -1,49 +1,111 @@
-Research
-We investigate foundational questions through literature review, conceptual analysis, and mathematical exploration.
+<p align="center">
+  <img src="assets/fundanics-header.svg" alt="FUNDANICS — Scientific Research and Mathematical Exploration" width="100%">
+</p>
 
-Modeling
-We develop models with explicit assumptions, definitions, and logical structure.
+<p align="center">
+  <strong>Scientific Research · Theoretical Inquiry · Computational Investigation</strong>
+</p>
 
-Hypothesis Development
-We formulate original ideas and identify their implications, limitations, and possible tests.
+<p align="center">
+  <a href="https://ontologicalcipher.github.io/fundanics/">Research Website</a>
+  &nbsp;·&nbsp;
+  <a href="https://zenodo.org/records/24654528">Research Publication</a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/fundanics">GitHub</a>
+</p>
 
-Verification
-We distinguish established scientific knowledge from mathematical results, hypotheses, and speculation.
-
-## Research Principles
-
-- Scientific clarity and intellectual honesty
-- Explicit assumptions and definitions
-- Mathematical consistency
-- Separation of established science from new hypotheses
-- Testable predictions wherever possible
-- Transparent limitations and open questions
-
-## Research Framework
-
-Every research project should aim to identify a question, establish relevant foundations, develop a model, derive consequences, and determine what evidence could support or falsify the proposal.
+---
 
 ## About
 
-FUNDANICS is an independent theoretical research initiative founded by Kratik Sharma. It explores fundamental questions about physical reality through scientific inquiry, mathematical modeling, and original hypothesis development.
+**FUNDANICS** is an independent scientific research initiative founded by Kratik Sharma. It is dedicated to the systematic examination of questions across the physical and mathematical sciences.
 
-The initiative aims to connect theoretical ideas with clear assumptions, rigorous analysis, and pathways toward experimental verification.
+Its work brings together theoretical inquiry, mathematical formulation, computational modelling, and critical evaluation. The objective is to develop research that is clearly reasoned, technically documented, and open to examination.
 
-## Repository
+FUNDANICS maintains a broad scientific scope. Its investigations are not restricted to a single discipline or research question.
 
-This repository contains research materials, scientific documents, mathematical explorations, and related resources developed under FUNDANICS.
+## Research domains
 
-## Contact
+| Domain | Scope |
+|---|---|
+| **Theoretical Physics** | Physical principles, interactions, dynamical systems, and theoretical frameworks |
+| **Mathematics** | Mathematical structures, analytical methods, equations, and formal derivations |
+| **Computational Science** | Numerical analysis, simulation, scientific programming, and computational experiments |
+| **Astronomy & Space Sciences** | Celestial systems and quantitative investigation of cosmic scales |
+| **Complex & Natural Systems** | Patterns, emergence, system behaviour, and relationships in nature |
+| **Scientific Methods & Technology** | Research software, visualization, modelling environments, and analytical tools |
 
-GitHub: [@ontologicalcipher](https://github.com/ontologicalcipher)
+## Research methodology
 
-## Website
+FUNDANICS follows a structured approach to scientific investigation:
 
-This repository also hosts the FUNDANICS research website (plain HTML/CSS/JS, no dependencies).
+1. **Problem formulation** — define the research question and its scope.
+2. **Literature and foundations** — examine established results and relevant scientific principles.
+3. **Theoretical development** — state assumptions, define variables, and construct mathematical descriptions.
+4. **Computational investigation** — use analytical calculations, numerical methods, simulations, and available data.
+5. **Critical evaluation** — test internal consistency, examine uncertainty, and consider alternative explanations.
+6. **Verification requirements** — identify the evidence or experimental work needed to support conclusions.
 
-- `index.html` — home; `research/` (index generated from `data/research.json`), `about/`, `contact/`; also `investigations/`, `domains/`, `publications/`, `laboratory/`
-- `hypothesis/<name>/` — individual research records (FADH, FAME, SDSF, Time as Friction, Liquid Memory, Spherical Field Propulsion)
-- `hypothesis/fadh/paper/FUNDANICS_FADH.pdf` — the FADH manuscript (Zenodo DOI 10.5281/zenodo.24654528)
-- `data/research.json` — the research index: add an entry here to add a paper (see docs/DEPLOYMENT.md)
-- `tools/` — content (`content.mjs`), generator (`build.mjs`) and tests (`test.py`)
-- `docs/` — [change log](docs/CHANGES.md) and [deployment instructions](docs/DEPLOYMENT.md)
+## Research standards
+
+- Mathematical and logical consistency
+- Scientific accuracy and clarity
+- Transparent methodology
+- Reproducible computational work
+- Explicit assumptions and limitations
+- Separation of established science from hypotheses
+- Testable predictions wherever possible
+
+## Research framework
+
+Every research project should aim to identify a question, establish relevant foundations, develop a model, derive consequences, and determine what evidence could support or falsify the proposal.
+
+FUNDANICS distinguishes established scientific knowledge, mathematical results, theoretical possibilities, hypotheses, and speculation.
+
+## Repository structure
+
+This repository contains the FUNDANICS research website and its associated scientific materials.
+
+- `index.html` — homepage
+- `research/` — research repository index
+- `about/` and `contact/` — institutional information
+- `investigations/` — ongoing research investigations
+- `domains/` — scientific research domains
+- `publications/` — publication resources
+- `laboratory/` — research tools and computational environments
+- `hypothesis/` — individual research records
+- `hypothesis/fadh/paper/FUNDANICS_FADH.pdf` — FADH manuscript
+- `data/research.json` — research index data
+- `tools/` — content generator, build scripts, and tests
+- `docs/` — documentation and deployment instructions
+
+## Publications
+
+**FADH — Anesthesia for Atoms**
+
+- Zenodo record: https://zenodo.org/records/24654528
+- DOI: [10.5281/zenodo.24654528](https://doi.org/10.5281/zenodo.24654528)
+
+Other investigations remain separate from the publication repository until their research documents are ready.
+
+## Website and development
+
+The research website is built using HTML, CSS, and JavaScript.
+
+For development and deployment instructions, see:
+
+- [Deployment Guide](docs/DEPLOYMENT.md)
+- [Change Log](docs/CHANGES.md)
+
+## Contact and online presence
+
+- GitHub: [@ontologicalcipher](https://github.com/ontologicalcipher)
+- FUNDANICS: https://github.com/fundanics
+- Website: https://ontologicalcipher.github.io/fundanics/
+
+---
+
+<p align="center">
+  <strong>FUNDANICS</strong><br>
+  <sub>Scientific Research & Mathematical Exploration</sub>
+</p>
