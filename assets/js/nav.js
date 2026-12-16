@@ -127,7 +127,7 @@
       var paleGold=new T.MeshStandardMaterial({color:0xf2d18a,metalness:.72,roughness:.24});
       var bronze=new T.MeshStandardMaterial({color:0x70431d,metalness:.78,roughness:.34});
       var darkGold=new T.MeshStandardMaterial({color:0x3e2816,metalness:.66,roughness:.42});
-      var sun=new T.Group();sun.position.x=3.55;scene.add(sun);
+      var sun=new T.Group();sun.position.x=3.8;scene.add(sun);
       // Four nested volumetric corona shells, translated from the supplied Plotly surface model.
       var glowShells=[];
       var glowSpecs=[
@@ -162,7 +162,7 @@
         geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));
         geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));geo.setIndex(indices);geo.computeVertexNormals();
         var mat=new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:(spec.min+spec.max)/2,blending:T.AdditiveBlending,side:T.DoubleSide,depthWrite:false});
-        var shell=new T.Mesh(geo,mat);shell.position.x=3.55;shell.renderOrder=-10+si;scene.add(shell);
+        var shell=new T.Mesh(geo,mat);shell.position.x=3.8;shell.renderOrder=-10+si;scene.add(shell);
         glowShells.push({mesh:shell,spec:spec});
       });
       // Domed semicircular face, with a thick bevelled edge.
