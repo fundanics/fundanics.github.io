@@ -247,7 +247,7 @@
       }
       if(section.classList.contains('is-open'))animate();
     }
-    trigger.addEventListener('click',function(){setOpen(!section.classList.contains('is-open'));links.style.visibility=section.classList.contains('is-open')?'visible':'hidden';});
+    trigger.addEventListener('click',function(){setOpen(!section.classList.contains('is-open'));});
     document.addEventListener('keydown',function(e){if(e.key==='Escape'&&section.classList.contains('is-open')){setOpen(false);trigger.focus();}});
   })();
   var btn=document.getElementById('menu-btn'),nav=document.getElementById('site-nav');
