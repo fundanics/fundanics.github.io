@@ -34,7 +34,7 @@ function layout({ title, desc, depth, page, body, scripts = [], crumbs = '', ld 
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${canon}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="FUNDANICS"><meta property="og:title" content="${esc(fullTitle)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${canon}">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#070809">
 <link rel="icon" href="${r}assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="${r}assets/css/style.css">
 ${ld}</head>
