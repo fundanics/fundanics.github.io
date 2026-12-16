@@ -86,38 +86,57 @@ const rowHtml = (r, rel, hl = 3) => `<article class="row"><div class="id">${r.id
 
 // ================= HOME =================
 {
-  const presence = [
-    ['Personal GitHub', 'github.com/ontologicalcipher', GH_PERSONAL],
-    ['FUNDANICS GitHub', 'github.com/fundanics', GH_ORG],
-    ['Ontological Cipher', 'ontologicalcipher.github.io', OC_URL],
-    ['Zenodo Research', 'zenodo.org · uploads (owner account)', ZENODO_UPLOADS],
-  ];
-  const body = `<div class="dark-home">
-<section class="dark-hero wrap" aria-labelledby="h1">
-  <div class="dark-kicker">SCIENTIFIC RESEARCH PLATFORM <span>EST. 2026</span></div>
-  <div class="dark-grid">
-    <div class="dark-copy">
-      <p class="dark-index">FUNDANICS / INDEPENDENT RESEARCH</p>
-      <h1 id="h1">Exploring<br>Fundamental<br><em>Possibilities.</em></h1>
-      <p class="dark-lead">Interdisciplinary research on physics, matter, time, fields and emergent phenomena.</p>
-      <div class="dark-actions"><a class="dark-button" href="./research/">Explore Research <span>↗</span></a><a class="dark-outline" href="./about/">Our Approach</a></div>
+  const body = `<section class="dark-home">
+  <div class="wrap dark-hero">
+    <p class="dark-kicker">SCIENTIFIC RESEARCH PLATFORM <span>EST. 2026</span></p>
+    <div class="dark-grid">
+      <div class="dark-copy">
+        <p class="dark-index">FUNDANICS / INDEPENDENT RESEARCH</p>
+        <h1>Exploring<br>Fundamental<br><em>Possibilities.</em></h1>
+        <p class="dark-lead">An independent platform for investigating physics, matter, time, fields and emergent phenomena.</p>
+        <div class="dark-actions">
+          <a class="dark-button" href="./research/">Explore Research <span>↗</span></a>
+          <a class="dark-outline" href="./about/">Our Approach</a>
+        </div>
+      </div>
+      <div class="orbital-stage orbital-interactive" id="orbital-stage" aria-label="Interactive three-dimensional Earth. Drag to rotate, scroll to zoom, or use the controls." tabindex="0">
+        <div class="orbital-cross" aria-hidden="true"></div>
+        <div class="orbital-core" aria-hidden="true"><span class="core-texture"></span><span class="core-glint"></span></div>
+        <span class="orbit orbit-a" aria-hidden="true"></span><span class="orbit orbit-b" aria-hidden="true"></span><span class="orbit orbit-c" aria-hidden="true"></span>
+        <span class="orbital-node node-a" aria-hidden="true"></span><span class="orbital-node node-b" aria-hidden="true"></span><span class="orbital-node node-c" aria-hidden="true"></span>
+        <canvas class="orbital-canvas" id="orbital-canvas" aria-hidden="true"></canvas>
+        <div class="orbital-controls"><button type="button" id="orbit-reset" aria-label="Reset Earth view" title="Reset view">↺</button><button type="button" id="orbit-pause" aria-label="Pause Earth rotation" title="Pause rotation">Ⅱ</button></div>
+        <p class="orbital-hint">DRAG TO ROTATE <span>·</span> SCROLL TO ZOOM</p>
+        <div class="orbital-caption"><span>FIG. 001</span><span>FIELD / MATTER / MOTION</span></div>
+      </div>
+      <nav class="dark-index-nav" aria-label="Research areas">
+        <a href="./research/"><span>01</span>Research<i>↗</i></a>
+        <a href="./investigations/"><span>02</span>Investigations<i>↗</i></a>
+        <a href="./domains/"><span>03</span>Domains<i>↗</i></a>
+        <a href="./laboratory/"><span>04</span>Laboratory<i>↗</i></a>
+      </nav>
     </div>
-    <div class="orbital-stage orbital-interactive" id="orbital-stage" aria-label="Interactive three-dimensional abstract planet. Drag to rotate, scroll to zoom, or use the controls below." tabindex="0">
-      <canvas class="orbital-canvas" id="orbital-canvas" aria-hidden="true"></canvas>
-      <div class="orbital-controls"><button type="button" id="orbit-reset" aria-label="Reset planet view" title="Reset view">↺</button><button type="button" id="orbit-pause" aria-label="Pause planet rotation" title="Pause rotation">Ⅱ</button></div>
+    <div class="dark-bottom">
+      <a href="./research/"><span class="dark-symbol">⌘</span><span><b>Research</b><small>Indexed papers and records</small></span></a>
+      <a href="./investigations/"><span class="dark-symbol">∿</span><span><b>Investigations</b><small>Questions under examination</small></span></a>
+      <a href="./publications/"><span class="dark-symbol">⌑</span><span><b>Publications</b><small>Manuscripts and releases</small></span></a>
+      <a href="./laboratory/"><span class="dark-symbol">△</span><span><b>Laboratory</b><small>Models and research tools</small></span></a>
     </div>
-    <nav class="dark-index-nav" aria-label="Explore FUNDANICS"><a href="./research/"><span>01</span> Research <i>↗</i></a><a href="./investigations/"><span>02</span> Theories <i>↗</i></a><a href="./laboratory/"><span>03</span> Experiments <i>↗</i></a><a href="./domains/"><span>04</span> Applications <i>↗</i></a></nav>
+    <div class="dark-lower">
+      <div><p class="dark-kicker">01 / THE INITIATIVE</p><h2>Curiosity is the beginning.<br><em>Evidence is the discipline.</em></h2></div>
+      <div><p>FUNDANICS develops scientific questions through literature review, conceptual analysis and mathematical modelling. We distinguish established results from hypotheses, state assumptions, and document what remains unverified.</p><a class="dark-text-link" href="./about/">Discover our approach <span>↗</span></a></div>
+    </div>
+    <div class="dark-links">
+      <span>FUNDANICS / ONLINE PRESENCE</span>
+      <div>
+        <a href="https://github.com/fundanics" target="_blank" rel="noopener noreferrer">GitHub <small>github.com/fundanics</small></a>
+        <a href="https://github.com/ontologicalcipher" target="_blank" rel="noopener noreferrer">Researcher <small>github.com/ontologicalcipher</small></a>
+        <a href="https://zenodo.org/records/24654528" target="_blank" rel="noopener noreferrer">Zenodo <small>Research record</small></a>
+        <a href="https://ontologicalcipher.github.io/" target="_blank" rel="noopener noreferrer">Ontological Cipher <small>Independent platform</small></a>
+      </div>
+    </div>
   </div>
-  <div class="dark-bottom">
-    <a href="./domains/physics/"><span class="dark-symbol">◇</span><span><b>Matter &amp; Fields</b><small>Structure, interaction and emergent behaviour.</small></span></a>
-    <a href="./domains/physics/"><span class="dark-symbol">∞</span><span><b>Time &amp; Dynamics</b><small>Time, causality and non-linear systems.</small></span></a>
-    <a href="./laboratory/"><span class="dark-symbol">▱</span><span><b>Systems &amp; Modeling</b><small>Mathematical and computational exploration.</small></span></a>
-    <a href="./investigations/"><span class="dark-symbol">✳</span><span><b>Applications</b><small>From theoretical insight to testable questions.</small></span></a>
-  </div>
-</section>
-<section class="dark-lower wrap" id="online-presence"><div><p class="dark-kicker">THE RESEARCH PRINCIPLE</p><h2>Question deeply.<br>Model precisely.<br><em>Test honestly.</em></h2></div><div><p>FUNDANICS develops scientific questions through literature review, conceptual analysis and mathematical modelling. Established results, theoretical deductions and unverified hypotheses are clearly distinguished.</p><a class="dark-text-link" href="./about/">Research philosophy <span>↗</span></a></div></section>
-<section class="dark-links wrap"><span>INDEPENDENT SCIENTIFIC RESEARCH</span><div>${presence.map(([n, d, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(n)} <small>${esc(d)}</small></a>`).join('')}</div></section>
-</div>`;
+</section>`;
   write('index.html', layout({ title: 'FUNDANICS — Independent Scientific Research', desc: 'Independent scientific research exploring physics, matter, time, fields and emergent phenomena through theory, mathematical modelling and investigation.', depth: 0, page: '', body,
     ld: `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'ResearchOrganization', name: 'FUNDANICS', url: SITE, founder: { '@type': 'Person', name: 'Kratik Sharma' }, sameAs: [GH_ORG, GH_PERSONAL, OC_URL] })}</script>\n` }));
 }
