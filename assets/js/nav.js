@@ -75,7 +75,7 @@
     resize();
     if(!reduced) raf=requestAnimationFrame(tick);
   })();
-  // Homepage sun directory: page links unfold along a true upper semicircle.
+  // Homepage 3D antique sun directory. Three.js is loaded only when the directory is first opened.
   (function initSunDirectory(){
     var oldNav=document.querySelector('.dark-index-nav');
     if(!oldNav||document.getElementById('sun-directory')) return;
@@ -86,32 +86,118 @@
       ['contact/','Contact','07'],['','Home','08']
     ];
     var section=document.createElement('section');
-    section.className='sun-directory';
-    section.id='sun-directory';
+    section.className='sun-directory';section.id='sun-directory';
     section.setAttribute('aria-label','FUNDANICS page directory');
-    section.innerHTML='<div class="sun-art" aria-hidden="true"></div><div class="sun-links" aria-label="All pages"></div><button class="sun-trigger" type="button" aria-expanded="false" aria-label="Open page directory"><span class="sun-disc" aria-hidden="true"></span></button>';
-    var art=section.querySelector('.sun-art');
-    var beadMarkup='';
-    for(var bi=0;bi<19;bi++){var ba=(90+bi*180/18)*Math.PI/180;var bx=500+184*Math.cos(ba),by=250+184*Math.sin(ba);beadMarkup+='<circle cx="'+bx.toFixed(2)+'" cy="'+by.toFixed(2)+'" r="5.2" fill="url(#sunGold)" stroke="#6e451b" stroke-width="1.4"/><circle cx="'+(bx-1.2).toFixed(2)+'" cy="'+(by-1.5).toFixed(2)+'" r="1.5" fill="#fff0bd" opacity=".8"/>';}
-    var rayMarkup='';
-    for(var ri=0;ri<13;ri++){var ra=(90+ri*180/12)*Math.PI/180;var rr=ri%2?226:246;var bx0=500+174*Math.cos(ra),by0=250+174*Math.sin(ra),ex=500+rr*Math.cos(ra),ey=250+rr*Math.sin(ra);var px=-Math.sin(ra),py=Math.cos(ra),rw=ri%2?7:9;var tipx=500+(rr+12)*Math.cos(ra),tipy=250+(rr+12)*Math.sin(ra);rayMarkup+='<path d="M '+(bx0+px*rw)+' '+(by0+py*rw)+' Q '+(ex+px*rw*.5)+' '+(ey+py*rw*.5)+' '+tipx+' '+tipy+' Q '+(ex-px*rw*.5)+' '+(ey-py*rw*.5)+' '+(bx0-px*rw)+' '+(by0-py*rw)+' Z" fill="'+(ri%2?'url(#sunBronze)':'url(#sunGold)')+'" stroke="#563615" stroke-width="1.4"/><path d="M '+bx0+' '+by0+' L '+tipx+' '+tipy+'" stroke="#f8d88e" stroke-width="1.2" opacity=".72"/>';}
-    art.innerHTML='<svg viewBox="0 0 500 500" role="presentation" focusable="false"><defs><radialGradient id="sunGold" cx="30%" cy="24%" r="85%"><stop offset="0" stop-color="#fff0b5"/><stop offset=".28" stop-color="#dfb15b"/><stop offset=".7" stop-color="#a66d2c"/><stop offset="1" stop-color="#513016"/></radialGradient><linearGradient id="sunBronze" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d4a052"/><stop offset=".55" stop-color="#80501f"/><stop offset="1" stop-color="#38200e"/></linearGradient><radialGradient id="sunFace" cx="28%" cy="25%" r="90%"><stop stop-color="#f7d98c"/><stop offset=".36" stop-color="#c58a39"/><stop offset=".78" stop-color="#8c5b24"/><stop offset="1" stop-color="#3d2919"/></radialGradient><filter id="sunEmboss" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="3" result="blur"/><feOffset dy="3" result="off"/><feComposite in="off" in2="SourceAlpha" operator="arithmetic" k2="-1" k3="1" result="edge"/><feColorMatrix in="edge" values="0 0 0 0 0.12 0 0 0 0 0.07 0 0 0 0 0.02 0 0 0 .8 0"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g>'+rayMarkup+'</g><path d="M500 66 A184 184 0 0 0 500 434 L500 66Z" fill="url(#sunFace)" stroke="#e0b566" stroke-width="2" filter="url(#sunEmboss)"/><path d="M500 82 A168 168 0 0 0 500 418" fill="none" stroke="#4b2d12" stroke-width="2"/><path d="M500 101 A149 149 0 0 0 500 399 M500 135 A115 115 0 0 0 500 365 M500 169 A81 81 0 0 0 500 331" fill="none" stroke="#4a2a0e" stroke-width="2" opacity=".72"/><path d="M500 101 A149 149 0 0 0 500 399 M500 135 A115 115 0 0 0 500 365" fill="none" stroke="#f2d28a" stroke-width="1" opacity=".48"/><path d="M500 250 C450 190 430 225 470 250 C430 275 450 310 500 250 M500 250 C460 215 450 240 482 250 C450 260 460 285 500 250" fill="none" stroke="#4a2b10" stroke-width="2.2" opacity=".85"/><path d="M500 250 C450 190 430 225 470 250 C430 275 450 310 500 250" fill="none" stroke="#f2d28a" stroke-width="1" opacity=".45"/>'+beadMarkup+'<path d="M500 28 V472" stroke="#4a3320" stroke-width="18"/><path d="M500 28 V472" stroke="#c39448" stroke-width="2"/><path d="M488 28 H500 M488 472 H500" stroke="#f0cf86" stroke-width="3"/></svg>';
+    section.innerHTML='<div class="sun-art" aria-hidden="true"><canvas class="sun-3d-canvas"></canvas><span class="sun-loading">3D RELIEF</span></div><div class="sun-links" aria-label="All pages"></div><button class="sun-trigger" type="button" aria-expanded="false" aria-label="Open page directory"><span class="sun-disc" aria-hidden="true"></span></button>';
     var links=section.querySelector('.sun-links');
     items.forEach(function(item,i){
-      var a=document.createElement('a');
-      a.href='./'+item[0];
-      a.className='sun-link';
-      a.style.setProperty('--angle',(-90+i*(180/7))+'deg');
-      a.style.setProperty('--order',i);
-      a.innerHTML='<small>'+item[2]+'</small><span>'+item[1]+'</span>';
-      links.appendChild(a);
+      var a=document.createElement('a');a.href='./'+item[0];a.className='sun-link';
+      a.style.setProperty('--angle',(-90+i*(180/7))+'deg');a.style.setProperty('--order',i);
+      a.innerHTML='<small>'+item[2]+'</small><span>'+item[1]+'</span>';links.appendChild(a);
     });
     oldNav.replaceWith(section);
-    var trigger=section.querySelector('.sun-trigger');
+    var trigger=section.querySelector('.sun-trigger'),canvas=section.querySelector('.sun-3d-canvas');
+    var started=false,loading=false,renderer=null,raf=0;
     function setOpen(open){
       section.classList.toggle('is-open',open);
       trigger.setAttribute('aria-expanded',open?'true':'false');
       trigger.setAttribute('aria-label',open?'Close page directory':'Open page directory');
+      if(open&&!started&&!loading)loadThree();
+      if(!open&&window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches&&raf){cancelAnimationFrame(raf);raf=0;}
+      else if(open&&started&&!raf)animate();
+    }
+    function loadThree(){
+      loading=true;
+      function ready(){loading=false;if(!window.THREE){fallback();return;}buildScene();}
+      if(window.THREE){ready();return;}
+      var existing=document.querySelector('script[data-fundanics-three]');
+      if(existing){existing.addEventListener('load',ready,{once:true});existing.addEventListener('error',fallback,{once:true});return;}
+      var script=document.createElement('script');script.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js';script.async=true;script.dataset.fundanicsThree='1';script.onload=ready;script.onerror=fallback;document.head.appendChild(script);
+    }
+    function fallback(){loading=false;section.classList.add('sun-3d-fallback');section.querySelector('.sun-loading').textContent='3D VIEW UNAVAILABLE';}
+    function buildScene(){
+      if(started||!window.THREE)return;
+      var T=window.THREE,scene=new T.Scene(),camera=new T.PerspectiveCamera(34,1,.1,100);
+      camera.position.set(0,0,8.8);
+      try{
+        renderer=new T.WebGLRenderer({canvas:canvas,alpha:true,antialias:true,powerPreference:'low-power'});
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
+        renderer.setClearColor(0x000000,0);renderer.outputColorSpace=T.SRGBColorSpace;
+        renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;
+      }catch(e){fallback();return;}
+      var gold=new T.MeshStandardMaterial({color:0xc89543,metalness:.82,roughness:.28});
+      var paleGold=new T.MeshStandardMaterial({color:0xf2d18a,metalness:.72,roughness:.24});
+      var bronze=new T.MeshStandardMaterial({color:0x70431d,metalness:.78,roughness:.34});
+      var darkGold=new T.MeshStandardMaterial({color:0x3e2816,metalness:.66,roughness:.42});
+      var sun=new T.Group();scene.add(sun);
+      // Domed semicircular face, with a thick bevelled edge.
+      var shape=new T.Shape();shape.moveTo(0,-2.12);shape.lineTo(0,2.12);shape.absarc(0,0,2.12,Math.PI/2,-Math.PI/2,true);shape.closePath();
+      var discGeo=new T.ExtrudeGeometry(shape,{depth:.34,bevelEnabled:true,bevelSegments:4,steps:1,bevelSize:.11,bevelThickness:.1,curveSegments:64});
+      discGeo.computeVertexNormals();var disc=new T.Mesh(discGeo,gold);disc.position.z=-.17;sun.add(disc);
+      // Engraved concentric relief rings following the exposed semicircle.
+      [1.38,1.63,1.88,2.08].forEach(function(r,j){
+        var pts=[];for(var k=0;k<=80;k++){var a=Math.PI/2+k*Math.PI/80;pts.push(new T.Vector3(Math.cos(a)*r,Math.sin(a)*r,.31));}
+        var line=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),100,.012,6,false),j%2?paleGold:darkGold);sun.add(line);
+      });
+      // Raised radial fluting on the face.
+      for(var g=0;g<17;g++){
+        var a=Math.PI/2+g*Math.PI/16,pts2=[];
+        for(var q=0;q<=12;q++){var rr=1.05+q*.083;pts2.push(new T.Vector3(Math.cos(a)*rr,Math.sin(a)*rr,.335));}
+        sun.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts2),16,.009,5,false),paleGold));
+      }
+      // Alternating straight dagger rays and curved flame rays around the semicircle.
+      for(var i=0;i<13;i++){
+        var ang=Math.PI/2+i*Math.PI/12,inner=2.17,outer=i%2?2.58:2.82;
+        var rayShape=new T.Shape();
+        var p1=new T.Vector2(Math.cos(ang-.045)*inner,Math.sin(ang-.045)*inner);
+        var p2=new T.Vector2(Math.cos(ang)*outer,Math.sin(ang)*outer);
+        var p3=new T.Vector2(Math.cos(ang+.045)*inner,Math.sin(ang+.045)*inner);
+        rayShape.moveTo(p1.x,p1.y);
+        if(i%2){rayShape.quadraticCurveTo(Math.cos(ang-.11)*(outer-.08),Math.sin(ang-.11)*(outer-.08),p2.x,p2.y);rayShape.quadraticCurveTo(Math.cos(ang+.11)*(outer-.08),Math.sin(ang+.11)*(outer-.08),p3.x,p3.y);}
+        else{rayShape.lineTo(p2.x,p2.y);rayShape.lineTo(p3.x,p3.y);}
+        rayShape.closePath();
+        var ray=new T.Mesh(new T.ExtrudeGeometry(rayShape,{depth:.13,bevelEnabled:true,bevelSegments:3,bevelSize:.035,bevelThickness:.04}),i%2?bronze:gold);
+        ray.position.z=-.04;sun.add(ray);
+        var seamPts=[new T.Vector3(Math.cos(ang)*inner,Math.sin(ang)*inner,.16),new T.Vector3(Math.cos(ang)*outer,Math.sin(ang)*outer,.16)];
+        sun.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(seamPts),12,.012,5,false),paleGold));
+      }
+      // Nineteen polished rim beads, plus a lotus-like central embossed ornament.
+      for(var b=0;b<19;b++){
+        var ba=Math.PI/2+b*Math.PI/18,bead=new T.Mesh(new T.SphereGeometry(.075,18,12),paleGold);
+        bead.position.set(Math.cos(ba)*2.13,Math.sin(ba)*2.13,.39);bead.scale.z=.58;sun.add(bead);
+      }
+      var petalGroup=new T.Group();sun.add(petalGroup);
+      for(var p=0;p<8;p++){
+        var pa=p*Math.PI/4,petalShape=new T.Shape();
+        petalShape.moveTo(0,0);petalShape.quadraticCurveTo(Math.cos(pa-.35)*.48,Math.sin(pa-.35)*.48,Math.cos(pa)*.66,Math.sin(pa)*.66);
+        petalShape.quadraticCurveTo(Math.cos(pa+.35)*.48,Math.sin(pa+.35)*.48,0,0);
+        var petal=new T.Mesh(new T.ExtrudeGeometry(petalShape,{depth:.045,bevelEnabled:true,bevelSegments:2,bevelSize:.018,bevelThickness:.02}),bronze);
+        petal.position.z=.38;petalGroup.add(petal);
+      }
+      var boss=new T.Mesh(new T.SphereGeometry(.19,28,20),paleGold);boss.position.z=.48;boss.scale.z=.45;sun.add(boss);
+      // The straight right edge is the cut face of the semicircle and sits flush to the viewport edge.
+      var edge=new T.Mesh(new T.BoxGeometry(.13,4.35,.42),bronze);edge.position.set(.015,0,.02);sun.add(edge);
+      for(var n=0;n<9;n++){var stud=new T.Mesh(new T.SphereGeometry(.045,12,8),paleGold);stud.position.set(.095,-2.02+n*.505,.25);sun.add(stud);}
+      scene.add(new T.HemisphereLight(0xffe5b0,0x21170d,1.05));
+      var key=new T.DirectionalLight(0xffe0a5,3.2);key.position.set(-4,5,7);scene.add(key);
+      var fill=new T.PointLight(0x9d632b,1.5,15);fill.position.set(4,-2,4);scene.add(fill);
+      var rim=new T.DirectionalLight(0xffc66b,2.1);rim.position.set(1,1,-4);scene.add(rim);
+      var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      function resize(){var w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+      if(window.ResizeObserver)new ResizeObserver(resize).observe(canvas);else window.addEventListener('resize',resize);
+      resize();started=true;section.classList.add('sun-3d-ready');section.querySelector('.sun-loading').hidden=true;
+      var clock=new T.Clock();
+      function animate(){
+        if(!started||!section.classList.contains('is-open')){raf=0;return;}
+        raf=requestAnimationFrame(animate);
+        var t=clock.getElapsedTime();
+        // Subtle turntable orbit and moving key light, echoing the supplied 60-frame Plotly study.
+        sun.rotation.y=Math.sin(t*.42)*.105;sun.rotation.x=Math.sin(t*.31)*.035;
+        key.position.x=-4+Math.sin(t*.55)*1.8;key.position.y=4+Math.cos(t*.38)*1.2;
+        renderer.render(scene,camera);
+        if(reduced){cancelAnimationFrame(raf);raf=0;}
+      }
+      if(section.classList.contains('is-open'))animate();
     }
     trigger.addEventListener('click',function(){setOpen(!section.classList.contains('is-open'));});
     document.addEventListener('keydown',function(e){if(e.key==='Escape'&&section.classList.contains('is-open')){setOpen(false);trigger.focus();}});
