@@ -56,7 +56,7 @@ ${(crumbs + body).replace(/<pre class="eq"/g, '<pre class="eq" tabindex="0"')}
 </div>
 <p class="legal">FUNDANICS is an independent research initiative. It holds no institutional accreditation and claims none. Content is research in progress unless a page states otherwise. Licence: see the ${ext(REPO + '/blob/main/LICENSE', 'repository licence')}.</p>
 </div></footer>
-<script src="${r}assets/js/nav.js?v=earth-loading-clean-20261217" defer></script>
+<script src="${r}assets/js/nav.js?v=earth-clean-footer-20261217" defer></script>
 ${scripts.map(s => `<script src="${r}assets/js/${s}" defer></script>`).join('\n')}
 </body>
 </html>
@@ -104,8 +104,6 @@ const rowHtml = (r, rel, hl = 3) => `<article class="row"><div class="id">${r.id
     </div>
     <div class="orbital-stage orbital-interactive" id="orbital-stage" aria-label="Interactive three-dimensional abstract planet. Drag to rotate, scroll to zoom, or use the controls below." tabindex="0">
       <canvas class="orbital-canvas" id="orbital-canvas" aria-hidden="true"></canvas>
-      <div class="orbital-caption"><span>FIG. 001</span><span>FIELD / MATTER / MOTION</span></div>
-      <div class="orbital-hint" id="orbital-hint">DRAG TO ROTATE <span>·</span> SCROLL TO ZOOM</div>
       <div class="orbital-controls"><button type="button" id="orbit-reset" aria-label="Reset planet view" title="Reset view">↺</button><button type="button" id="orbit-pause" aria-label="Pause planet rotation" title="Pause rotation">Ⅱ</button></div>
     </div>
     <nav class="dark-index-nav" aria-label="Explore FUNDANICS"><a href="./research/"><span>01</span> Research <i>↗</i></a><a href="./investigations/"><span>02</span> Theories <i>↗</i></a><a href="./laboratory/"><span>03</span> Experiments <i>↗</i></a><a href="./domains/"><span>04</span> Applications <i>↗</i></a></nav>
