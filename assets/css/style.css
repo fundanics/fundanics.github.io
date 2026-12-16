@@ -283,3 +283,10 @@ body:has(.dark-home) .site-footer{background:#050607;border-top:1px solid var(--
 .orbital-interactive.is-ready .orbit-b{transform:rotate(54deg) scaleY(.38)}
 .orbital-interactive.is-ready .orbit-c{transform:rotate(88deg) scaleY(.46)}
 .orbital-interactive.is-ready .orbital-stage:before{border-color:rgba(145,177,222,.12)}
+
+/* Final hero cleanup: no rectangular focus frame around the Earth viewport. */
+.orbital-stage{outline:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important}
+.orbital-stage:focus,.orbital-stage:focus-visible{outline:none!important;box-shadow:none!important}
+.orbital-stage:before{border:0!important;border-radius:50%;box-shadow:0 0 90px rgba(49,111,190,.11),inset 0 0 70px rgba(75,129,199,.045)}
+.orbital-stage:after{pointer-events:none}
+.orbital-canvas{outline:none!important;border:0!important;background:transparent!important}
