@@ -514,3 +514,27 @@ body:has(.dark-home) .site-footer h2{color:#edf1f7!important}
 body:has(.dark-home) .dark-outline{background:transparent!important;color:#edf1f7!important;border:1px solid rgba(220,230,244,.5)!important}
 body:has(.dark-home) .dark-outline:hover{background:rgba(220,230,244,.1)!important;color:#fff!important}
 @media(max-width:760px){body:has(.dark-home) .dark-hero{width:calc(100% - 2rem)!important}}
+
+/* Hard-set the page canvas behind every layer; the starfield stays transparent. */
+html:has(body .dark-home),body:has(.dark-home){background-color:#080a0e!important}
+body:has(.dark-home)::before{
+ content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+ background:#080a0e!important;
+}
+body:has(.dark-home) #cosmic-backdrop{background:transparent!important;z-index:0!important}
+body:has(.dark-home)>.skip{z-index:100}
+body:has(.dark-home)>header.site-header{position:sticky;top:0;z-index:50;width:100%;background:rgba(7,9,13,.96)!important}
+body:has(.dark-home)>main#main{
+ position:relative;z-index:1;display:block;float:none;clear:both;
+ width:100vw!important;max-width:none!important;min-width:0;
+ margin:0!important;padding:0!important;left:0;right:0;
+ background:#080a0e!important;
+}
+body:has(.dark-home) .dark-home{
+ position:relative;display:block;float:none;clear:both;
+ width:100%!important;max-width:none!important;min-width:0;
+ margin:0!important;padding:0!important;left:0;right:0;
+ background:#080a0e!important;
+}
+body:has(.dark-home) .dark-hero{margin-inline:auto!important}
+body:has(.dark-home)>footer.site-footer{background:#07090d!important}
