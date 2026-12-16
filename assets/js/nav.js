@@ -1,8 +1,8 @@
 (function(){
   // Site-wide animated starfield and satellite layer.
   (function initCosmicBackdrop(){
-    // Cosmic backdrop belongs to the dark homepage only.
-    if(!document.querySelector('.dark-home')||document.getElementById('cosmic-backdrop')) return;
+    // Install the same animated cosmic background on every content page.
+    if(document.getElementById('cosmic-backdrop')) return;
     var canvas=document.createElement('canvas');
     canvas.id='cosmic-backdrop';
     canvas.setAttribute('aria-hidden','true');

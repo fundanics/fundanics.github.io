@@ -650,3 +650,11 @@ canvas:not(.orbital-canvas){background:#0c1119!important;border-color:var(--line
 
 /* Shared footer now matches the three-column live site structure. */
 .fgrid{grid-template-columns:2fr 1fr 1fr!important}
+
+/* Global cosmic background: transparent canvas with readable, restrained stars. */
+#cosmic-backdrop{
+ position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;
+ z-index:0!important;pointer-events:none!important;opacity:.34!important;
+ background:transparent!important;border:0!important;border-radius:0!important;
+ mix-blend-mode:screen;
+}
