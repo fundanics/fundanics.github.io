@@ -36,7 +36,7 @@ function layout({ title, desc, depth, page, body, scripts = [], crumbs = '', ld 
 <meta property="og:type" content="website"><meta property="og:site_name" content="FUNDANICS"><meta property="og:title" content="${esc(fullTitle)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${canon}">
 <meta name="theme-color" content="#070809">
 <link rel="icon" href="${r}assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="${r}assets/css/style.css?v=earth-rings-20261216">
+<link rel="stylesheet" href="${r}assets/css/style.css?v=earth-clean-20261217">
 ${ld}</head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
@@ -56,7 +56,7 @@ ${(crumbs + body).replace(/<pre class="eq"/g, '<pre class="eq" tabindex="0"')}
 </div>
 <p class="legal">FUNDANICS is an independent research initiative. It holds no institutional accreditation and claims none. Content is research in progress unless a page states otherwise. Licence: see the ${ext(REPO + '/blob/main/LICENSE', 'repository licence')}.</p>
 </div></footer>
-<script src="${r}assets/js/nav.js?v=earth-rings-20261216" defer></script>
+<script src="${r}assets/js/nav.js?v=earth-clean-20261217" defer></script>
 ${scripts.map(s => `<script src="${r}assets/js/${s}" defer></script>`).join('\n')}
 </body>
 </html>
@@ -103,9 +103,6 @@ const rowHtml = (r, rel, hl = 3) => `<article class="row"><div class="id">${r.id
       <div class="dark-actions"><a class="dark-button" href="./research/">Explore Research <span>↗</span></a><a class="dark-outline" href="./about/">Our Approach</a></div>
     </div>
     <div class="orbital-stage orbital-interactive" id="orbital-stage" aria-label="Interactive three-dimensional abstract planet. Drag to rotate, scroll to zoom, or use the controls below." tabindex="0">
-      <div class="orbital-cross"></div><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="orbit orbit-c"></div>
-      <div class="orbital-core"><div class="core-glint"></div><div class="core-texture"></div></div>
-      <span class="orbital-node node-a"></span><span class="orbital-node node-b"></span><span class="orbital-node node-c"></span>
       <canvas class="orbital-canvas" id="orbital-canvas" aria-hidden="true"></canvas>
       <div class="orbital-caption"><span>FIG. 001</span><span>FIELD / MATTER / MOTION</span></div>
       <div class="orbital-hint" id="orbital-hint">DRAG TO ROTATE <span>·</span> SCROLL TO ZOOM</div>
