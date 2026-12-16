@@ -658,3 +658,31 @@ canvas:not(.orbital-canvas){background:#0c1119!important;border-color:var(--line
  background:transparent!important;border:0!important;border-radius:0!important;
  mix-blend-mode:screen;
 }
+
+/* Let the shared starfield remain visible through the site chrome and page surfaces. */
+body>*:not(#cosmic-backdrop){position:relative;z-index:1}
+body>.skip{
+ position:absolute!important;left:-9999px!important;top:0!important;
+ z-index:100!important;background:#111722!important;color:#fff!important;
+}
+body>.skip:focus,body>.skip:focus-visible{
+ position:fixed!important;left:1rem!important;top:1rem!important;
+ outline:2px solid #a9c8f2!important;outline-offset:3px!important;
+}
+.site-header{background:rgba(7,9,13,.82)!important}
+.site-footer{background:rgba(6,8,12,.86)!important}
+.pagehead{
+ background:
+  radial-gradient(ellipse at 75% 15%,rgba(68,105,159,.12),transparent 42%),
+  linear-gradient(180deg,rgba(11,15,22,.82) 0%,rgba(8,10,14,.82) 100%)!important;
+}
+body:has(.dark-home) .dark-home{
+ background:
+  radial-gradient(ellipse at 70% 38%,rgba(51,82,128,.15),transparent 38%),
+  linear-gradient(180deg,rgba(8,10,14,.82) 0%,rgba(11,14,20,.82) 58%,rgba(8,10,14,.82) 100%)!important;
+}
+.row,.entry,.tool,.stat,.cols>*,.cols a.cell,.banner,.pending,.empty,.out,.meta,.pubinfo,.presence li,.news,.toc ol{
+ background:linear-gradient(145deg,rgba(18,24,33,.84),rgba(11,15,22,.86))!important;
+}
+table.data{background:rgba(12,17,24,.82)!important}
+table.data th{background:rgba(21,28,38,.88)!important}
