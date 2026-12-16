@@ -336,7 +336,7 @@
       scene.add(new T.AmbientLight(0x7185a6,.8));
       var sun=new T.DirectionalLight(0xfff1d8,3.0);sun.position.set(-4,2.8,5);scene.add(sun);
       var blueFill=new T.PointLight(0x3c75bd,1.2,18);blueFill.position.set(4,-2,-3);scene.add(blueFill);
-      var earthGroup=new T.Group();scene.add(earthGroup);earthGroup.visible=false;
+      var earthGroup=new T.Group();scene.add(earthGroup);earthGroup.visible=true;
       var earthReady=false;
       var loader=new T.TextureLoader();loader.setCrossOrigin('anonymous');
       var earthMat=new T.MeshPhongMaterial({color:0x10233d,specular:new T.Color(0x263d59),shininess:18});
@@ -347,8 +347,10 @@
         if(typeof sat!=='undefined'&&sat)sat.visible=true;
         if(typeof sat2!=='undefined'&&sat2)sat2.visible=true;
       },undefined,function(){
-        // Keep the viewport clean rather than displaying the obsolete flat fallback globe.
-        earthGroup.visible=false;
+        // Keep the shaded base sphere visible if the detailed Earth texture cannot load.
+        earthMat.map=null;earthMat.color.set(0x496b91);earthMat.needsUpdate=true;
+        earthGroup.visible=true;
+        if(hint)hint.textContent='EARTH / TEXTURE FALLBACK ACTIVE';
       });
       // Additive city-light map: visible on the night hemisphere like orbital Earth imagery.
       var nightMat=new T.MeshBasicMaterial({color:0xffc978,transparent:true,opacity:.82,blending:T.AdditiveBlending,depthWrite:false});
