@@ -647,3 +647,6 @@ canvas:not(.orbital-canvas){background:#0c1119!important;border-color:var(--line
 :focus-visible{outline:2px solid #9fc2f0!important;outline-offset:3px}
 @media(max-width:760px){.site-header{position:sticky}.hbar{min-height:60px}.pagehead{padding-top:3rem!important}.entries{grid-template-columns:1fr}.tool .grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+
+/* Shared footer now matches the three-column live site structure. */
+.fgrid{grid-template-columns:2fr 1fr 1fr!important}
