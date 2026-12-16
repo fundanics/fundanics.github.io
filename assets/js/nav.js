@@ -130,6 +130,43 @@
       var bronze=new T.MeshStandardMaterial({color:0x70431d,metalness:.78,roughness:.34});
       var darkGold=new T.MeshStandardMaterial({color:0x3e2816,metalness:.66,roughness:.42});
       var sun=new T.Group();scene.add(sun);
+      // Four nested volumetric corona shells, translated from the supplied Plotly surface model.
+      var glowShells=[];
+      var glowSpecs=[
+        {r:2.45,z:.01,depth:.10,phase:0,min:.22,max:.38},
+        {r:2.85,z:-.02,depth:.22,phase:.55,min:.14,max:.28},
+        {r:3.25,z:-.06,depth:.36,phase:1.10,min:.08,max:.20},
+        {r:3.65,z:-.11,depth:.52,phase:1.65,min:.04,max:.13}
+      ];
+      var glowStops=[
+        {p:0,c:new T.Color('#12100e')},{p:.20,c:new T.Color('#331904')},
+        {p:.45,c:new T.Color('#8c4c09')},{p:.72,c:new T.Color('#e0911c')},
+        {p:.90,c:new T.Color('#ffd057')},{p:1,c:new T.Color('#fff5cc')}
+      ];
+      glowSpecs.forEach(function(spec,si){
+        var rows=46,cols=28,positions=[],colors=[],indices=[];
+        for(var row=0;row<=rows;row++){
+          var a=Math.PI/2+Math.PI*row/rows;
+          for(var col=0;col<=cols;col++){
+            var nr=col/cols,rad=nr*spec.r;
+            var intensity=Math.max(0,(1-nr*nr)*Math.exp(-1.8*Math.pow(nr,1.5))*(1+.18*Math.pow(nr,.7)*(1-nr)*Math.cos(12*a+spec.phase)));
+            var z=spec.z-spec.depth*Math.pow(Math.max(0,1-nr*nr),1.2);
+            positions.push(rad*Math.cos(a),rad*Math.sin(a),z);
+            var lo=glowStops[0],hi=glowStops[glowStops.length-1];
+            for(var st=0;st<glowStops.length-1;st++){if(intensity>=glowStops[st].p&&intensity<=glowStops[st+1].p){lo=glowStops[st];hi=glowStops[st+1];break;}}
+            var mix=hi.p===lo.p?0:Math.max(0,Math.min(1,(intensity-lo.p)/(hi.p-lo.p)));
+            var color=lo.c.clone().lerp(hi.c,mix);
+            colors.push(color.r,color.g,color.b);
+            if(row<rows&&col<cols){var a0=row*(cols+1)+col,a1=a0+cols+1;indices.push(a0,a1,a0+1,a1,a1+1,a0+1);}
+          }
+        }
+        var geo=new T.BufferGeometry();
+        geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+        geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));geo.setIndex(indices);geo.computeVertexNormals();
+        var mat=new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:(spec.min+spec.max)/2,blending:T.AdditiveBlending,side:T.DoubleSide,depthWrite:false});
+        var shell=new T.Mesh(geo,mat);shell.renderOrder=-10+si;scene.add(shell);
+        glowShells.push({mesh:shell,spec:spec});
+      });
       // Domed semicircular face, with a thick bevelled edge.
       var shape=new T.Shape();shape.moveTo(0,-2.12);shape.lineTo(0,2.12);shape.absarc(0,0,2.12,Math.PI/2,Math.PI*1.5,false);shape.closePath();
       var discGeo=new T.ExtrudeGeometry(shape,{depth:.34,bevelEnabled:true,bevelSegments:4,steps:1,bevelSize:.11,bevelThickness:.1,curveSegments:64});
@@ -175,6 +212,12 @@
         petal.position.z=.38;petalGroup.add(petal);
       }
       var boss=new T.Mesh(new T.SphereGeometry(.19,28,20),paleGold);boss.position.z=.48;boss.scale.z=.45;sun.add(boss);
+      // Stone lintel across the diameter and a fine engraved outer halo.
+      var lintel=new T.Mesh(new T.BoxGeometry(4.8,.30,.12),new T.MeshStandardMaterial({color:0x342a20,metalness:.18,roughness:.88}));
+      lintel.position.set(0,-.20,.10);sun.add(lintel);
+      var haloPts=[];for(var hi=0;hi<=120;hi++){var ha=Math.PI/2+Math.PI*hi/120;haloPts.push(new T.Vector3(Math.cos(ha)*2.35,Math.sin(ha)*2.35,.025));}
+      var halo=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(haloPts),140,.012,5,false),new T.MeshStandardMaterial({color:0x7a5c2e,metalness:.62,roughness:.5}));
+      sun.add(halo);
       // The straight right edge is the cut face of the semicircle and sits flush to the viewport edge.
       var edge=new T.Mesh(new T.BoxGeometry(.13,4.35,.42),bronze);edge.position.set(.015,0,.02);sun.add(edge);
       for(var n=0;n<9;n++){var stud=new T.Mesh(new T.SphereGeometry(.045,12,8),paleGold);stud.position.set(.095,-2.02+n*.505,.25);sun.add(stud);}
@@ -194,6 +237,11 @@
         // Subtle turntable orbit and moving key light, echoing the supplied 60-frame Plotly study.
         sun.rotation.y=Math.sin(t*.42)*.105;sun.rotation.x=Math.sin(t*.31)*.035;
         key.position.x=-4+Math.sin(t*.55)*1.8;key.position.y=4+Math.cos(t*.38)*1.2;
+        glowShells.forEach(function(layer,index){
+          var wave=.5+.5*Math.sin(2*t*.72-index*.55);
+          layer.mesh.material.opacity=layer.spec.min+(layer.spec.max-layer.spec.min)*wave;
+          layer.mesh.scale.setScalar(1+.012*Math.sin(2*t*.72-index*.55));
+        });
         renderer.render(scene,camera);
         if(reduced){cancelAnimationFrame(raf);raf=0;}
       }
