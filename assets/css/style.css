@@ -689,25 +689,22 @@ table.data th{background:rgba(21,28,38,.88)!important}
 
 
 /* Radial homepage directory */
-.radial-directory{display:grid;grid-template-columns:minmax(220px,.8fr) minmax(360px,1.2fr);align-items:center;gap:clamp(24px,6vw,90px);padding:clamp(48px,7vw,92px) 0;border-top:1px solid var(--line,rgba(180,195,215,.18));border-bottom:1px solid var(--line,rgba(180,195,215,.18))}
-.radial-intro h2{margin:12px 0 14px;font-size:clamp(30px,4vw,48px);font-weight:350;line-height:1.08;letter-spacing:-.045em}
-.radial-intro h2 em{font-style:normal;color:#aebed3}
-.radial-intro>p:last-child{max-width:280px;color:#8f9bad;font-size:13px;line-height:1.7}
-.radial-orbit{position:relative;width:min(100%,470px);aspect-ratio:1;margin:auto;display:grid;place-items:center}
+.radial-directory{display:flex;align-items:center;justify-content:center;padding:clamp(48px,7vw,88px) 0;border-top:1px solid var(--line,rgba(180,195,215,.18));border-bottom:1px solid var(--line,rgba(180,195,215,.18))}
+.radial-orbit{position:relative;width:min(100%,590px);aspect-ratio:1;margin:auto;display:grid;place-items:center}
 .radial-ring{position:absolute;inset:17%;border:1px solid rgba(166,190,222,.2);border-radius:50%;box-shadow:0 0 70px rgba(90,130,190,.06),inset 0 0 70px rgba(90,130,190,.035)}
 .radial-ring:before,.radial-ring:after{content:"";position:absolute;inset:10%;border:1px dashed rgba(166,190,222,.12);border-radius:50%}
 .radial-ring:after{inset:-9%;border-style:solid;border-color:rgba(166,190,222,.07)}
-.radial-core{position:relative;z-index:3;width:126px;height:126px;border-radius:50%;border:1px solid rgba(183,207,239,.55);background:radial-gradient(circle at 35% 25%,#1d2b3d,#090d14 72%);color:#e7eef8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;box-shadow:0 0 42px rgba(110,157,220,.16),inset 0 0 24px rgba(165,197,238,.08);transition:transform .25s,border-color .25s,box-shadow .25s}
+.radial-core{position:relative;z-index:3;width:142px;height:142px;border-radius:50%;border:1px solid rgba(183,207,239,.55);background:radial-gradient(circle at 35% 25%,#1d2b3d,#090d14 72%);color:#e7eef8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;cursor:pointer;box-shadow:0 0 42px rgba(110,157,220,.16),inset 0 0 24px rgba(165,197,238,.08);transition:transform .25s,border-color .25s,box-shadow .25s}
 .radial-core:hover{transform:scale(1.055);border-color:#d5e5fa;box-shadow:0 0 58px rgba(110,157,220,.28)}
-.radial-core-mark{font-family:Georgia,serif;font-size:31px;line-height:1;color:#d7e6fa}
-.radial-core>span:nth-child(2){font:600 9px/1 var(--mono,monospace);letter-spacing:.14em}
+.radial-core-mark{font-family:Georgia,serif;font-size:35px;line-height:1;color:#d7e6fa}
+.radial-core>span:nth-child(2){font:600 10px/1 var(--mono,monospace);letter-spacing:.14em}
 .radial-core small{font:9px/1 var(--mono,monospace);letter-spacing:.1em;color:#8fa5c2}
 .radial-links{position:absolute;inset:0;z-index:2}
-.radial-link{position:absolute;left:50%;top:50%;width:88px;height:88px;margin:0;border:1px solid rgba(164,190,224,.25);border-radius:50%;background:rgba(10,15,23,.96);color:#cbd8e9;text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;opacity:0;pointer-events:none;transform:translate(-50%,-50%) scale(.12);transition:transform .48s cubic-bezier(.2,.8,.2,1),opacity .3s,border-color .2s,background .2s;transition-delay:calc(var(--order)*45ms)}
+.radial-link{position:absolute;left:50%;top:50%;width:98px;height:98px;margin:0;border:1px solid rgba(164,190,224,.25);border-radius:50%;background:rgba(10,15,23,.96);color:#cbd8e9;text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;opacity:0;pointer-events:none;transform:translate(-50%,-50%) scale(.12);transition:transform .48s cubic-bezier(.2,.8,.2,1),opacity .3s,border-color .2s,background .2s;transition-delay:calc(var(--order)*45ms)}
 .radial-link small{font:9px/1 var(--mono,monospace);color:#7891b1}
-.radial-link span{font-size:11px;line-height:1.15}
+.radial-link span{font-size:12px;line-height:1.15}
 .radial-link:hover,.radial-link:focus-visible{background:#1b2a3d;border-color:#c1d7f5;color:#fff;outline:none}
-.radial-directory.is-open .radial-link{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) rotate(var(--angle)) translateY(-145px) rotate(calc(-1 * var(--angle)))}
+.radial-directory.is-open .radial-link{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) rotate(var(--angle)) translateY(-220px) rotate(calc(-1 * var(--angle)))}
 .radial-directory.is-open .radial-link:nth-child(1){transition-delay:0ms}
 .radial-directory.is-open .radial-link:nth-child(2){transition-delay:55ms}
 .radial-directory.is-open .radial-link:nth-child(3){transition-delay:110ms}
@@ -717,17 +714,16 @@ table.data th{background:rgba(21,28,38,.88)!important}
 .radial-directory.is-open .radial-link:nth-child(7){transition-delay:330ms}
 .radial-directory.is-open .radial-link:nth-child(8){transition-delay:385ms}
 @media(max-width:760px){
- .radial-directory{grid-template-columns:1fr;gap:14px;padding:44px 0}
- .radial-intro>p:last-child{max-width:none}
- .radial-orbit{width:min(100%,390px)}
- .radial-core{width:104px;height:104px}
- .radial-link{width:72px;height:72px;margin:0}
+ .radial-directory{padding:38px 0}
+ .radial-orbit{width:min(100%,440px)}
+ .radial-core{width:112px;height:112px}
+ .radial-link{width:78px;height:78px}
  .radial-link span{font-size:10px}
- .radial-directory.is-open .radial-link{transform:translate(-50%,-50%) rotate(var(--angle)) translateY(-119px) rotate(calc(-1 * var(--angle)))}
+ .radial-directory.is-open .radial-link{transform:translate(-50%,-50%) rotate(var(--angle)) translateY(-158px) rotate(calc(-1 * var(--angle)))}
 }
 @media(max-width:390px){
- .radial-orbit{width:320px;max-width:100%}
- .radial-directory.is-open .radial-link{transform:translate(-50%,-50%) rotate(var(--angle)) translateY(-105px) rotate(calc(-1 * var(--angle)))}
+ .radial-orbit{width:340px;max-width:100%}
+ .radial-directory.is-open .radial-link{transform:translate(-50%,-50%) rotate(var(--angle)) translateY(-126px) rotate(calc(-1 * var(--angle)))}
 }
 @media(prefers-reduced-motion:reduce){.radial-link,.radial-core{transition:none}}
 
