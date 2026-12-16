@@ -38,3 +38,25 @@
 console and network errors, one h1, lang, landmarks, heading order, form labels, no horizontal overflow, load time, axe-core accessibility audit (includes colour contrast), all 672 internal links and anchors resolve, search, every filter, sort, reset, URL parameters, header search, laboratory numerics against known values (J₀(1)=0.7651977, first three zeros of J₀, hover/drag power, dipole scale), contact-form link, copy button, mobile menu, 404 asset paths.
 
 **Not tested:** the 10 external links (no network in the build sandbox), Safari/Firefox, real screen readers, and live deployment. The site weighs about 300 KB excluding the PDF, but was not benchmarked on a 4 GB machine.
+
+
+---
+# Homepage redesign: minimal research index (2026-12-16, second pass)
+
+## Changed
+- **Homepage** is now: header (wordmark; Home, Research, About, Contact), introduction, Research Repository entrance (`Explore Research →`), short About, Online Presence, footer. Removed: hero figure, status rail, portfolio list, featured research, publications block, statistics, announcements.
+- **Research repository** (`/research/`) is a plain journal-style list: index number, short title (links to the research page), short description, document link, publication line and DOI line. Search and filters were removed. Entries without a document show "Research document: to be added" (no dead link); unpublished entries show "Publication: To be updated." and "DOI: To be assigned."
+- **`data/research.json`** is now hand-edited and is the source of truth for the index (the build no longer overwrites it). The page pre-renders from it and re-renders from it in the browser.
+- **Each research page** gained a separate "Publication information" block (platform, DOI, date, document, citation) read from the same file.
+- **Publications page** now lists only entries that have a real publication record.
+- **Header** simplified (no search box, no tagline). The earlier sections (Investigations, Domains, Publications, Laboratory) still exist and are reachable from the footer and About page.
+- **Renamed** `hypothesis/spherical-field-vehicle/` → `hypothesis/spherical-field-propulsion/` to match your suggested structure. The old path had never been pushed or deployed.
+
+## Real data used (nothing invented)
+- FADH: platform Zenodo, DOI 10.5281/zenodo.24654528, release date 2026-11-29 (from `CITATION.cff`), citation assembled from those fields. All other entries have no publication data.
+- **Ontological Cipher URL**: `https://ontologicalcipher.github.io/`. Confirmed by cloning `ontologicalcipher/ontologicalcipher.github.io` and reading its `<link rel="canonical">`.
+- **Zenodo**: your supplied uploads link is used exactly as given and labelled "owner account". No public Zenodo profile URL exists in the repository; the only public item is the FADH record, shown separately: https://zenodo.org/records/24654528
+
+## Testing (second pass)
+1,773 checks, 0 failures, same method as before (both hosting paths, desktop and 375px, axe-core, all 566 internal links). New checks: exact header navigation, home contains no figures/stats/badges and does not mention any paper, exact external hrefs with `target=_blank` and `rel=noopener`, entry markup and placeholders, DOI shown only where real, document link only where a document exists, record-page publication block, and that adding an entry to `data/research.json` alone adds it to the index.
+External link reachability from the build sandbox: github.com/ontologicalcipher and github.com/fundanics return HTTP 200. Zenodo, doi.org and ontologicalcipher.github.io are not reachable from the sandbox, so they were not fetched; the Zenodo uploads page also requires your login.

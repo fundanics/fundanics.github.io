@@ -1,170 +1,48 @@
-[
-  {
-    "id": "FND-2026-001",
-    "title": "FAME",
-    "acronym": "",
-    "type": "Investigation",
-    "domains": [
-      "Interdisciplinary Research"
-    ],
-    "status": "HYPOTHESIS",
-    "statusCls": "hypothesis",
-    "cls": "Preliminary hypothesis",
-    "author": "Kratik Sharma (Ontological Cipher)",
-    "date": "2026-12-16",
-    "abstract": "FAME is a theoretical scientific concept in the FUNDANICS portfolio. The concept, its name expansion, definitions, equations and scope have not yet been entered in this record. No claim about FAME is made on this page.",
-    "url": "hypothesis/fame/",
-    "keywords": [
-      "fame",
-      "theoretical concept"
-    ]
-  },
-  {
-    "id": "FND-2026-002",
-    "title": "FADH — FUNDANICS Atomic Decoupling Hypothesis",
-    "acronym": "FADH",
-    "type": "Investigation",
-    "domains": [
-      "Physics",
-      "Materials Science"
-    ],
-    "status": "HYPOTHESIS",
-    "statusCls": "hypothesis",
-    "cls": "Independent theoretical work",
-    "author": "Kratik Sharma (Ontological Cipher)",
-    "date": "2026-11-29",
-    "abstract": "FADH asks whether a precisely controlled external time-periodic stimulus can temporarily modify the effective interaction between selected components of an atomic system, enabling controlled and reversible changes in quantum dynamics. The informal phrase “anesthesia for atoms” denotes a temporary, reversible alteration of dynamical response under external modulation, not any biological process. For a periodically driven one-dimensional tight-binding model, the effective tunnelling amplitude is Jeff = J·J0(K/ħω), which vanishes at zeros of the zeroth-order Bessel function and produces dynamical localization. The manuscript explicitly does not claim that fundamental electromagnetic or nuclear forces can be switched off, or that ordinary chemical bonds can be broken without energy.",
-    "url": "hypothesis/fadh/",
-    "keywords": [
-      "floquet",
-      "atomic anesthesia",
-      "bessel",
-      "dynamical localization",
-      "coherent destruction of tunnelling",
-      "tight-binding",
-      "optical lattice"
-    ]
-  },
-  {
-    "id": "FND-2026-003",
-    "title": "SDSF",
-    "acronym": "",
-    "type": "Investigation",
-    "domains": [
-      "Interdisciplinary Research",
-      "Mathematics"
-    ],
-    "status": "HYPOTHESIS",
-    "statusCls": "hypothesis",
-    "cls": "Preliminary hypothesis",
-    "author": "Kratik Sharma (Ontological Cipher)",
-    "date": "2026-12-16",
-    "abstract": "SDSF is an exploratory relationship recorded as R ≈ 389.17 × Dstar. The definitions of R and Dstar, their units, the data from which the coefficient 389.17 was obtained, and its uncertainty have not yet been entered. The relationship is recorded as stated and is not a result.",
-    "url": "hypothesis/sdsf/",
-    "keywords": [
-      "sdsf",
-      "dstar",
-      "389.17",
-      "numerical relation"
-    ]
-  },
-  {
-    "id": "FND-2026-004",
-    "title": "Time as Friction",
-    "acronym": "",
-    "type": "Investigation",
-    "domains": [
-      "Physics",
-      "Mechanical Engineering"
-    ],
-    "status": "HYPOTHESIS",
-    "statusCls": "hypothesis",
-    "cls": "Preliminary hypothesis",
-    "author": "Kratik Sharma (Ontological Cipher)",
-    "date": "2026-12-16",
-    "abstract": "This investigation asks how time and friction are related. The precise proposal, definitions and mathematical formulation have not yet been entered in this record, and no result is claimed.",
-    "url": "hypothesis/time-as-friction/",
-    "keywords": [
-      "time",
-      "friction",
-      "dissipation",
-      "arrow of time",
-      "ageing"
-    ]
-  },
-  {
-    "id": "FND-2026-005",
-    "title": "Liquid Memory",
-    "acronym": "",
-    "type": "Investigation",
-    "domains": [
-      "Physics",
-      "Chemistry",
-      "Materials Science"
-    ],
-    "status": "HYPOTHESIS",
-    "statusCls": "hypothesis",
-    "cls": "Preliminary hypothesis",
-    "author": "Kratik Sharma (Ontological Cipher)",
-    "date": "2026-12-16",
-    "abstract": "This investigation asks whether and how liquid systems retain information about their history. The proposed mechanism, the system studied, the observable that would carry the information and the mathematical model have not yet been entered. No result is claimed.",
-    "url": "hypothesis/liquid-memory/",
-    "keywords": [
-      "liquid",
-      "memory",
-      "information retention",
-      "rheology",
-      "relaxation"
-    ]
-  },
-  {
-    "id": "FND-2026-006",
-    "title": "Alternating Spherical Field Propulsion and Levitation Vehicle",
-    "acronym": "ASFPLV",
-    "type": "Investigation",
-    "domains": [
-      "Aerospace Engineering",
-      "Physics"
-    ],
-    "status": "UNDER INVESTIGATION",
-    "statusCls": "investigating",
-    "cls": "Preliminary hypothesis",
-    "author": "Kratik Sharma (Ontological Cipher)",
-    "date": "2026-12-16",
-    "abstract": "This investigation asks whether alternating field configurations can produce propulsion or levitation. The reference concept has two independent flying field-generating spheres, A and B, and a separate platform not mechanically connected to them, with reference targets of 100 kg, 500 m sphere separation and 500 km/h. The first task is a mathematically consistent accounting: which momentum is exchanged with what, which forces are internal, and what the electromagnetic and environmental couplings can and cannot do.",
-    "url": "hypothesis/spherical-field-vehicle/",
-    "keywords": [
-      "propulsion",
-      "levitation",
-      "momentum",
-      "electromagnetic",
-      "spherical field",
-      "vehicle",
-      "earnshaw"
-    ]
-  },
-  {
-    "id": "FND-PUB-001",
-    "title": "The FUNDANICS Atomic Decoupling Hypothesis (FADH): Theoretical Foundations, Floquet-Engineered Coupling Modulation, and an Experimental Verification Roadmap",
-    "acronym": "FADH",
-    "type": "Research paper",
-    "domains": [
-      "Physics",
-      "Materials Science"
-    ],
-    "status": "HYPOTHESIS",
-    "statusCls": "hypothesis",
-    "cls": "Independent theoretical work",
-    "author": "Kratik Sharma (Ontological Cipher), FUNDANICS Research Initiative",
-    "date": "2026-11-29",
-    "abstract": "A theoretical manuscript deriving the Floquet-renormalized tunnelling amplitude J_eff = J·J₀(K/ħω) for a periodically driven tight-binding lattice, separating established physics from the FADH hypothesis, and proposing a falsifiable multi-stage experimental roadmap.",
-    "url": "publications/#fnd-pub-001",
-    "keywords": [
-      "floquet",
-      "bessel",
-      "manuscript",
-      "zenodo",
-      "fadh"
-    ]
-  }
-]
+{
+  "_readme": "Source of truth for the research index. To add a paper: append an entry below, put its document in hypothesis/<slug>/ (e.g. hypothesis/<slug>/paper/file.pdf), then run `node tools/build.mjs`. Leave publication fields as null until they are real: never enter a DOI, date or platform that does not exist. Paths are relative to the site root.",
+  "entries": [
+    {
+      "index": "01", "slug": "fadh", "identifier": "FND-2026-002",
+      "title": "FADH",
+      "full_title": "The FUNDANICS Atomic Decoupling Hypothesis (FADH): Theoretical Foundations, Floquet-Engineered Coupling Modulation, and an Experimental Verification Roadmap",
+      "description": "A theoretical manuscript on whether time-periodic driving can temporarily modify effective interactions in atomic systems. It derives the Floquet-renormalized tunnelling amplitude and proposes a falsifiable experimental roadmap.",
+      "author": "Kratik Sharma (Ontological Cipher)",
+      "page": "hypothesis/fadh/",
+      "document": { "label": "Read Research Paper", "path": "hypothesis/fadh/paper/FUNDANICS_FADH.pdf" },
+      "publication": {
+        "platform": "Zenodo", "doi": "10.5281/zenodo.24654528", "date": "2026-11-29", "url": "https://zenodo.org/records/24654528",
+        "citation": "Sharma, K. (2026). The FUNDANICS Atomic Decoupling Hypothesis (FADH): Theoretical Foundations, Floquet-Engineered Coupling Modulation, and an Experimental Verification Roadmap (Version 1.0). Zenodo. https://doi.org/10.5281/zenodo.24654528"
+      }
+    },
+    {
+      "index": "02", "slug": "fame", "identifier": "FND-2026-001",
+      "title": "FAME", "full_title": "FAME",
+      "description": "A theoretical concept in the FUNDANICS portfolio. Its definitions and formulation are to be documented.",
+      "author": "Kratik Sharma (Ontological Cipher)", "page": "hypothesis/fame/", "document": null, "publication": null
+    },
+    {
+      "index": "03", "slug": "sdsf", "identifier": "FND-2026-003",
+      "title": "SDSF", "full_title": "SDSF",
+      "description": "An exploratory numerical relationship recorded as R ≈ 389.17 × Dstar. Definitions, data and uncertainty are to be documented.",
+      "author": "Kratik Sharma (Ontological Cipher)", "page": "hypothesis/sdsf/", "document": null, "publication": null
+    },
+    {
+      "index": "04", "slug": "time-as-friction", "identifier": "FND-2026-004",
+      "title": "Time as Friction", "full_title": "Time as Friction",
+      "description": "An investigation into the relationship between time and friction.",
+      "author": "Kratik Sharma (Ontological Cipher)", "page": "hypothesis/time-as-friction/", "document": null, "publication": null
+    },
+    {
+      "index": "05", "slug": "liquid-memory", "identifier": "FND-2026-005",
+      "title": "Liquid Memory", "full_title": "Liquid Memory",
+      "description": "An investigation into information retention in liquid systems.",
+      "author": "Kratik Sharma (Ontological Cipher)", "page": "hypothesis/liquid-memory/", "document": null, "publication": null
+    },
+    {
+      "index": "06", "slug": "spherical-field-propulsion", "identifier": "FND-2026-006",
+      "title": "Spherical Field Propulsion", "full_title": "Alternating Spherical Field Propulsion and Levitation Vehicle",
+      "description": "An investigation into whether alternating field configurations can generate propulsion or levitation, starting from momentum-conservation constraints.",
+      "author": "Kratik Sharma (Ontological Cipher)", "page": "hypothesis/spherical-field-propulsion/", "document": null, "publication": null
+    }
+  ]
+}

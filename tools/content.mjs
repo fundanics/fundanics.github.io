@@ -130,7 +130,7 @@ export const RECORDS = [
   needs: 'The specific liquid system, what is written and how it is read, the expected retention time, and a null-control design.',
 },
 {
-  id: 'FND-2026-006', slug: 'spherical-field-vehicle', title: 'Alternating Spherical Field Propulsion and Levitation Vehicle', short: 'Can alternating field configurations generate propulsion or levitation? Momentum bookkeeping and force-scale analysis for a two-sphere-plus-platform concept.',
+  id: 'FND-2026-006', slug: 'spherical-field-propulsion', title: 'Alternating Spherical Field Propulsion and Levitation Vehicle', short: 'Can alternating field configurations generate propulsion or levitation? Momentum bookkeeping and force-scale analysis for a two-sphere-plus-platform concept.',
   acronym: 'ASFPLV', domains: ['Aerospace Engineering', 'Physics'], status: 'UNDER INVESTIGATION', cls: 'Preliminary hypothesis', author: AUTHOR, date: '2026-12-16', version: '0.1',
   keywords: ['propulsion', 'levitation', 'momentum', 'electromagnetic', 'spherical field', 'vehicle', 'earnshaw'],
   banner: 'No propulsion or levitation mechanism is established here. This record defines the conservation constraints and force scales that any concrete model must satisfy before it can be tested.',
@@ -153,11 +153,3 @@ export const RECORDS = [
 },
 ];
 
-export const PUBLICATIONS = [
-  { id: 'FND-PUB-001', type: 'Research paper', title: 'The FUNDANICS Atomic Decoupling Hypothesis (FADH): Theoretical Foundations, Floquet-Engineered Coupling Modulation, and an Experimental Verification Roadmap',
-    authors: 'Kratik Sharma (Ontological Cipher), FUNDANICS Research Initiative', date: '2026-11-29', version: '1.0', doi: '10.5281/zenodo.24654528',
-    abstract: 'A theoretical manuscript deriving the Floquet-renormalized tunnelling amplitude J_eff = J·J₀(K/ħω) for a periodically driven tight-binding lattice, separating established physics from the FADH hypothesis, and proposing a falsifiable multi-stage experimental roadmap.',
-    status: 'HYPOTHESIS', cls: 'Independent theoretical work', domains: ['Physics', 'Materials Science'], record: 'fadh', keywords: ['floquet', 'bessel', 'manuscript', 'zenodo', 'fadh'] },
-];
-
-export const PUB_TYPES = ['Research paper', 'Technical report', 'Scientific note', 'Experimental record', 'Research review'];

@@ -2,9 +2,14 @@
 // Output is plain HTML/CSS/JS with relative links (works on GitHub Pages /fundanics/ and on Render root).
 import fs from 'node:fs';
 import path from 'node:path';
-import { SITE, REPO, ZENODO, DOI, BUILD_DATE, STATUSES, CLASSES, DOMAINS, RECORDS, PUBLICATIONS, PUB_TYPES } from './content.mjs';
+import { SITE, REPO, ZENODO, DOI, BUILD_DATE, STATUSES, CLASSES, DOMAINS, RECORDS } from './content.mjs';
 
 const OUT = path.resolve(import.meta.dirname, '..');
+const GH_PERSONAL = 'https://github.com/ontologicalcipher', GH_ORG = 'https://github.com/fundanics';
+const OC_URL = 'https://ontologicalcipher.github.io/'; // canonical URL read from that site's <link rel="canonical">
+const ZENODO_UPLOADS = 'https://zenodo.org/me/uploads?q=&f=shared_with_me%3Afalse&l=list&p=1&s=10&sort=newest'; // owner's logged-in page, not a public profile
+const INDEX = JSON.parse(fs.readFileSync(path.join(OUT, 'data/research.json'), 'utf8')).entries;
+const ext = (h, t) => `<a class="ext" href="${esc(h)}" target="_blank" rel="noopener noreferrer">${t}<span class="sr"> (external site, opens in a new tab)</span></a>`;
 const write = (p, s) => { const f = path.join(OUT, p); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, s); };
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const statusCls = k => STATUSES.find(s => s.key === k).cls;
@@ -12,12 +17,13 @@ const badge = k => `<span class="badge ${statusCls(k)}">${esc(k)}</span>`;
 const slug = n => n.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const domSlug = n => DOMAINS.find(d => d.name === n).slug;
 
-const NAV = [['research/', 'Research'], ['investigations/', 'Investigations'], ['domains/', 'Domains'], ['publications/', 'Publications'], ['laboratory/', 'Laboratory'], ['about/', 'About'], ['contact/', 'Contact']];
+const NAV = [['', 'Home'], ['research/', 'Research'], ['about/', 'About'], ['contact/', 'Contact']];
 
 function layout({ title, desc, depth, page, body, scripts = [], crumbs = '', ld = '' }) {
   const r = depth ? '../'.repeat(depth) : './';
   const canon = SITE + page;
-  const nav = NAV.map(([h, t]) => `<a href="${r}${h}"${page.startsWith(h) ? ' aria-current="page"' : ''}>${t}</a>`).join('');
+  const cur = h => (h === '' ? page === '' : page === h) ? ' aria-current="page"' : (h === 'research/' && page.startsWith('hypothesis/')) ? ' aria-current="true"' : '';
+  const nav = NAV.map(([h, t]) => `<a href="${r}${h}"${cur(h)}>${t}</a>`).join('');
   const fullTitle = page === '' ? title : `${title} — FUNDANICS`;
   return `<!doctype html>
 <html lang="en">
@@ -35,22 +41,20 @@ ${ld}</head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
 <header class="site-header"><div class="wrap hbar">
-<a class="brand" href="${r}">FUNDANICS<small>Independent Research Platform</small></a>
+<a class="brand" href="${r}">FUNDANICS</a>
 <button class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="site-nav">Menu</button>
-<nav class="nav" id="site-nav" aria-label="Primary">${nav}
-<form class="hsearch" role="search" action="${r}research/" method="get"><label class="sr" for="hq" style="position:absolute;left:-999px">Search research</label><input id="hq" type="search" name="q" placeholder="Search research" autocomplete="off"><button type="submit">Search</button></form>
-</nav></div></header>
+<nav class="nav" id="site-nav" aria-label="Primary">${nav}</nav></div></header>
 <main id="main">
 ${(crumbs + body).replace(/<pre class="eq"/g, '<pre class="eq" tabindex="0"')}
 </main>
 <footer class="site-footer"><div class="wrap">
 <div class="fgrid">
-<div><h2>FUNDANICS</h2><p>Question the established. Examine the unexplored. Verify through science.</p><p>An independent research initiative founded by Kratik Sharma.</p></div>
-<div><h2>Explore</h2><ul><li><a href="${r}research/">Research</a></li><li><a href="${r}investigations/">Investigations</a></li><li><a href="${r}domains/">Domains</a></li><li><a href="${r}publications/">Publications</a></li></ul></div>
-<div><h2>Platform</h2><ul><li><a href="${r}laboratory/">Laboratory</a></li><li><a href="${r}about/">About</a></li><li><a href="${r}contact/">Contact</a></li><li><a href="${r}sitemap.xml">Sitemap</a></li></ul></div>
-<div><h2>Elsewhere</h2><ul><li><a href="${REPO}">Repository</a></li><li><a href="https://github.com/ontologicalcipher">github.com/ontologicalcipher</a></li><li><a href="https://github.com/fundanics">github.com/fundanics</a></li><li><a href="https://ontologicalcipher.github.io">ontologicalcipher.github.io</a></li><li><a href="${ZENODO}">Zenodo</a></li></ul></div>
+<div><h2>FUNDANICS</h2><p>Independent Scientific Research &amp; Theoretical Exploration</p></div>
+<div><h2>Online Presence</h2><ul><li>${ext(GH_PERSONAL, 'Personal GitHub')}</li><li>${ext(GH_ORG, 'FUNDANICS GitHub')}</li><li>${ext(OC_URL, 'Ontological Cipher')}</li><li>${ext(ZENODO_UPLOADS, 'Zenodo uploads (owner account)')}</li></ul></div>
+<div><h2>Site</h2><ul><li><a href="${r}">Home</a></li><li><a href="${r}research/">Research</a></li><li><a href="${r}about/">About</a></li><li><a href="${r}contact/">Contact</a></li></ul></div>
+<div><h2>Also</h2><ul><li><a href="${r}investigations/">Investigations</a></li><li><a href="${r}domains/">Domains</a></li><li><a href="${r}publications/">Publications</a></li><li><a href="${r}laboratory/">Laboratory</a></li></ul></div>
 </div>
-<p class="legal">FUNDANICS is an independent research initiative. It holds no institutional accreditation and claims none. Content is research in progress unless a record states otherwise; see each record’s status and evidence class. Research documents are licensed as stated in the <a href="${REPO}/blob/main/LICENSE">repository licence</a>.</p>
+<p class="legal">FUNDANICS is an independent research initiative. It holds no institutional accreditation and claims none. Content is research in progress unless a page states otherwise. Licence: see the ${ext(REPO + '/blob/main/LICENSE', 'repository licence')}.</p>
 </div></footer>
 <script src="${r}assets/js/nav.js" defer></script>
 ${scripts.map(s => `<script src="${r}assets/js/${s}" defer></script>`).join('\n')}
@@ -79,75 +83,45 @@ function figure() {
 const recUrl = r => `hypothesis/${r.slug}/`;
 const rowHtml = (r, rel, hl = 3) => `<article class="row"><div class="id">${r.id}<br>${r.date}</div><div><h${hl}><a href="${rel}${recUrl(r)}">${esc(r.title)}</a></h${hl}><p>${esc(r.short)}</p>${r.domains.map(d => `<a class="tag" href="${rel}domains/${domSlug(d)}/">${esc(d)}</a>`).join('')}<span class="tag">${esc(r.cls)}</span></div>${badge(r.status)}</article>`;
 
-// ---------- research index data ----------
-const dataset = [
-  ...RECORDS.map(r => ({ id: r.id, title: r.title, acronym: r.acronym || '', type: 'Investigation', domains: r.domains, status: r.status, statusCls: statusCls(r.status), cls: r.cls, author: r.author, date: r.date, abstract: r.abstract.replace(/<[^>]+>/g, ''), url: recUrl(r), keywords: r.keywords })),
-  ...PUBLICATIONS.map(p => ({ id: p.id, title: p.title, acronym: 'FADH', type: p.type, domains: p.domains, status: p.status, statusCls: statusCls(p.status), cls: p.cls, author: p.authors, date: p.date, abstract: p.abstract, url: 'publications/#' + p.id.toLowerCase(), keywords: p.keywords })),
-].map(d => ({ ...d, allStatuses: STATUSES.map(s => s.key), allClasses: CLASSES.map(c => c.key) }));
-write('data/research.json', JSON.stringify(dataset.map(({ allStatuses, allClasses, ...d }) => d), null, 2) + '\n');
 
 // ================= HOME =================
 {
-  const stats = [[RECORDS.length, 'research records'], [PUBLICATIONS.length, 'published manuscript'], [4, 'working laboratory tools'], [DOMAINS.length, 'scientific domains'], [STATUSES.length, 'status categories']];
-  const body = `
-<section class="hero"><div class="wrap hero-grid">
-<div><p class="eyebrow">Independent Scientific Research &amp; Exploration Platform</p>
-<h1>FUNDANICS</h1>
-<p class="lead">A research platform for unexplored scientific questions, mathematical and theoretical models, and the honest examination of what is and is not yet known.</p>
-<p class="motto">Question the established.<br>Examine the unexplored.<br>Verify through science.</p>
-<div class="actions"><a class="btn" href="./research/">Browse research</a><a class="btn ghost" href="./laboratory/">Open the laboratory</a></div></div>
-<figure class="hero-fig fig" style="margin:0">${figure()}<figcaption><b>Figure 1.</b> J₀(x), the factor that renormalizes nearest-neighbour tunnelling in the FADH baseline model, J<sub>eff</sub> = J·J₀(K/ħω). Established Floquet physics; computed numerically. Zeros marked (first: 2.405).</figcaption></figure>
-</div></section>
-
-<section class="block"><div class="wrap"><p class="eyebrow">Epistemic standard</p><h2>Every claim carries its status</h2>
-<p class="lead" style="margin-bottom:1.6rem">FUNDANICS never presents speculation as fact. Each record is labelled with one of five statuses, and with the kind of evidence behind it.</p>
-<div class="rail">${STATUSES.map(s => `<div>${badge(s.key)}<br>${s.def}</div>`).join('')}</div></div></section>
-
-<section class="block soft"><div class="wrap"><div class="sec-head"><div><p class="eyebrow">Active investigations</p><h2>Research portfolio</h2></div><a href="./research/">All research →</a></div>
-<div class="rows">${RECORDS.map(r => rowHtml(r, './')).join('')}</div></div></section>
-
-<section class="block"><div class="wrap two">
-<div><p class="eyebrow">Featured research</p><h2>FADH: the Atomic Decoupling Hypothesis</h2>
-<p>Can a controlled time-periodic drive temporarily and reversibly modify effective interactions in an atomic system? The Floquet baseline is established physics: tunnelling in a driven lattice is renormalized by a Bessel function. The extension to selective, reversible modification of broader interactions is an unverified hypothesis, with a falsifiable experimental roadmap.</p>
-<div class="actions"><a class="btn" href="./hypothesis/fadh/">Read the record</a><a class="btn ghost" href="./laboratory/#tool-floquet">Try the J<sub>eff</sub> tool</a></div></div>
-<div><p class="eyebrow">Recent publications</p><h2>Publications</h2>
-${PUBLICATIONS.map(p => `<p><b>${esc(p.title)}</b><br><span style="color:var(--ink-3);font-size:.9rem">${esc(p.authors)} · ${p.date} · v${p.version}</span></p><p><a href="${ZENODO}">Zenodo record</a> · <a href="${DOI}">DOI</a> · <a href="./hypothesis/fadh/paper/FUNDANICS_FADH.pdf">PDF</a></p>`).join('')}
-<p><a href="./publications/">Publication archive →</a></p></div>
-</div></section>
-
-<section class="block soft"><div class="wrap"><div class="sec-head"><div><p class="eyebrow">Scientific disciplines</p><h2>Domains</h2></div><a href="./domains/">All domains →</a></div>
-<div class="cols">${DOMAINS.map(d => `<a class="cell" href="./domains/${d.slug}/"><h3>${d.name}</h3><p>${d.scope}</p></a>`).join('')}</div></div></section>
-
-<section class="block"><div class="wrap two">
-<div><p class="eyebrow">Platform facts</p><h2>The record, counted</h2><p style="color:var(--ink-3);font-size:.9rem">Counts are generated from the site’s own data. No usage or impact statistics are claimed.</p>
-<div class="stats">${stats.map(([n, l]) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`).join('')}</div></div>
-<div><p class="eyebrow">Editorial announcements</p><h2>Notes</h2><ul class="news">
-<li><time datetime="2026-12-16">2026-12-16</time><span>FUNDANICS rebuilt as a research platform: searchable repository, six research records, domain pages and a laboratory of working tools. The FADH summary page moved to <a href="./hypothesis/fadh/">hypothesis/fadh/</a>.</span></li>
-<li><time datetime="2026-11-29">2026-11-29</time><span>FADH manuscript v1.0 released on <a href="${ZENODO}">Zenodo</a>.</span></li></ul></div>
-</div></section>`;
-  write('index.html', layout({ title: 'FUNDANICS — Independent Scientific Research & Exploration Platform', desc: 'FUNDANICS is an independent scientific research platform: theoretical investigations, mathematical models, publications and working laboratory tools, with strict separation of established science from hypothesis.', depth: 0, page: '', body,
-    ld: `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'ResearchOrganization', name: 'FUNDANICS', url: SITE, founder: { '@type': 'Person', name: 'Kratik Sharma' }, sameAs: ['https://github.com/ontologicalcipher/fundanics', 'https://github.com/fundanics'] })}</script>\n` }));
+  const presence = [
+    ['Personal GitHub', 'github.com/ontologicalcipher', GH_PERSONAL],
+    ['FUNDANICS GitHub', 'github.com/fundanics', GH_ORG],
+    ['Ontological Cipher', 'ontologicalcipher.github.io', OC_URL],
+    ['Zenodo Research', 'zenodo.org · uploads (owner account)', ZENODO_UPLOADS],
+  ];
+  const body = `<div class="wrap home">
+<section class="intro" aria-labelledby="h1"><h1 id="h1">FUNDANICS</h1>
+<p class="sub">Independent Scientific Research &amp; Theoretical Exploration</p>
+<p class="desc">FUNDANICS is an independent research platform dedicated to scientific investigation, theoretical development, mathematical exploration, and the documentation of original research.</p></section>
+<section class="sect" aria-labelledby="h-repo"><h2 id="h-repo">Research Repository</h2><div>
+<p>Explore the indexed research papers, theoretical investigations, and scientific publications documented by FUNDANICS.</p>
+<p><a class="go" href="./research/">Explore Research →</a></p></div></section>
+<section class="sect" aria-labelledby="h-about"><h2 id="h-about">About</h2><div>
+<p>FUNDANICS develops questions through literature review, conceptual analysis and mathematical modelling. Each document states its assumptions and separates established science from hypothesis, and each research page says plainly what has and has not been verified. FUNDANICS is independent and holds no institutional accreditation.</p>
+<p><a class="go" href="./about/">About FUNDANICS →</a></p></div></section>
+<section class="sect" aria-labelledby="h-presence" id="online-presence"><h2 id="h-presence">Online Presence</h2><div>
+<ul class="presence">${presence.map(([n, d, u]) => `<li>${ext(u, n)}<span class="dom">${d}</span></li>`).join('')}</ul>
+<p class="note">External links open in a new tab. The Zenodo uploads link is the owner’s logged-in uploads page, not a public profile, so visitors may be asked to sign in. The public record of the published manuscript is ${ext(ZENODO, 'zenodo.org/records/24654528')}.</p></div></section>
+</div>`;
+  write('index.html', layout({ title: 'FUNDANICS — Independent Scientific Research & Theoretical Exploration', desc: 'FUNDANICS is an independent research platform dedicated to scientific investigation, theoretical development, mathematical exploration, and the documentation of original research.', depth: 0, page: '', body,
+    ld: `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'ResearchOrganization', name: 'FUNDANICS', url: SITE, founder: { '@type': 'Person', name: 'Kratik Sharma' }, sameAs: [GH_ORG, GH_PERSONAL, OC_URL] })}</script>\n` }));
 }
 
 // ================= RESEARCH REPOSITORY =================
+const entryHtml = (e, rel) => {
+  const p = e.publication;
+  const doc = e.document ? `<a class="go" href="${rel}${e.document.path}">${esc(e.document.label)} →</a>` : `<span class="muted">Research document: to be added.</span>`;
+  const pub = p && p.platform ? `Publication: ${esc(p.platform)}${p.date ? ' · ' + esc(p.date) : ''}` : 'Publication: To be updated.';
+  const doi = p && p.doi ? `DOI: <a href="https://doi.org/${esc(p.doi)}">${esc(p.doi)}</a>` : 'DOI: To be assigned.';
+  return `<article class="entry" id="${esc(e.slug)}"><h2><span class="no">${esc(e.index)}</span> — <a href="${rel}${e.page}">${esc(e.title)}</a></h2><p class="desc">${esc(e.description)}</p><p class="doc">${doc}</p><p class="pubmeta${p && p.platform ? '' : ' muted'}">${pub}<br>${doi}</p></article>`;
+};
 {
-  const body = head('Repository', 'Research', 'Search and filter every FUNDANICS record and publication. Status and evidence class are shown on each entry.') + `
-<div class="wrap" id="research-app" data-root="../">
-<form id="search-form" class="filters" role="search" aria-label="Filter research" action="#" onsubmit="return false">
-<div class="q"><label for="q">Search</label><input id="q" type="search" placeholder="Title, ID, keyword, domain…" autocomplete="off"></div>
-<div><label for="f-domain">Domain</label><select id="f-domain"><option value="">All</option></select></div>
-<div><label for="f-status">Status</label><select id="f-status"><option value="">All</option></select></div>
-<div><label for="f-class">Evidence class</label><select id="f-class"><option value="">All</option></select></div>
-<div><label for="f-type">Type</label><select id="f-type"><option value="">All</option></select></div>
-<div><label for="f-sort">Sort</label><select id="f-sort"><option value="id">Identifier</option><option value="newest">Newest</option><option value="title">Title</option></select></div>
-<div><button type="button" class="btn ghost" id="f-reset">Reset</button></div>
-</form>
-<p class="count" id="count" role="status" aria-live="polite"></p>
-<div class="rows" id="results"></div>
-<noscript><div class="empty">Search and filters need JavaScript. Browse the <a href="../investigations/">investigations</a> directly.</div></noscript>
-<script type="application/json" id="research-data">${JSON.stringify(dataset).replace(/</g, '\\u003c')}</script>
-</div><div style="height:4rem"></div>`;
-  write('research/index.html', layout({ title: 'Research', desc: 'Searchable FUNDANICS research repository with filters for scientific domain, status and evidence class.', depth: 1, page: 'research/', body, scripts: ['research.js'] }));
+  const body = head('Repository', 'Research Repository', 'Indexed research papers, theoretical investigations and scientific publications. Each entry links to its research page and, where one exists, its document.') + `
+<div class="wrap" id="research-app" data-root="../"><div class="entries" id="entries">${INDEX.map(e => entryHtml(e, '../')).join('')}</div></div><div style="height:4rem"></div>`;
+  write('research/index.html', layout({ title: 'Research Repository', desc: 'Index of FUNDANICS research papers, theoretical investigations and scientific publications, with links to each document and its publication details.', depth: 1, page: 'research/', body, scripts: ['research.js'] }));
 }
 
 // ================= INVESTIGATIONS INDEX =================
@@ -177,12 +151,15 @@ for (const r of RECORDS) {
   };
   const secHtml = SEC.map(([k, t], i) => `<section id="${k}"><h2><span class="n">${String(i + 1).padStart(2, '0')}</span>${t}</h2>${content[k] || s[k] || pend}</section>`).join('');
   const toc = SEC.map(([k, t]) => `<li><a href="#${k}">${t}</a></li>`).join('');
+  const ent = INDEX.find(e => e.slug === r.slug), pb = ent && ent.publication;
+  const ph = t => `<span class="muted">${t}</span>`;
+  const pubinfo = ent ? `<section class="pubinfo" aria-labelledby="pi"><h2 id="pi">Publication information</h2><dl class="meta"><div><dt>Platform</dt><dd>${pb && pb.platform ? (pb.url ? `<a href="${esc(pb.url)}">${esc(pb.platform)}</a>` : esc(pb.platform)) : ph('To be updated')}</dd></div><div><dt>DOI</dt><dd>${pb && pb.doi ? `<a href="https://doi.org/${esc(pb.doi)}">${esc(pb.doi)}</a>` : ph('To be assigned')}</dd></div><div><dt>Publication date</dt><dd>${pb && pb.date ? esc(pb.date) : ph('To be updated')}</dd></div><div><dt>Document</dt><dd>${ent.document ? `<a href="${ent.document.path.replace('hypothesis/' + r.slug + '/', '')}">PDF</a>` : ph('To be added')}</dd></div><div style="grid-column:1/-1"><dt>Citation</dt><dd>${pb && pb.citation ? esc(pb.citation) : ph('To be updated')}</dd></div></dl></section>` : '';
   const links = r.links ? `<p class="actions" style="margin:.8rem 0 0">${r.links.map(([t, h]) => `<a class="btn ghost" href="${h}">${esc(t)}</a>`).join('')}</p>` : '';
   const body = head('Research record · ' + r.id, esc(r.title), esc(r.short), crumb(rel, [[rel + 'investigations/', 'Investigations'], [null, r.acronym || r.title]])) + `
 <div class="wrap"><div style="padding-top:1.4rem">${badge(r.status)}</div>
 <dl class="meta"><div><dt>Identifier</dt><dd>${r.id}</dd></div><div><dt>Domain</dt><dd>${r.domains.map(d => `<a href="${rel}domains/${domSlug(d)}/">${esc(d)}</a>`).join(', ')}</dd></div><div><dt>Evidence class</dt><dd>${r.cls}</dd></div><div><dt>Author</dt><dd>${esc(r.author)}</dd></div><div><dt>Date</dt><dd>${r.date}</dd></div><div><dt>Version</dt><dd>${r.version}</dd></div></dl>
 ${r.banner ? `<div class="banner" role="note">${r.banner}</div>` : (r.needs ? `<div class="banner" role="note">This record is a structured scaffold. Fields marked “not yet developed” are intentionally empty rather than filled with unsupported content.</div>` : '')}
-${links}
+${pubinfo}
 <div class="rec"><nav class="toc" aria-label="On this page"><ol>${toc}</ol></nav><article>${secHtml}</article></div></div>`;
   write(`hypothesis/${r.slug}/index.html`, layout({ title: r.title, desc: r.short + ' Status: ' + r.status + '.', depth: 2, page: recUrl(r), body }));
 }
@@ -193,24 +170,19 @@ ${links}
   const idx = head('Scientific domains', 'Domains', 'Ten areas of science and engineering in which FUNDANICS records are organized.') + `<div class="wrap" style="padding:2rem var(--pad) 4rem"><div class="cols">${DOMAINS.map(d => `<a class="cell" href="./${d.slug}/"><h2>${d.name}</h2><p>${d.scope}</p><p style="margin-top:.6rem;color:var(--ink-3)">${recsFor(d.name).length} record${recsFor(d.name).length === 1 ? '' : 's'}</p></a>`).join('')}</div></div>`;
   write('domains/index.html', layout({ title: 'Scientific Domains', desc: 'FUNDANICS scientific domains: physics, mathematics, aerospace, mechanical engineering, chemistry, biology, energy, materials, AI and interdisciplinary research.', depth: 1, page: 'domains/', body: idx }));
   for (const d of DOMAINS) {
-    const rs = recsFor(d.name), pubs = PUBLICATIONS.filter(p => p.domains.includes(d.name));
+    const rs = recsFor(d.name);
     const body = head('Scientific domain', d.name, d.scope, crumb('../../', [['../', 'Domains'], [null, d.name]])) + `<div class="wrap" style="padding:2rem var(--pad) 4rem"><div class="two"><div><h2>Questions that belong here</h2><ul>${d.q.map(q => `<li>${q}</li>`).join('')}</ul><p style="color:var(--ink-3);font-size:.9rem">These are scope examples, not research results.</p></div>
-<div><h2>FUNDANICS records in this domain</h2>${rs.length ? `<div class="rows">${rs.map(r => rowHtml(r, '../../')).join('')}</div>` : `<p class="empty">No FUNDANICS record is assigned to ${d.name} yet.</p>`}
-${pubs.length ? `<h3 style="margin-top:1.5rem">Publications</h3><ul>${pubs.map(p => `<li><a href="../../publications/#${p.id.toLowerCase()}">${esc(p.title)}</a></li>`).join('')}</ul>` : ''}</div></div></div>`;
+<div><h2>FUNDANICS records in this domain</h2>${rs.length ? `<div class="rows">${rs.map(r => rowHtml(r, '../../')).join('')}</div>` : `<p class="empty">No FUNDANICS record is assigned to ${d.name} yet.</p>`}</div></div></div>`;
     write(`domains/${d.slug}/index.html`, layout({ title: d.name, desc: `FUNDANICS ${d.name}: ${d.scope}`, depth: 2, page: `domains/${d.slug}/`, body }));
   }
 }
 
 // ================= PUBLICATIONS =================
 {
-  const bib = `@misc{sharma2026fadh,\n  author    = {Sharma, Kratik},\n  title     = {The FUNDANICS Atomic Decoupling Hypothesis (FADH): Theoretical Foundations, Floquet-Engineered Coupling Modulation, and an Experimental Verification Roadmap},\n  year      = {2026},\n  version   = {1.0},\n  publisher = {Zenodo},\n  doi       = {10.5281/zenodo.24654528},\n  url       = {${ZENODO}}\n}`;
-  const groups = PUB_TYPES.map(t => {
-    const items = PUBLICATIONS.filter(p => p.type === t);
-    return `<section class="block" style="padding:2rem 0"><h2>${t}${t.endsWith('s') ? '' : 's'}</h2>${items.length ? items.map(p => `<article id="${p.id.toLowerCase()}" class="row"><div class="id">${p.id}<br>${p.date}<br>v${p.version}</div><div><h3>${esc(p.title)}</h3><p>${esc(p.authors)}</p><p>${esc(p.abstract)}</p><p>${p.doi ? `DOI <a href="${DOI}">${p.doi}</a> · ` : ''}<a href="${ZENODO}">Zenodo</a> · <a href="../hypothesis/fadh/paper/FUNDANICS_FADH.pdf">PDF</a> · <a href="../hypothesis/${p.record}/">Research record</a></p><span class="tag">${p.cls}</span><span class="tag">Not peer-reviewed</span></div>${badge(p.status)}</article>`).join('') : '<p class="empty" style="text-align:left">No entries yet.</p>'}</section>`;
-  }).join('');
-  const body = head('Archive', 'Publications', 'Research papers, technical reports, scientific notes, experimental records and reviews. Entries appear only when a document exists.') + `<div class="wrap">${groups}
-<section class="block" style="padding:2rem 0 4rem"><h2>Cite the FADH manuscript</h2><pre class="eq" id="bib">${esc(bib)}</pre><button class="btn ghost" data-copy="bib" type="button">Copy BibTeX</button> <a class="btn ghost" href="${REPO}/blob/main/CITATION.cff">CITATION.cff</a></section></div>`;
-  write('publications/index.html', layout({ title: 'Publications', desc: 'FUNDANICS publication archive: research papers, technical reports, scientific notes, experimental records and reviews.', depth: 1, page: 'publications/', body }));
+  const pubs = INDEX.filter(e => e.publication && e.publication.platform);
+  const items = pubs.map(e => { const p = e.publication; return `<article class="entry" id="${esc(e.slug)}"><h2>${esc(e.full_title)}</h2><p class="desc">${esc(e.author)}</p><p class="desc">${esc(e.description)}</p><p class="pubmeta">${esc(p.platform)}${p.date ? ' · ' + esc(p.date) : ''}${p.doi ? ` · DOI <a href="https://doi.org/${esc(p.doi)}">${esc(p.doi)}</a>` : ''}</p><p class="doc">${e.document ? `<a class="go" href="../${e.document.path}">PDF →</a> ` : ''}${p.url ? `<a class="go" href="${esc(p.url)}">${esc(p.platform)} record →</a> ` : ''}<a class="go" href="../${e.page}">Research page →</a></p>${p.citation ? `<h3>Citation</h3><pre class="eq" id="cite-${esc(e.slug)}">${esc(p.citation)}</pre><button class="btn ghost" type="button" data-copy="cite-${esc(e.slug)}">Copy citation</button>` : ''}</article>`; }).join('');
+  const body = head('Archive', 'Publications', 'Documents that have a formal publication record. An entry appears here only when its publication details exist.') + `<div class="wrap"><div class="entries">${items || '<p class="empty">No formally published documents yet.</p>'}</div><p style="padding:2rem 0 4rem"><a class="go" href="../research/">All research →</a></p></div>`;
+  write('publications/index.html', layout({ title: 'Publications', desc: 'FUNDANICS documents with a formal publication record.', depth: 1, page: 'publications/', body }));
 }
 
 // ================= LABORATORY =================
@@ -254,7 +226,7 @@ ${pubs.length ? `<h3 style="margin-top:1.5rem">Publications</h3><ul>${pubs.map(p
 <h2>Scientific integrity</h2><ul><li>No fabricated citations, data, equations or results.</li><li>Separation of established science from mathematical results, hypotheses and speculation.</li><li>Limitations and contradictions are stated in the record, not buried.</li><li>No claim of institutional accreditation. FUNDANICS is independent and unaffiliated.</li><li>AI tools may assist drafting and computation; their output is never treated as evidence.</li></ul></div>
 <div><h2>Research standards</h2><p><b>Status</b> (what we believe about the claim)</p><table class="data"><tbody>${STATUSES.map(s => `<tr><td>${badge(s.key)}</td><td>${s.def}</td></tr>`).join('')}</tbody></table>
 <p><b>Evidence class</b> (what kind of work it is)</p><table class="data"><tbody>${CLASSES.map(c => `<tr><td><b>${c.key}</b></td><td>${c.def}</td></tr>`).join('')}</tbody></table>
-<h2>Founder</h2><p>Founded by Kratik Sharma (Ontological Cipher). <a href="https://github.com/ontologicalcipher">github.com/ontologicalcipher</a></p></div></div></div>`;
+<h2>Other sections</h2><p><a href="../investigations/">Investigations</a> · <a href="../domains/">Domains</a> · <a href="../publications/">Publications</a> · <a href="../laboratory/">Laboratory</a></p><h2>Founder</h2><p>Founded by Kratik Sharma (Ontological Cipher). <a href="https://github.com/ontologicalcipher">github.com/ontologicalcipher</a></p></div></div></div>`;
   write('about/index.html', layout({ title: 'About', desc: 'About FUNDANICS: institutional philosophy, research methodology, scientific integrity standards, mission and long-term vision.', depth: 1, page: 'about/', body }));
 }
 
@@ -276,7 +248,7 @@ ${pubs.length ? `<h3 style="margin-top:1.5rem">Publications</h3><ul>${pubs.map(p
 
 // ================= 404 =================
 {
-  let h = layout({ title: 'Page not found', desc: 'Page not found.', depth: 0, page: '404.html', body: head('Error 404', 'Page not found', 'That address does not exist on FUNDANICS. Try search, or return to the home page.') + `<div class="wrap" style="padding:2rem var(--pad) 5rem"><form action="research/" method="get" role="search" class="actions"><label for="nq" style="position:absolute;left:-999px">Search research</label><input id="nq" type="search" name="q" placeholder="Search research" style="max-width:24rem"><button class="btn" type="submit">Search</button><a class="btn ghost" href="./">Home</a></form></div>` });
+  let h = layout({ title: 'Page not found', desc: 'Page not found.', depth: 0, page: '404.html', body: head('Error 404', 'Page not found', 'That address does not exist on FUNDANICS. Return to the research repository or the home page.') + `<div class="wrap" style="padding:2rem var(--pad) 5rem"><p class="actions"><a class="btn" href="research/">Research Repository</a><a class="btn ghost" href="./">Home</a></p></div>` });
   // 404 is served at arbitrary depths: set <base> to the site root before any relative URL.
   h = h.replace('<link rel="canonical"', '<script>document.write(\'<base href="\'+(location.pathname.indexOf("/fundanics/")===0?"/fundanics/":"/")+\'">\')</script>\n<link rel="canonical"');
   write('404.html', h);

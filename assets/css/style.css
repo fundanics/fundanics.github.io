@@ -124,3 +124,31 @@ canvas{width:100%;height:auto;border:1px solid var(--silver);background:#fff;dis
 .legal{border-top:1px solid #3a4048;margin-top:2rem;padding-top:1.2rem;font-size:.8rem;color:#9aa1aa}
 @media print{.site-header,.site-footer,.toc,.filters,.actions{display:none} body{font-size:11pt}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+/* ---- minimal editorial homepage and journal-style index ---- */
+.sr{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.hbar{min-height:56px} .brand{flex-direction:row} .nav a{font-size:.88rem}
+a.ext::after{content:" ↗";font-size:.85em;color:var(--ink-3);text-decoration:none;display:inline-block}
+.site-footer a.ext::after{color:#9aa1aa}
+.muted{color:var(--ink-3)}
+.home{padding-top:clamp(3rem,8vw,5.5rem);padding-bottom:3rem}
+.home .intro{max-width:46rem;padding-bottom:clamp(2rem,5vw,3.2rem)}
+.home h1{font-size:clamp(2rem,4.5vw,2.8rem);letter-spacing:.2em;margin-bottom:.5rem}
+.home .sub{font:500 1.1rem/1.4 var(--serif);color:var(--ink-2);margin-bottom:1.4rem}
+.home .desc{max-width:40rem;margin:0;color:var(--ink-2)}
+.sect{display:grid;grid-template-columns:13rem minmax(0,1fr);gap:1rem 3rem;padding:1.8rem 0;border-top:1px solid var(--line)}
+.sect h2{font:600 .72rem/1.4 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin:.3rem 0 0}
+.sect p{max-width:40rem} .sect p:last-child{margin-bottom:0}
+a.go{font-weight:600;text-decoration:none;border-bottom:1px solid var(--silver-2)} a.go:hover{border-color:var(--accent)}
+.presence{list-style:none;margin:0 0 1rem;padding:0;max-width:40rem}
+.presence li{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:.55rem 0;border-bottom:1px solid var(--line)}
+.presence .dom{font:.8rem var(--mono);color:var(--ink-3)}
+.note{font-size:.85rem;color:var(--ink-3)}
+@media(max-width:760px){.sect{grid-template-columns:1fr;gap:.2rem}}
+.entries{border-top:2px solid var(--ink);max-width:50rem}
+.entry{padding:1.4rem 0;border-bottom:1px solid var(--line)}
+.entry h2{font-size:1.3rem;margin:0 0 .4rem} .entry h2 a{color:var(--ink);text-decoration:none} .entry h2 a:hover{color:var(--accent);text-decoration:underline}
+.entry .no{font:500 1rem var(--mono);color:var(--ink-3)}
+.entry p{margin:0 0 .6rem;max-width:42rem} .entry .desc{color:var(--ink-2)} .entry .pubmeta{font-size:.85rem;color:var(--ink-2);margin:.2rem 0 0}
+.entry .pubmeta.muted{color:var(--ink-3)}
+.pubinfo{margin:1.4rem 0} .pubinfo h2{font:600 .72rem/1.4 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+.pubinfo dd{overflow-wrap:anywhere}

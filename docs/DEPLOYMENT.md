@@ -29,5 +29,12 @@ git push origin main
 ```
 The changes are already committed on a local branch in the delivered folder (see the commit message). Review `git show --stat HEAD` first.
 
+## Adding a paper to the research index
+1. Put the document in the paper's directory, e.g. `hypothesis/<slug>/paper/<file>.pdf`.
+2. Append an entry to `data/research.json` (copy an existing one). Set `index`, `slug`, `title`, `description`, `page`, and `document`. Leave `publication` as `null` until it is real; then fill `platform`, `doi`, `date`, `url`, `citation`. Never enter a DOI or date that does not exist.
+3. If the paper needs its own research page, add a record in `tools/content.mjs` with the same `slug`.
+4. `node tools/build.mjs`, then `python3 tools/test.py`.
+The research page re-renders its list from `data/research.json` in the browser, so on a deployed site the index follows the JSON; the build also pre-renders it for no-JS visitors and search engines.
+
 ## Adding a research record
 Add an object to `RECORDS` in `tools/content.mjs` (copy FAME as a minimal template), run `node tools/build.mjs`, then `python3 tools/test.py`. Leave unwritten fields out of `sections`: the page will show "not yet developed". Update `status` only when the evidence supports it.

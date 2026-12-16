@@ -87,19 +87,35 @@ with sync_playwright() as p:
     errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
     for base in (ROOT, SUB):
         print('== interactions', base)
-        pg.goto(base + 'research/'); cnt = lambda: pg.locator('#count').inner_text()
-        check(cnt().startswith('7 of 7'), 'research initial count ' + cnt())
-        pg.fill('#q', 'floquet'); check(pg.locator('#results .row').count() == 2, 'search floquet -> 2')
-        pg.fill('#q', 'zzzz'); check(pg.locator('.empty').count() == 1, 'empty state')
-        pg.click('#f-reset'); check(pg.locator('#results .row').count() == 7, 'reset -> 7')
-        pg.select_option('#f-domain', 'Aerospace Engineering'); check(pg.locator('#results .row').count() == 1, 'domain filter')
-        pg.select_option('#f-domain', ''); pg.select_option('#f-status', 'UNDER INVESTIGATION'); check(pg.locator('#results .row').count() == 1, 'status filter')
-        pg.select_option('#f-class', 'Independent theoretical work'); check(pg.locator('#results .row').count() == 0, 'combined filter -> 0')
-        pg.click('#f-reset'); pg.select_option('#f-type', 'Research paper'); check(pg.locator('#results .row').count() == 1, 'type filter')
-        pg.click('#f-reset'); pg.select_option('#f-sort', 'title'); first = pg.locator('#results h2').first.inner_text(); check(first.startswith('Alternating'), 'sort by title: ' + first)
-        pg.goto(base + 'research/?q=bessel&domain=Physics'); check(pg.locator('#results .row').count() == 2 and pg.input_value('#q') == 'bessel', 'url params')
-        pg.goto(base); pg.fill('#hq', 'liquid'); pg.press('#hq', 'Enter'); pg.wait_for_url('**/research/?q=liquid'); check(pg.locator('#results .row').count() == 1, 'header search')
-        pg.click('#results h2 a'); check('liquid-memory' in pg.url, 'result link opens record')
+        # ---- home: minimal structure, no promotion
+        pg.goto(base)
+        check(pg.locator('.site-header .nav a').all_inner_texts() == ['Home', 'Research', 'About', 'Contact'], 'header nav is exactly Home/Research/About/Contact')
+        check([t.strip() for t in pg.locator('main h2').all_text_contents()] == ['Research Repository', 'About', 'Online Presence'], 'home sections')
+        check(pg.locator('main svg, main canvas, main img, main .stat, main .badge').count() == 0, 'home has no figures/stats/badges')
+        check('FADH' not in pg.locator('main').inner_text(), 'home does not mention any paper')
+        check(pg.locator('a.go[href$="research/"]').inner_text().startswith('Explore Research'), 'explore link')
+        pres = pg.evaluate("[...document.querySelectorAll('#online-presence a.ext')].map(a=>[a.textContent.replace(/ \\(external.*/,''),a.href,a.target,a.rel])")
+        want = {'Personal GitHub': 'https://github.com/ontologicalcipher', 'FUNDANICS GitHub': 'https://github.com/fundanics', 'Ontological Cipher': 'https://ontologicalcipher.github.io/',
+                'Zenodo Research': 'https://zenodo.org/me/uploads?q=&f=shared_with_me%3Afalse&l=list&p=1&s=10&sort=newest', 'zenodo.org/records/24654528': 'https://zenodo.org/records/24654528'}
+        check({a: h for a, h, *_ in pres} == want, 'online presence hrefs ' + str(pres))
+        check(all(t == '_blank' and 'noopener' in r for _, _, t, r in pres), 'external links open new tab safely')
+        check(pg.locator('footer a.ext').count() == 5, 'footer external links')
+        # ---- research index
+        pg.goto(base + 'research/')
+        rows = pg.locator('#entries .entry'); check(rows.count() == 6, 'six entries')
+        check(pg.locator('#entries h2').all_inner_texts()[:2] == ['01 — FADH', '02 — FAME'], 'entry headings ' + str(pg.locator('#entries h2').all_inner_texts()))
+        check(pg.locator('#fadh .go').get_attribute('href').endswith('hypothesis/fadh/paper/FUNDANICS_FADH.pdf'), 'FADH document link')
+        check('10.5281/zenodo.24654528' in pg.locator('#fadh').inner_text(), 'FADH DOI shown')
+        check('To be assigned' in pg.locator('#fame').inner_text() and 'To be updated' in pg.locator('#fame').inner_text(), 'placeholders on unpublished entries')
+        check(pg.locator('#fame .go').count() == 0, 'no fake document link on unpublished entries')
+        pg.click('#fadh h2 a'); check(pg.url.endswith('hypothesis/fadh/') and pg.locator('.pubinfo').count() == 1, 'title opens research page with publication info')
+        check('10.5281/zenodo.24654528' in pg.locator('.pubinfo').inner_text(), 'record page DOI')
+        pg.goto(base + 'hypothesis/sdsf/'); check('To be assigned' in pg.locator('.pubinfo').inner_text(), 'record placeholder')
+        # index is generated from data/research.json: serve a modified copy with a 7th entry
+        pg.route('**/data/research.json', lambda route: route.fulfill(content_type='application/json', body=json.dumps({'entries': json.load(open(os.path.join(REPO, 'data/research.json')))['entries'] + [{'index': '07', 'slug': 'new', 'title': 'Test Paper', 'description': 'd', 'page': 'hypothesis/fadh/', 'document': None, 'publication': None}]})))
+        pg.goto(base + 'research/'); pg.wait_for_selector('#new'); check(pg.locator('#entries .entry').count() == 7, 'JSON-driven index picks up new entry')
+        pg.unroute('**/data/research.json')
+        pg.goto(base + 'publications/'); check(pg.locator('.entry').count() == 1, 'publications lists only the published item')
         # lab
         pg.goto(base + 'laboratory/')
         j0 = pg.evaluate('FUNDANICS_LAB.J0'.replace('FUNDANICS_LAB.J0', '[0,1,2.404825557695773,5].map(x=>FUNDANICS_LAB.J0(x))'))
@@ -121,7 +137,7 @@ with sync_playwright() as p:
         check(not m.locator('#site-nav').is_visible(), 'mobile nav hidden'); m.click('#menu-btn'); check(m.locator('#site-nav').is_visible() and m.get_attribute('#menu-btn', 'aria-expanded') == 'true', 'mobile nav opens')
         m.keyboard.press('Escape'); check(not m.locator('#site-nav').is_visible(), 'escape closes nav')
         # 404 asset resolution
-        pg.goto(base + '404.html'); check(pg.evaluate("getComputedStyle(document.querySelector('.site-header')).position") == 'sticky', '404 css loads'); pg.click('a.btn.ghost'); check(pg.locator('.hero').count() == 1, '404 home link')
+        pg.goto(base + '404.html'); check(pg.evaluate("getComputedStyle(document.querySelector('.site-header')).position") == 'sticky', '404 css loads'); pg.click('a.btn.ghost'); check(pg.locator('.home').count() == 1, '404 home link')
     # sizes
     tot = sum(os.path.getsize(os.path.join(dp, f)) for dp, _, fs in os.walk(REPO) if '.git' not in dp and 'node_modules' not in dp for f in fs if not f.endswith('.pdf'))
     print('site weight excl. PDF: %.0f KB' % (tot / 1024))
