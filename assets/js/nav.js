@@ -43,8 +43,8 @@
     try{
       renderer=new T.WebGLRenderer({canvas:canvas,alpha:true,antialias:true,powerPreference:'low-power'});
       renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
-      renderer.setSize(stage.clientWidth,stage.clientHeight,false);
-      renderer.setClearColor(0x000000,0);
+      renderer.setSize(stage.clientWidth,stage.clientHeight,false);canvas.style.background='transparent';
+      renderer.setClearColor(0x000000,0);renderer.setClearAlpha(0);
       renderer.outputColorSpace=T.SRGBColorSpace;
       renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
       scene=new T.Scene();
@@ -90,6 +90,21 @@
       for(var s=0;s<650;s++){var v=new T.Vector3((Math.random()-.5)*15,(Math.random()-.5)*9,(Math.random()-.5)*8);if(v.length()<3)v.multiplyScalar(1.5);stars.push(v.x,v.y,v.z);}
       starsGeo.setAttribute('position',new T.Float32BufferAttribute(stars,3));
       scene.add(new T.Points(starsGeo,new T.PointsMaterial({color:0xdce8ff,size:.012,transparent:true,opacity:.65,sizeAttenuation:true})));
+      // Layered orbital rings: fine metallic trajectories with restrained luminous accents.
+      var rings=new T.Group();scene.add(rings);
+      function addRing(radius,tube,color,opacity,tiltX,tiltY,tiltZ){
+        var material=new T.MeshBasicMaterial({color:color,transparent:true,opacity:opacity,side:T.DoubleSide,blending:T.AdditiveBlending,depthWrite:false});
+        var mesh=new T.Mesh(new T.TorusGeometry(radius,tube,8,240),material);
+        mesh.rotation.set(tiltX,tiltY,tiltZ);rings.add(mesh);return mesh;
+      }
+      addRing(1.78,.006,0xb8c9e6,.55,1.04,.22,-.28);
+      addRing(1.91,.0035,0x6c9edb,.42,.72,-.3,.48);
+      addRing(2.12,.0025,0xd8dce5,.32,1.28,.18,-.12);
+      addRing(1.66,.002,0x8fa9cc,.28,.42,.8,.72);
+      // Tiny orbital markers sit on separate trajectories.
+      var markerMat=new T.MeshBasicMaterial({color:0xe8f1ff});
+      var markerA=new T.Mesh(new T.SphereGeometry(.026,12,10),markerMat);rings.add(markerA);
+      var markerB=new T.Mesh(new T.SphereGeometry(.017,10,8),new T.MeshBasicMaterial({color:0x8fb8ee}));rings.add(markerB);
       // A single fine orbital trajectory, deliberately not a solid ring around Earth.
       var orbitPts=[];for(var k=0;k<=240;k++){var a=k/240*Math.PI*2;orbitPts.push(new T.Vector3(Math.cos(a)*2.05,Math.sin(a)*.57,Math.sin(a)*.2));}
       var orbitGeo=new T.BufferGeometry().setFromPoints(orbitPts);
@@ -110,7 +125,7 @@
       document.getElementById('orbit-reset').addEventListener('click',function(){target.x=-.12;target.y=.42;zoom=5.15;});
       document.getElementById('orbit-pause').addEventListener('click',function(){paused=!paused;this.textContent=paused?'▶':'Ⅱ';this.setAttribute('aria-label',paused?'Resume Earth rotation':'Pause Earth rotation');});
       var clock=new T.Clock();
-      function render(){requestAnimationFrame(render);var dt=Math.min(clock.getDelta(),.05);if(!paused&&!drag)target.y+=dt*.035;earthGroup.rotation.x+=(target.x-earthGroup.rotation.x)*.055;earthGroup.rotation.y+=(target.y-earthGroup.rotation.y)*.055;if(clouds)clouds.rotation.y+=paused?0:dt*.012;sat.position.set(Math.cos(clock.elapsedTime*.18)*2.05,Math.sin(clock.elapsedTime*.18)*.57,Math.sin(clock.elapsedTime*.18)*.2);camera.position.z+=(zoom-camera.position.z)*.08;camera.lookAt(0,0,0);renderer.render(scene,camera);}
+      function render(){requestAnimationFrame(render);var dt=Math.min(clock.getDelta(),.05);if(!paused&&!drag)target.y+=dt*.035;earthGroup.rotation.x+=(target.x-earthGroup.rotation.x)*.055;earthGroup.rotation.y+=(target.y-earthGroup.rotation.y)*.055;if(clouds)clouds.rotation.y+=paused?0:dt*.012;rings.rotation.copy(earthGroup.rotation);markerA.position.set(Math.cos(clock.elapsedTime*.16)*1.78,Math.sin(clock.elapsedTime*.16)*.56,Math.sin(clock.elapsedTime*.16)*1.69);markerB.position.set(Math.cos(-clock.elapsedTime*.11)*1.91,Math.sin(-clock.elapsedTime*.11)*1.3,Math.sin(-clock.elapsedTime*.11)*.7);sat.position.set(Math.cos(clock.elapsedTime*.18)*2.05,Math.sin(clock.elapsedTime*.18)*.57,Math.sin(clock.elapsedTime*.18)*.2);camera.position.z+=(zoom-camera.position.z)*.08;camera.lookAt(0,0,0);renderer.render(scene,camera);}
       render();
     }catch(err){if(hint)hint.textContent='3D EARTH UNAVAILABLE · STATIC VIEW ACTIVE';if(renderer)renderer.dispose();}
   }
