@@ -1,12 +1,4 @@
 (function(){
-  // Enforce presentation-only browsing: block text selection outside editable controls.
-  document.addEventListener('selectstart',function(event){
-    var el=event.target&&event.target.closest?event.target.closest('input,textarea,[contenteditable="true"],[data-allow-select]'):null;
-    if(!el) event.preventDefault();
-  },true);
-  document.addEventListener('dragstart',function(event){
-    if(!(event.target&&event.target.closest&&event.target.closest('a,img,[draggable="true"]'))) event.preventDefault();
-  },true);
   // Site-wide animated starfield and satellite layer.
   (function initCosmicBackdrop(){
     if(document.getElementById('cosmic-backdrop')) return;
