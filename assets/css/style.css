@@ -538,3 +538,21 @@ body:has(.dark-home) .dark-home{
 }
 body:has(.dark-home) .dark-hero{margin-inline:auto!important}
 body:has(.dark-home)>footer.site-footer{background:#07090d!important}
+
+/* Accessible skip link: keep it hidden until keyboard focus, then show a compact dark chip. */
+body:has(.dark-home)>.skip{
+  position:fixed!important;display:inline-block!important;
+  top:.75rem!important;left:-100vw!important;right:auto!important;
+  width:max-content!important;max-width:calc(100vw - 2rem)!important;
+  height:auto!important;margin:0!important;padding:.65rem 1rem!important;
+  overflow:visible!important;clip:auto!important;
+  background:#111722!important;color:#fff!important;
+  border:1px solid rgba(210,224,244,.45)!important;border-radius:4px!important;
+  box-shadow:0 8px 28px rgba(0,0,0,.45)!important;
+  font:600 .9rem/1.4 var(--sans)!important;
+  text-decoration:none!important;z-index:9999!important;
+}
+body:has(.dark-home)>.skip:focus,
+body:has(.dark-home)>.skip:focus-visible{
+  left:1rem!important;outline:2px solid #a9c8f2!important;outline-offset:3px!important;
+}
