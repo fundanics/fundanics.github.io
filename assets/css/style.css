@@ -290,3 +290,6 @@ body:has(.dark-home) .site-footer{background:#050607;border-top:1px solid var(--
 .orbital-stage:before{border:0!important;border-radius:50%;box-shadow:0 0 90px rgba(49,111,190,.11),inset 0 0 70px rgba(75,129,199,.045)}
 .orbital-stage:after{pointer-events:none}
 .orbital-canvas{outline:none!important;border:0!important;background:transparent!important}
+
+/* Keep the Earth viewport clean: remove bottom figure labels and interaction strip. */
+.orbital-caption,.orbital-hint{display:none!important}
