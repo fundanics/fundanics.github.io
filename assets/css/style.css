@@ -210,3 +210,16 @@ body:has(.dark-home) .site-footer{background:#050607;border-top:1px solid var(--
 @media(max-width:980px){.dark-grid{grid-template-columns:1fr 1fr;min-height:0}.dark-copy{grid-column:1}.orbital-stage{grid-column:2;grid-row:1}.dark-index-nav{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}.dark-index-nav a{grid-template-columns:auto 1fr}.dark-index-nav a i{display:none}}
 @media(max-width:700px){.dark-grid{grid-template-columns:1fr;gap:1rem;padding:2rem 0}.dark-copy,.orbital-stage,.dark-index-nav{grid-column:1;grid-row:auto}.orbital-stage{max-width:440px;grid-row:2}.dark-index-nav{grid-template-columns:1fr 1fr}.dark-bottom{grid-template-columns:1fr 1fr}.dark-bottom>a{padding:1rem .5rem;border-bottom:1px solid var(--night-line)}.dark-bottom>a:nth-child(2){border-right:0}.dark-bottom>a:first-child{padding-left:.5rem}.dark-lower{grid-template-columns:1fr;gap:1rem;padding:3rem 0}}
 @media(prefers-reduced-motion:reduce){.orbit-a,.orbit-b{animation:none}}
+
+/* Interactive 3D planetary centerpiece */
+.orbital-interactive{cursor:grab;touch-action:pan-y;user-select:none}
+.orbital-interactive.is-dragging{cursor:grabbing}
+.orbital-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:5;display:block;outline:0}
+.orbital-interactive.is-ready .orbital-cross,.orbital-interactive.is-ready .orbit,.orbital-interactive.is-ready .orbital-core,.orbital-interactive.is-ready .orbital-node{opacity:0;pointer-events:none;transition:opacity .5s ease}
+.orbital-hint{position:absolute;z-index:7;left:50%;bottom:1.1rem;transform:translateX(-50%);white-space:nowrap;color:#8f949e;font:500 .55rem var(--mono);letter-spacing:.13em;pointer-events:none}
+.orbital-hint span{padding:0 .45rem;color:#e2e4e9}
+.orbital-controls{position:absolute;right:3%;top:3%;z-index:8;display:flex;gap:.4rem}
+.orbital-controls button{width:32px;height:32px;border:1px solid rgba(220,225,235,.32);background:rgba(8,10,14,.65);color:#e8ebf1;font:1rem var(--sans);cursor:pointer;backdrop-filter:blur(8px);border-radius:50%;transition:background .2s,border-color .2s}
+.orbital-controls button:hover{background:#e9ebef;color:#090a0c;border-color:#fff}
+.orbital-interactive:focus-visible{outline:1px solid #cbd0db;outline-offset:5px}
+@media(max-width:700px){.orbital-hint{font-size:.48rem;bottom:.7rem}.orbital-controls{top:5%;right:5%}}
