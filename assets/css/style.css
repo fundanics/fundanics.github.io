@@ -690,8 +690,8 @@ table.data th{background:rgba(21,28,38,.88)!important}
 
 .dark-grid{position:relative}
 /* Right-edge sun directory: fixed to viewport, opening left */
-.sun-directory{position:fixed;right:0;top:50%;z-index:90;width:1px;height:1px;margin:0;padding:0;border:0;transform:translateY(-50%);pointer-events:none}
-.sun-rays{position:absolute;right:0;top:50%;width:340px;height:340px;transform:translate(0,-50%);clip-path:inset(0 0 0 50%);background:repeating-conic-gradient(from -90deg,rgba(255,205,119,.95) 0deg 2.2deg,transparent 2.2deg 11deg);mask:radial-gradient(circle at 100% 50%,transparent 0 43%,#000 45% 59%,transparent 62%);-webkit-mask:radial-gradient(circle at 100% 50%,transparent 0 43%,#000 45% 59%,transparent 62%);opacity:.82;filter:drop-shadow(0 0 8px rgba(239,174,85,.18))}
+.sun-directory{position:fixed;right:0;top:50%;z-index:10001;width:1px;height:1px;margin:0;padding:0;border:0;transform:translateY(-50%);pointer-events:none}
+.sun-rays{position:absolute;right:0;top:50%;width:340px;height:340px;transform:translate(0,-50%);background:repeating-conic-gradient(from -90deg,rgba(255,205,119,.95) 0deg 2.2deg,transparent 2.2deg 11deg);mask:radial-gradient(circle at 100% 50%,transparent 0 43%,#000 45% 59%,transparent 62%);-webkit-mask:radial-gradient(circle at 100% 50%,transparent 0 43%,#000 45% 59%,transparent 62%);opacity:.82;filter:drop-shadow(0 0 8px rgba(239,174,85,.18))}
 .sun-trigger{position:absolute;right:0;top:50%;z-index:4;width:132px;height:264px;transform:translateY(-50%);padding:0;border:0;background:transparent;cursor:pointer;pointer-events:auto}
 .sun-disc{position:absolute;inset:0;border:1px solid rgba(255,220,157,.8);border-right:0;border-radius:264px 0 0 264px;background:radial-gradient(ellipse at 100% 50%,#fff4d4 0%,#f6cb78 26%,#c27c35 67%,#542c1a 100%);box-shadow:0 0 22px rgba(244,183,93,.42),0 0 58px rgba(236,163,72,.18),inset 0 0 18px rgba(255,247,219,.35);transition:filter .2s,box-shadow .2s}
 .sun-trigger:hover .sun-disc{filter:brightness(1.12);box-shadow:0 0 32px rgba(255,198,100,.65),0 0 76px rgba(239,165,63,.28)}
