@@ -131,7 +131,7 @@
       var darkGold=new T.MeshStandardMaterial({color:0x3e2816,metalness:.66,roughness:.42});
       var sun=new T.Group();scene.add(sun);
       // Domed semicircular face, with a thick bevelled edge.
-      var shape=new T.Shape();shape.moveTo(0,-2.12);shape.lineTo(0,2.12);shape.absarc(0,0,2.12,Math.PI/2,-Math.PI/2,true);shape.closePath();
+      var shape=new T.Shape();shape.moveTo(0,-2.12);shape.lineTo(0,2.12);shape.absarc(0,0,2.12,Math.PI/2,Math.PI*1.5,false);shape.closePath();
       var discGeo=new T.ExtrudeGeometry(shape,{depth:.34,bevelEnabled:true,bevelSegments:4,steps:1,bevelSize:.11,bevelThickness:.1,curveSegments:64});
       discGeo.computeVertexNormals();var disc=new T.Mesh(discGeo,gold);disc.position.z=-.17;sun.add(disc);
       // Engraved concentric relief rings following the exposed semicircle.
