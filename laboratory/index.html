@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratory — FUNDANICS</title>
+<meta name="description" content="FUNDANICS laboratory: working calculators for Floquet tunnelling, vehicle momentum and power bounds, dipole force scale and numerical relation checking.">
+<link rel="canonical" href="https://ontologicalcipher.github.io/fundanics/laboratory/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="FUNDANICS"><meta property="og:title" content="Laboratory — FUNDANICS"><meta property="og:description" content="FUNDANICS laboratory: working calculators for Floquet tunnelling, vehicle momentum and power bounds, dipole force scale and numerical relation checking."><meta property="og:url" content="https://ontologicalcipher.github.io/fundanics/laboratory/">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-header"><div class="wrap hbar">
+<a class="brand" href="../">FUNDANICS<small>Independent Research Platform</small></a>
+<button class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="site-nav">Menu</button>
+<nav class="nav" id="site-nav" aria-label="Primary"><a href="../research/">Research</a><a href="../investigations/">Investigations</a><a href="../domains/">Domains</a><a href="../publications/">Publications</a><a href="../laboratory/" aria-current="page">Laboratory</a><a href="../about/">About</a><a href="../contact/">Contact</a>
+<form class="hsearch" role="search" action="../research/" method="get"><label class="sr" for="hq" style="position:absolute;left:-999px">Search research</label><input id="hq" type="search" name="q" placeholder="Search research" autocomplete="off"><button type="submit">Search</button></form>
+</nav></div></header>
+<main id="main">
+<div class="pagehead"><div class="wrap"><p class="eyebrow">Digital laboratory</p><h1>Laboratory</h1><p class="lead">Four working tools. Each computes the result it displays, states its model, and says where the model stops being valid.</p></div></div>
+<div class="wrap" style="padding-top:2rem">
+<section class="tool" id="tool-floquet" aria-labelledby="t1"><h2 id="t1">Floquet tunnelling explorer<span class="simp">Simplified model</span></h2>
+<p>For the periodically driven 1D tight-binding lattice of the FADH baseline, computes J<sub>eff</sub> = J·J₀(K/ħω) and the growth of a single-site wavepacket, ⟨Δn²⟩ = 2 (J<sub>eff</sub>t/ħ)². <i>Valid for non-interacting, single-band, high-frequency driving (ħω ≫ J). It does not model heating or micromotion.</i> Enter K and ħω in the same energy unit.</p>
+<div class="grid"><div class="fields"><div><label for="f-K">Drive amplitude K</label><input id="f-K" type="number" value="2.4048" step="0.01" min="0" inputmode="decimal"></div><div><label for="f-hw">Photon energy ħω</label><input id="f-hw" type="number" value="1" step="0.01" min="0.001" inputmode="decimal"></div><div><label for="f-J">Bare tunnelling J</label><input id="f-J" type="number" value="0.1" step="0.01" min="0" inputmode="decimal"></div>
+<div class="out"><dl><dt>x = K/ħω</dt><dd id="o-x">—</dd><dt>J₀(x)</dt><dd id="o-j0">—</dd><dt>J_eff</dt><dd id="o-jeff">—</dd><dt>Nearest zero</dt><dd id="o-zero">—</dd><dt>⟨Δn²⟩ / (Jt/ħ)²</dt><dd id="o-spread">—</dd></dl></div><p id="f-warn" role="status" style="color:var(--s-disproven);margin:0"></p></div>
+<div><canvas id="f-canvas" width="640" height="360" role="img" aria-label="Plot of J0(x) with the current x marked by a dashed line"></canvas><p class="cite" style="margin-top:.5rem">Zeros: <span class="mono" id="zeros"></span></p></div></div></section>
+
+<section class="tool" id="tool-vehicle" aria-labelledby="t2"><h2 id="t2">Vehicle momentum and power bounds<span class="simp">Simplified model</span></h2>
+<p>Standard lower bounds for the vehicle record: weight to be supported, ideal hover power by momentum theory, cruise drag power, and the power needed if thrust came only from emitted radiation. <i>These are bounds, not a design: they assume ideal actuator-disk lift and constant drag coefficient.</i></p>
+<div class="grid"><div class="fields"><div><label for="v-m">Mass (kg)</label><input id="v-m" type="number" value="100" step="any" min="0" inputmode="decimal"></div><div><label for="v-g">Gravity (m/s²)</label><input id="v-g" type="number" value="9.81" step="0.01" min="0" inputmode="decimal"></div><div><label for="v-A">Actuator disk area A (m²)</label><input id="v-A" type="number" value="1" step="any" min="0.0001" inputmode="decimal"></div><div><label for="v-rho">Air density ρ (kg/m³)</label><input id="v-rho" type="number" value="1.225" step="0.001" min="0.001" inputmode="decimal"></div><div><label for="v-cd">Drag coefficient C_d</label><input id="v-cd" type="number" value="0.5" step="0.01" min="0" inputmode="decimal"></div><div><label for="v-Af">Frontal area (m²)</label><input id="v-Af" type="number" value="1" step="any" min="0" inputmode="decimal"></div><div><label for="v-v">Speed (km/h)</label><input id="v-v" type="number" value="500" step="any" min="0" inputmode="decimal"></div></div>
+<div class="out"><dl><dt>Weight / required lift T</dt><dd id="p-T">—</dd><dt>Ideal hover power  T^1.5/√(2ρA)</dt><dd id="p-hover">—</dd><dt>Speed</dt><dd id="p-vel">—</dd><dt>Drag force  ½ρC_dA v²</dt><dd id="p-drag">—</dd><dt>Drag power</dt><dd id="p-dragP">—</dd><dt>Power if thrust were radiation only (T·c)</dt><dd id="p-rad">—</dd><dt>Radiation thrust per watt (1/c)</dt><dd id="p-radT">—</dd></dl></div></div></section>
+
+<section class="tool" id="tool-dipole" aria-labelledby="t3"><h2 id="t3">Dipole force scale<span class="simp">Simplified model</span></h2>
+<p>For two coaxial, aligned point magnetic dipoles, F = 3μ₀m₁m₂/(2πr⁴). Given a target force and separation, computes the required product of moments, the moment each would need if equal, and compares it to a reference strongly magnetized sphere. <i>Valid only for r much larger than the sphere size; static fields only; the force is internal to the pair and does not support the pair’s weight.</i></p>
+<div class="grid"><div class="fields"><div><label for="d-F">Target force F (N)</label><input id="d-F" type="number" value="981" step="any" min="0" inputmode="decimal"></div><div><label for="d-r">Separation r (m)</label><input id="d-r" type="number" value="500" step="any" min="0.001" inputmode="decimal"></div><p class="cite">Reference sphere: NdFeB, radius 1 m, magnetization ≈ 1×10⁶ A/m (assumed round figure for scale only).</p></div>
+<div class="out"><dl><dt>Required m₁m₂</dt><dd id="d-prod">—</dd><dt>Each moment if equal</dt><dd id="d-eq">—</dd><dt>Reference sphere moment</dt><dd id="d-ref">—</dd><dt>Required ÷ reference</dt><dd id="d-ratio">—</dd><dt>Force between two reference spheres at this r</dt><dd id="d-fref">—</dd></dl></div></div></section>
+
+<section class="tool" id="tool-relation" aria-labelledby="t4"><h2 id="t4">Numerical relation checker (SDSF)<span class="simp">Simplified model</span></h2>
+<p>Evaluates a proposed linear relation R = c·D★ with uncertainty propagation and compares a measured R. Defaults use the recorded coefficient 389.17; <b>D★ and R are not yet defined in the SDSF record</b>, so the default numbers are placeholders for the arithmetic only. <i>One consistent data point is not evidence for a relation; use independent data not used to fix c.</i></p>
+<div class="grid"><div class="fields"><div><label for="r-D">D★ value</label><input id="r-D" type="number" value="1" step="any" inputmode="decimal"></div><div><label for="r-sD">σ(D★)</label><input id="r-sD" type="number" value="0.01" step="any" min="0" inputmode="decimal"></div><div><label for="r-c">Coefficient c</label><input id="r-c" type="number" value="389.17" step="any" inputmode="decimal"></div><div><label for="r-sc">σ(c)</label><input id="r-sc" type="number" value="0.01" step="any" min="0" inputmode="decimal"></div><div><label for="r-Rm">Measured R</label><input id="r-Rm" type="number" value="389" step="any" inputmode="decimal"></div><div><label for="r-sR">σ(R)</label><input id="r-sR" type="number" value="1" step="any" min="0" inputmode="decimal"></div></div>
+<div class="out"><dl><dt>Predicted R = c·D★</dt><dd id="r-pred">—</dd><dt>Measured − predicted</dt><dd id="r-diff">—</dd><dt>Deviation</dt><dd id="r-z">—</dd></dl><p id="r-msg" role="status" style="margin:.8rem 0 0"></p></div></div></section>
+<noscript><p class="empty">The laboratory tools need JavaScript.</p></noscript>
+</div><div style="height:3rem"></div>
+</main>
+<footer class="site-footer"><div class="wrap">
+<div class="fgrid">
+<div><h2>FUNDANICS</h2><p>Question the established. Examine the unexplored. Verify through science.</p><p>An independent research initiative founded by Kratik Sharma.</p></div>
+<div><h2>Explore</h2><ul><li><a href="../research/">Research</a></li><li><a href="../investigations/">Investigations</a></li><li><a href="../domains/">Domains</a></li><li><a href="../publications/">Publications</a></li></ul></div>
+<div><h2>Platform</h2><ul><li><a href="../laboratory/">Laboratory</a></li><li><a href="../about/">About</a></li><li><a href="../contact/">Contact</a></li><li><a href="../sitemap.xml">Sitemap</a></li></ul></div>
+<div><h2>Elsewhere</h2><ul><li><a href="https://github.com/ontologicalcipher/fundanics">Repository</a></li><li><a href="https://github.com/ontologicalcipher">github.com/ontologicalcipher</a></li><li><a href="https://github.com/fundanics">github.com/fundanics</a></li><li><a href="https://ontologicalcipher.github.io">ontologicalcipher.github.io</a></li><li><a href="https://zenodo.org/records/24654528">Zenodo</a></li></ul></div>
+</div>
+<p class="legal">FUNDANICS is an independent research initiative. It holds no institutional accreditation and claims none. Content is research in progress unless a record states otherwise; see each record’s status and evidence class. Research documents are licensed as stated in the <a href="https://github.com/ontologicalcipher/fundanics/blob/main/LICENSE">repository licence</a>.</p>
+</div></footer>
+<script src="../assets/js/nav.js" defer></script>
+<script src="../assets/js/lab.js" defer></script>
+</body>
+</html>

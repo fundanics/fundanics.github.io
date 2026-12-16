@@ -1,0 +1,40 @@
+# FUNDANICS site rebuild — change log (2026-12-16)
+
+## Preserved, unchanged
+- `hypothesis/fadh/paper/FUNDANICS_FADH.pdf` (the FADH manuscript, v1.0)
+- `LICENSE`, `CITATION.cff`
+- Git history of every existing file
+
+## Moved
+- `index.html` (the FADH summary page) → `hypothesis/fadh/index.html`, via `git mv`, so file history follows it.
+  The old page linked to `paper/FUNDANICS_FADH.pdf`, which did not exist next to it (the PDF lives in `hypothesis/fadh/paper/`). After the move this relative link is correct. The old page's content (research question, model result, status, "does not claim" statement) is preserved inside the new FADH record.
+
+## Changed
+- `README.md`: original text kept in full; a "Website" section was appended.
+- `hypothesis/fadh/index.html`: now the full FADH research record. Its model, predictions, rejection criteria and 15 references are taken from the manuscript text itself.
+
+## Added
+- Site: home, Research (search + filters), Investigations, 10 Domain pages, Publications, Laboratory (4 tools), About, Contact, custom 404.
+- Research records: FAME, FADH, SDSF, Time as Friction, Liquid Memory, Alternating Spherical Field Propulsion and Levitation Vehicle.
+- `assets/` (one stylesheet, three small scripts, favicon), `data/research.json`, `sitemap.xml`, `robots.txt`, `.nojekyll`, `render.yaml`.
+- `tools/` — `content.mjs` (all content), `build.mjs` (generator), `test.py` (test suite).
+
+## Content integrity decisions
+- **FAME, SDSF, Time as Friction, Liquid Memory** contain only what was stated (names, one-line questions, the SDSF relation as written). All other fields say "not yet developed" and list what is needed. No equations, results or citations were invented.
+- **FADH** uses only the manuscript's own content and its own verified reference list.
+- **Vehicle**: contains standard established physics (momentum conservation incl. field momentum, Earnshaw's theorem, actuator-disk hover power, dipole force) used as constraints and scale checks. No propulsion mechanism is claimed. Reference targets (100 kg, 500 m, 500 km/h) are labelled author-chosen reference values.
+- **Statuses**: FADH, FAME, SDSF, Time as Friction, Liquid Memory = HYPOTHESIS; Vehicle = UNDER INVESTIGATION. Change them in `tools/content.mjs` if you disagree.
+- The manuscript is described as not peer-reviewed (a Zenodo deposit). Correct this if wrong.
+- "Author" is set to Kratik Sharma (Ontological Cipher) per `CITATION.cff` / README. The manuscript title page says "FUNDANICS Theoretical Research Group".
+
+## Decisions you may want to revisit
+- Visual theme: white/silver/charcoal with a single indigo accent, as in the brief (the earlier dark theme is gone).
+- No MathJax: formulas are Unicode/preformatted text to avoid dependencies.
+- Contact form builds a prefilled GitHub issue (no server exists). Add a mailto or form service if you want private contact.
+- Sitemap and canonical URLs assume `https://ontologicalcipher.github.io/fundanics/`. If the Render URL is the primary one, change `SITE` in `tools/content.mjs` and rebuild.
+
+## Testing performed (tools/test.py, Chromium, run 2026-12-16)
+1,869 checks, 0 failures, on all 24 sitemap pages plus 404.html, at 1280px and 375px, served both at `/` (Render-style) and under `/fundanics/` (GitHub Pages-style):
+console and network errors, one h1, lang, landmarks, heading order, form labels, no horizontal overflow, load time, axe-core accessibility audit (includes colour contrast), all 672 internal links and anchors resolve, search, every filter, sort, reset, URL parameters, header search, laboratory numerics against known values (J₀(1)=0.7651977, first three zeros of J₀, hover/drag power, dipole scale), contact-form link, copy button, mobile menu, 404 asset paths.
+
+**Not tested:** the 10 external links (no network in the build sandbox), Safari/Firefox, real screen readers, and live deployment. The site weighs about 300 KB excluding the PDF, but was not benchmarked on a 4 GB machine.

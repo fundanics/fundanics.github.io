@@ -36,3 +36,13 @@ This repository contains research materials, scientific documents, mathematical 
 ## Contact
 
 GitHub: [@ontologicalcipher](https://github.com/ontologicalcipher)
+
+## Website
+
+This repository also hosts the FUNDANICS research website (plain HTML/CSS/JS, no dependencies).
+
+- `index.html` — home; `research/`, `investigations/`, `domains/`, `publications/`, `laboratory/`, `about/`, `contact/`
+- `hypothesis/<name>/` — individual research records (FAME, FADH, SDSF, Time as Friction, Liquid Memory, Alternating Spherical Field Propulsion and Levitation Vehicle)
+- `hypothesis/fadh/paper/FUNDANICS_FADH.pdf` — the FADH manuscript (Zenodo DOI 10.5281/zenodo.24654528)
+- `tools/` — content (`content.mjs`), generator (`build.mjs`) and tests (`test.py`)
+- `docs/` — [change log](docs/CHANGES.md) and [deployment instructions](docs/DEPLOYMENT.md)
