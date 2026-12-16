@@ -36,7 +36,7 @@ function layout({ title, desc, depth, page, body, scripts = [], crumbs = '', ld 
 <meta property="og:type" content="website"><meta property="og:site_name" content="FUNDANICS"><meta property="og:title" content="${esc(fullTitle)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${canon}">
 <meta name="theme-color" content="#080a0e">
 <link rel="icon" href="${r}assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="${r}assets/css/style.css?v=fundanics-antique-flame-sculpted-v21-20261216">
+<link rel="stylesheet" href="${r}assets/css/style.css?v=fundanics-sun-temporarily-hidden-v22-20261216">
 ${ld}</head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
@@ -55,7 +55,7 @@ ${(crumbs + body).replace(/<pre class="eq"/g, '<pre class="eq" tabindex="0"')}
 </div>
 <p class="legal">FUNDANICS is an independent research initiative. It holds no institutional accreditation and claims none. Content is research in progress unless a page states otherwise. Licence: see the ${ext(REPO + '/blob/main/LICENSE', 'repository licence')}.</p>
 </div></footer>
-<script src="${r}assets/js/nav.js?v=fundanics-antique-flame-sculpted-v21-20261216" defer></script>
+<script src="${r}assets/js/nav.js?v=fundanics-sun-temporarily-hidden-v22-20261216" defer></script>
 ${scripts.map(s => `<script src="${r}assets/js/${s}" defer></script>`).join('\n')}
 </body>
 </html>
