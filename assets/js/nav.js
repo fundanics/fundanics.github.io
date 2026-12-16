@@ -95,7 +95,7 @@
       var a=document.createElement('a');
       a.href='./'+item[0];
       a.className='sun-link';
-      a.style.setProperty('--angle',(-90+i*(180/7))+'deg');
+      a.style.setProperty('--angle',(90+i*(180/7))+'deg');
       a.style.setProperty('--order',i);
       a.innerHTML='<small>'+item[2]+'</small><span>'+item[1]+'</span>';
       links.appendChild(a);
