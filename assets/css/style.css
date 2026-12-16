@@ -730,3 +730,11 @@ table.data th{background:rgba(21,28,38,.88)!important}
  .radial-directory.is-open .radial-link{transform:translate(-50%,-50%) rotate(var(--angle)) translateY(-105px) rotate(calc(-1 * var(--angle)))}
 }
 @media(prefers-reduced-motion:reduce){.radial-link,.radial-core{transition:none}}
+
+/* Ensure stars render above opaque section surfaces on every page. */
+#cosmic-backdrop{
+ position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;
+ display:block!important;z-index:9999!important;pointer-events:none!important;
+ opacity:.78!important;background:transparent!important;border:0!important;
+ mix-blend-mode:screen!important;
+}
