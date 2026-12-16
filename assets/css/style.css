@@ -179,3 +179,10 @@ body>*:not(#cosmic-backdrop){position:relative;z-index:1}
 .orbital-controls button:hover{background:var(--accent-soft);border-color:var(--accent)}
 .earth-caption{font:600 .65rem var(--mono);letter-spacing:.12em;color:var(--ink-3);text-align:center;margin:.2rem 0 0}
 @media(max-width:820px){.earth-home{grid-template-columns:1fr}.earth-copy h1{max-width:14ch}.orbital-stage{height:min(90vw,430px)}}
+
+/* Consistent light journal footer. */
+.site-footer{background:#f5f6f7!important;color:#555c66!important;border-top:1px solid #e2e4e7}
+.site-footer a{color:#1f3f8f!important}
+.site-footer h2{color:#1b1f24!important}
+.site-footer .legal{border-top:1px solid #d9dce0;color:#69717b!important}
+.site-footer a.ext::after{color:#69717b}
