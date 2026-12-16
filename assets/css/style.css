@@ -312,3 +312,16 @@ a,button,[role="button"],summary,label[for],select{cursor:pointer}
 input,textarea,[contenteditable="true"]{cursor:text}
 .orbital-stage,.orbital-canvas{cursor:grab}
 .orbital-stage:active,.orbital-canvas:active{cursor:grabbing}
+
+
+/* Locked presentation surface: prevent selecting/copy-highlighting page content. */
+html,body,body *{
+  -webkit-user-select:none!important;
+  user-select:none!important;
+  -webkit-touch-callout:none;
+}
+input,textarea,[contenteditable="true"],[data-allow-select]{
+  -webkit-user-select:text!important;
+  user-select:text!important;
+  -webkit-touch-callout:default;
+}
