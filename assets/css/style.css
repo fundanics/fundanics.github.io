@@ -244,7 +244,7 @@ body:has(.dark-home) .site-footer{background:#050607;border-top:1px solid var(--
 .orbital-stage:after{width:70%;height:12%;left:15%;bottom:7%;background:radial-gradient(ellipse,rgba(64,112,181,.2),transparent 70%);filter:blur(22px);pointer-events:none}
 .orbital-canvas{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;display:block;background:transparent!important;opacity:1;z-index:5;mix-blend-mode:normal}
 .orbital-interactive.is-ready .orbital-cross,.orbital-interactive.is-ready .orbital-core,.orbital-interactive.is-ready .orbital-node{opacity:0;visibility:hidden}
-.orbital-interactive.is-ready .orbit{opacity:0;visibility:hidden}
+.orbital-interactive .orbit{display:none!important}
 .orbital-caption{z-index:8;bottom:1.2%;pointer-events:none}
 .orbital-hint{z-index:8;bottom:5%;text-shadow:0 1px 8px #080b11}
 .orbital-controls{z-index:9}
@@ -278,7 +278,7 @@ body:has(.dark-home) .site-footer{background:#050607;border-top:1px solid var(--
 .orbital-stage,.orbital-stage *{box-sizing:border-box}
 .orbital-stage{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
 .orbital-canvas,.orbital-stage canvas{background:transparent!important;display:block}
-.orbital-interactive.is-ready .orbit{visibility:visible!important;opacity:.24!important;pointer-events:none}
+.orbital-interactive .orbit{display:none!important}
 .orbital-interactive.is-ready .orbit-a{transform:rotate(-24deg) scaleY(.43)}
 .orbital-interactive.is-ready .orbit-b{transform:rotate(54deg) scaleY(.38)}
 .orbital-interactive.is-ready .orbit-c{transform:rotate(88deg) scaleY(.46)}
