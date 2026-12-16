@@ -273,3 +273,13 @@ body:has(.dark-home) .site-footer{background:#050607;border-top:1px solid var(--
  .dark-bottom>a{padding:.8rem .35rem;gap:.55rem}
 }
 @media(prefers-reduced-motion:reduce){.orbital-interactive *{animation:none!important}}
+
+/* Visible orbital fallback and transparent stage: also works if WebGL fails. */
+.orbital-stage,.orbital-stage *{box-sizing:border-box}
+.orbital-stage{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+.orbital-canvas,.orbital-stage canvas{background:transparent!important;display:block}
+.orbital-interactive.is-ready .orbit{visibility:visible!important;opacity:.24!important;pointer-events:none}
+.orbital-interactive.is-ready .orbit-a{transform:rotate(-24deg) scaleY(.43)}
+.orbital-interactive.is-ready .orbit-b{transform:rotate(54deg) scaleY(.38)}
+.orbital-interactive.is-ready .orbit-c{transform:rotate(88deg) scaleY(.46)}
+.orbital-interactive.is-ready .orbital-stage:before{border-color:rgba(145,177,222,.12)}
