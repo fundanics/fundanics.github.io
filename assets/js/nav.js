@@ -1,4 +1,5 @@
 (function(){
+  function loadThreeLibrary(done){if(window.THREE){done();return;}if(!window.__fundanicsThreePromise){window.__fundanicsThreePromise=new Promise(function(resolve,reject){var script=document.querySelector('script[data-fundanics-three]');if(script){script.addEventListener('load',resolve,{once:true});script.addEventListener('error',reject,{once:true});}else{script=document.createElement('script');script.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js';script.async=true;script.dataset.fundanicsThree='1';script.addEventListener('load',resolve,{once:true});script.addEventListener('error',reject,{once:true});document.head.appendChild(script);}});}window.__fundanicsThreePromise.then(done).catch(function(){done();});}
   // Homepage-only animated starfield layer.
   (function initCosmicBackdrop(){
     // Keep the starfield confined to the homepage.
@@ -12,7 +13,7 @@
     if(!ctx) return;
     var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var w=0,h=0,dpr=1,stars=[],last=0,raf=0,pointer={x:-9999,y:-9999,active:false},bursts=[];
-    var count=window.innerWidth<700?76:150;
+    var count=window.innerWidth<700?76:150,visible=true;
     function rand(a,b){return a+Math.random()*(b-a);}
     function resize(){
       w=window.innerWidth;h=window.innerHeight;dpr=Math.min(window.devicePixelRatio||1,1.5);
@@ -57,7 +58,7 @@
     }
     function tick(t){
       raf=0;
-      if(document.visibilityState==='hidden') return;
+      if(document.visibilityState==='hidden'||!visible) return;
       if(!last||t-last>28){draw(t);last=t;}
       if(!reduced) raf=requestAnimationFrame(tick);
     }
@@ -68,9 +69,8 @@
       bursts.push({x:e.clientX,y:e.clientY,t:performance.now()});
       if(reduced) draw(performance.now());
     });
-    document.addEventListener('visibilitychange',function(){
-      if(document.visibilityState==='visible'&&!reduced&&!raf) raf=requestAnimationFrame(tick);
-    });
+    if('IntersectionObserver' in window)new IntersectionObserver(function(e){visible=e[0].isIntersecting;if(visible&&document.visibilityState==='visible'&&!reduced&&!raf)raf=requestAnimationFrame(tick);else if(!visible&&raf){cancelAnimationFrame(raf);raf=0;}},{threshold:0}).observe(document.querySelector('.dark-home'));
+    document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&visible&&!reduced&&!raf)raf=requestAnimationFrame(tick);else if(document.visibilityState==='hidden'&&raf){cancelAnimationFrame(raf);raf=0;}});
     window.addEventListener('resize',resize,{passive:true});
     resize();
     if(!reduced) raf=requestAnimationFrame(tick);
@@ -88,18 +88,18 @@
     var section=document.createElement('section');
     section.className='sun-directory';section.id='sun-directory';
     section.setAttribute('aria-label','FUNDANICS page directory');
-    section.innerHTML='<div class="sun-art" aria-hidden="true"><canvas class="sun-3d-canvas"></canvas><span class="sun-loading">3D RELIEF</span></div><div class="sun-links" aria-label="All pages"></div><button class="sun-trigger" type="button" aria-expanded="false" aria-label="Open page directory"><span class="sun-disc" aria-hidden="true"></span></button>';
+    section.innerHTML='<div class="sun-art" aria-hidden="true"><canvas class="sun-3d-canvas"></canvas><span class="sun-loading">Preparing 3D relief…</span></div><nav class="sun-links" id="sun-page-links" aria-label="All pages" inert></nav><button class="sun-trigger" type="button" aria-expanded="false" aria-controls="sun-page-links" aria-label="Open page directory"><span class="sun-disc" aria-hidden="true"></span></button>';
     var links=section.querySelector('.sun-links');
     items.forEach(function(item,i){
-      var a=document.createElement('a');a.href='./'+item[0];a.className='sun-link';
+      var a=document.createElement('a');a.href='./'+item[0];a.className='sun-link';var here=location.pathname.replace(/\/$/,'');var target=new URL(a.href,location.href).pathname.replace(/\/$/,'');if(here===target)a.setAttribute('aria-current','page');
       a.style.setProperty('--angle',(-90+i*(180/7))+'deg');a.style.setProperty('--order',i);
       a.innerHTML='<small>'+item[2]+'</small><span>'+item[1]+'</span>';links.appendChild(a);
     });
-    oldNav.replaceWith(section);
+    var heroGrid=oldNav.closest('.dark-grid');oldNav.remove();if(heroGrid)heroGrid.insertAdjacentElement('afterend',section);else return;
     var trigger=section.querySelector('.sun-trigger'),canvas=section.querySelector('.sun-3d-canvas');
     var started=false,loading=false,renderer=null,raf=0;
     function setOpen(open){
-      section.classList.toggle('is-open',open);
+      section.classList.toggle('is-open',open);links.inert=!open;
       trigger.setAttribute('aria-expanded',open?'true':'false');
       trigger.setAttribute('aria-label',open?'Close page directory':'Open page directory');
       if(open&&!started&&!loading)loadThree();
@@ -110,9 +110,7 @@
       loading=true;
       function ready(){loading=false;if(!window.THREE){fallback();return;}buildScene();}
       if(window.THREE){ready();return;}
-      var existing=document.querySelector('script[data-fundanics-three]');
-      if(existing){existing.addEventListener('load',ready,{once:true});existing.addEventListener('error',fallback,{once:true});return;}
-      var script=document.createElement('script');script.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js';script.async=true;script.dataset.fundanicsThree='1';script.onload=ready;script.onerror=fallback;document.head.appendChild(script);
+      loadThreeLibrary(ready);
     }
     function fallback(){loading=false;section.classList.add('sun-3d-fallback');section.querySelector('.sun-loading').textContent='3D VIEW UNAVAILABLE';}
     function buildScene(){
@@ -121,7 +119,7 @@
       camera.position.set(0,0,12.8);
       try{
         renderer=new T.WebGLRenderer({canvas:canvas,alpha:true,antialias:true,powerPreference:'low-power'});
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
         renderer.setClearColor(0x000000,0);renderer.outputColorSpace=T.SRGBColorSpace;
         renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;
       }catch(e){fallback();return;}
@@ -225,13 +223,14 @@
       var key=new T.DirectionalLight(0xffe0a5,3.2);key.position.set(-4,5,7);scene.add(key);
       var fill=new T.PointLight(0x9d632b,1.5,15);fill.position.set(4,-2,4);scene.add(fill);
       var rim=new T.DirectionalLight(0xffc66b,2.1);rim.position.set(1,1,-4);scene.add(rim);
-      var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches,sunVisible=true,clock=new T.Clock();
       function resize(){var w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
       if(window.ResizeObserver)new ResizeObserver(resize).observe(canvas);else window.addEventListener('resize',resize);
-      resize();started=true;section.classList.add('sun-3d-ready');section.querySelector('.sun-loading').hidden=true;
-      var clock=new T.Clock();
+      if('IntersectionObserver' in window)new IntersectionObserver(function(e){sunVisible=e[0].isIntersecting;if(sunVisible&&section.classList.contains('is-open')&&!reduced&&!raf)animate();else if(!sunVisible&&raf){cancelAnimationFrame(raf);raf=0;}},{threshold:0}).observe(section);
+      document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&sunVisible&&section.classList.contains('is-open')&&!reduced&&!raf)animate();else if(document.visibilityState==='hidden'&&raf){cancelAnimationFrame(raf);raf=0;}});
+      resize();started=true;section.classList.add('sun-3d-ready');
       function animate(){
-        if(!started||!section.classList.contains('is-open')){raf=0;return;}
+        if(!started||!section.classList.contains('is-open')||!sunVisible||document.visibilityState==='hidden'){raf=0;return;}
         raf=requestAnimationFrame(animate);
         var t=clock.getElapsedTime();
         // Subtle turntable orbit and moving key light, echoing the supplied 60-frame Plotly study.
@@ -243,11 +242,12 @@
           layer.mesh.scale.setScalar(1+.012*Math.sin(2*t*.72-index*.55));
         });
         renderer.render(scene,camera);
+        if(!section.classList.contains('sun-first-frame')){section.classList.add('sun-first-frame');section.querySelector('.sun-loading').hidden=true;}
         if(reduced){cancelAnimationFrame(raf);raf=0;}
       }
       if(section.classList.contains('is-open'))animate();
     }
-    trigger.addEventListener('click',function(){setOpen(!section.classList.contains('is-open'));});
+    trigger.addEventListener('click',function(){setOpen(!section.classList.contains('is-open'));links.style.visibility=section.classList.contains('is-open')?'visible':'hidden';});
     document.addEventListener('keydown',function(e){if(e.key==='Escape'&&section.classList.contains('is-open')){setOpen(false);trigger.focus();}});
   })();
   var btn=document.getElementById('menu-btn'),nav=document.getElementById('site-nav');
@@ -282,18 +282,14 @@
 (function(){
   var stage=document.getElementById('orbital-stage'),canvas=document.getElementById('orbital-canvas');
   if(!stage||!canvas)return;
-  var hint=document.getElementById('orbital-hint'),script=document.createElement('script');
-  script.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js';
-  script.async=true;script.onload=start;
-  script.onerror=function(){if(hint)hint.textContent='3D EARTH UNAVAILABLE · STATIC VIEW ACTIVE';};
-  document.head.appendChild(script);
+  var hint=document.getElementById('orbital-hint');loadThreeLibrary(start);
   function start(){
-    if(!window.THREE)return;
+    if(!window.THREE){if(hint)hint.textContent='3D EARTH UNAVAILABLE · STATIC VIEW ACTIVE';return;}
     var T=window.THREE,renderer,scene,camera,earthGroup,clouds,paused=false,drag=false,zoom=5.15;
     var target={x:-.12,y:.42},px=0,py=0;
     try{
       renderer=new T.WebGLRenderer({canvas:canvas,alpha:true,antialias:true,powerPreference:'low-power'});
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
       renderer.setSize(stage.clientWidth,stage.clientHeight,false);canvas.style.background='transparent';
       renderer.setClearColor(0x000000,0);renderer.setClearAlpha(0);
       renderer.outputColorSpace=T.SRGBColorSpace;
@@ -364,9 +360,12 @@
       stage.addEventListener('keydown',function(e){if(e.key==='ArrowLeft'){target.y-=.12;e.preventDefault();}if(e.key==='ArrowRight'){target.y+=.12;e.preventDefault();}if(e.key==='ArrowUp'){target.x=Math.max(-1.15,target.x-.1);e.preventDefault();}if(e.key==='ArrowDown'){target.x=Math.min(1.15,target.x+.1);e.preventDefault();}});
       document.getElementById('orbit-reset').addEventListener('click',function(){target.x=-.12;target.y=.42;zoom=5.15;});
       document.getElementById('orbit-pause').addEventListener('click',function(){paused=!paused;this.textContent=paused?'▶':'Ⅱ';this.setAttribute('aria-label',paused?'Resume Earth rotation':'Pause Earth rotation');});
-      var clock=new T.Clock();
-      function render(){requestAnimationFrame(render);var dt=Math.min(clock.getDelta(),.05);if(!paused&&!drag)target.y+=dt*.035;earthGroup.rotation.x+=(target.x-earthGroup.rotation.x)*.055;earthGroup.rotation.y+=(target.y-earthGroup.rotation.y)*.055;if(clouds)clouds.rotation.y+=paused?0:dt*.012;sat.position.set(Math.cos(clock.elapsedTime*.18)*2.05,Math.sin(clock.elapsedTime*.18)*.57,Math.sin(clock.elapsedTime*.18)*.2);sat.lookAt(0,0,0);sat2.position.set(Math.cos(clock.elapsedTime*.12+2.4)*2.26,Math.sin(clock.elapsedTime*.12+2.4)*.68,Math.sin(clock.elapsedTime*.12+2.4)*.18);sat2.lookAt(0,0,0);camera.position.z+=(zoom-camera.position.z)*.08;camera.lookAt(0,0,0);renderer.render(scene,camera);}
-      render();
+      var clock=new T.Clock(),earthVisible=true,earthRaf=0,earthReduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      function render(){earthRaf=0;if(document.visibilityState==='hidden'||!earthVisible)return;var dt=Math.min(clock.getDelta(),.05);if(!paused&&!drag&&!earthReduced)target.y+=dt*.035;earthGroup.rotation.x+=(target.x-earthGroup.rotation.x)*.055;earthGroup.rotation.y+=(target.y-earthGroup.rotation.y)*.055;if(clouds&&!paused&&!earthReduced)clouds.rotation.y+=dt*.012;sat.position.set(Math.cos(clock.elapsedTime*.18)*2.05,Math.sin(clock.elapsedTime*.18)*.57,Math.sin(clock.elapsedTime*.18)*.2);sat.lookAt(0,0,0);sat2.position.set(Math.cos(clock.elapsedTime*.12+2.4)*2.26,Math.sin(clock.elapsedTime*.12+2.4)*.68,Math.sin(clock.elapsedTime*.12+2.4)*.18);sat2.lookAt(0,0,0);camera.position.z+=(zoom-camera.position.z)*.08;camera.lookAt(0,0,0);renderer.render(scene,camera);earthRaf=requestAnimationFrame(render);}
+      function startEarthLoop(){if(!earthRaf&&earthVisible&&document.visibilityState==='visible')earthRaf=requestAnimationFrame(render);}
+      if('IntersectionObserver' in window)new IntersectionObserver(function(e){earthVisible=e[0].isIntersecting;if(earthVisible)startEarthLoop();else if(earthRaf){cancelAnimationFrame(earthRaf);earthRaf=0;}},{threshold:0}).observe(stage);
+      document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')startEarthLoop();else if(earthRaf){cancelAnimationFrame(earthRaf);earthRaf=0;}});
+      startEarthLoop();
     }catch(err){if(hint)hint.textContent='3D EARTH UNAVAILABLE · STATIC VIEW ACTIVE';if(renderer)renderer.dispose();}
   }
 })();
