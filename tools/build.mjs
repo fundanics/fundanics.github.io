@@ -36,7 +36,7 @@ function layout({ title, desc, depth, page, body, scripts = [], crumbs = '', ld 
 <meta property="og:type" content="website"><meta property="og:site_name" content="FUNDANICS"><meta property="og:title" content="${esc(fullTitle)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${canon}">
 <meta name="theme-color" content="#080a0e">
 <link rel="icon" href="${r}assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="${r}assets/css/style.css?v=fundanics-sun-edge-fit-v18-20261216">
+<link rel="stylesheet" href="${r}assets/css/style.css?v=fundanics-sun-a11y-performance-v19-20261216">
 ${ld}</head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
@@ -108,12 +108,6 @@ const rowHtml = (r, rel, hl = 3) => `<article class="row"><div class="id">${r.id
         <p class="orbital-hint">DRAG TO ROTATE <span>·</span> SCROLL TO ZOOM</p>
         <div class="orbital-caption"><span>FIG. 001</span><span>FIELD / MATTER / MOTION</span></div>
       </div>
-      <nav class="dark-index-nav" aria-label="Research areas">
-        <a href="./research/"><span>01</span>Research<i>↗</i></a>
-        <a href="./investigations/"><span>02</span>Investigations<i>↗</i></a>
-        <a href="./domains/"><span>03</span>Domains<i>↗</i></a>
-        <a href="./laboratory/"><span>04</span>Laboratory<i>↗</i></a>
-      </nav>
     </div>
     <div class="dark-bottom">
       <a href="./research/"><span class="dark-symbol">⌘</span><span><b>Research</b><small>Indexed papers and records</small></span></a>
