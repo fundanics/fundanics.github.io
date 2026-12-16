@@ -97,7 +97,7 @@
       var a=document.createElement('a');
       a.href='./'+item[0];
       a.className='radial-link';
-      a.style.setProperty('--angle',(225+i*(90/7))+'deg');
+      a.style.setProperty('--angle',(180+i*(180/7))+'deg');
       a.style.setProperty('--order',i);
       a.innerHTML='<small>'+item[2]+'</small><span>'+item[1]+'</span>';
       nav.appendChild(a);
