@@ -188,42 +188,64 @@
         var pts=[];for(var k=0;k<=72;k++){var a=Math.PI/2+k*Math.PI/72;pts.push(new T.Vector3(Math.cos(a)*r,Math.sin(a)*r,.12));}
         sun.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),90,.012,6,false),j===1?paleGold:darkGold));
       });
-      // Thirteen broad, asymmetric S-curved flame rays, alternating in length.
+      // Sculpted wavy flame relief, directly adapting the supplied parametric model.
+      // Thirteen rays span the exposed 180-degree arc; each has a raised spine,
+      // tapered edges, alternating S-curls, and engraved fluting.
+      var rayGold=new T.MeshStandardMaterial({color:0xc69335,metalness:.84,roughness:.31,side:T.DoubleSide});
+      var rayBright=new T.MeshStandardMaterial({color:0xe5ba5f,metalness:.78,roughness:.27,side:T.DoubleSide});
+      var rayDark=new T.MeshStandardMaterial({color:0x4a2e0f,metalness:.72,roughness:.4});
+      var U_STEPS=48,V_STEPS=20;
       for(var i=0;i<13;i++){
-        var ang=Math.PI/2+i*Math.PI/12,even=i%2===0;
-        var length=even?1.02:.78,width=even?.34:.29;
-        var outline=[],spine=[];
-        for(var q=0;q<=28;q++){
-          var u=q/28,rad=1.98+u*length;
-          var bend=(even?1:-1)*(.22*Math.sin(1.55*Math.PI*u)*Math.pow(u,.7)+.065*Math.sin(3.1*Math.PI*u)*u);
-          var aa=ang+bend,half=width*(1-.18*u)*(1-Math.pow(u,1.55));
-          var cx=rad*Math.cos(aa),cy=rad*Math.sin(aa),nx=-Math.sin(aa),ny=Math.cos(aa);
-          outline.push([cx+half*nx,cy+half*ny]);
-          spine.push([cx,cy]);
-        }
-        for(var q2=28;q2>=0;q2--){
-          var u2=q2/28,rad2=1.98+u2*length;
-          var bend2=(even?1:-1)*(.22*Math.sin(1.55*Math.PI*u2)*Math.pow(u2,.7)+.065*Math.sin(3.1*Math.PI*u2)*u2);
-          var aa2=ang+bend2,half2=width*(1-.18*u2)*(1-Math.pow(u2,1.55));
-          var cx2=rad2*Math.cos(aa2),cy2=rad2*Math.sin(aa2),nx2=-Math.sin(aa2),ny2=Math.cos(aa2);
-          outline.push([cx2-half2*nx2,cy2-half2*ny2]);
-        }
-        var flameShape=new T.Shape();flameShape.moveTo(outline[0][0],outline[0][1]);
-        for(var oi=1;oi<outline.length;oi++)flameShape.lineTo(outline[oi][0],outline[oi][1]);
-        flameShape.closePath();
-        var flame=new T.Mesh(new T.ExtrudeGeometry(flameShape,{depth:.17,bevelEnabled:true,bevelSegments:4,bevelSize:.045,bevelThickness:.055,curveSegments:12}),even?gold:bronze);
-        flame.position.z=-.015;sun.add(flame);
-        // Raised central spine and two fine fluting lines give each ray a cast-metal finish.
-        [-.48,0,.48].forEach(function(offset,ri){
-          var rail=[];
-          for(var si=2;si<=25;si++){
-            var u3=si/28,rad3=1.98+u3*length;
-            var bend3=(even?1:-1)*(.22*Math.sin(1.55*Math.PI*u3)*Math.pow(u3,.7)+.065*Math.sin(3.1*Math.PI*u3)*u3);
-            var aa3=ang+bend3,half3=width*(1-.18*u3)*(1-Math.pow(u3,1.55));
-            var cx3=rad3*Math.cos(aa3),cy3=rad3*Math.sin(aa3),off=half3*offset;
-            rail.push(new T.Vector3(cx3-Math.sin(aa3)*off,cy3+Math.cos(aa3)*off,.205+(ri===1?.035:0)));
+        var baseAng=Math.PI/2+i*Math.PI/12,even=i%2===0,curlSign=even?1:-1;
+        var rStart=2.00,rEnd=even?3.86:3.62,maxWidth=even?.36:.31,ridgeH=even?.19:.15;
+        var positions=[],indices=[];
+        for(var ui=0;ui<=U_STEPS;ui++){
+          var u=ui/U_STEPS;
+          var wave=curlSign*(.24*Math.sin(1.6*Math.PI*u)*Math.pow(u,.65)+.08*Math.sin(3.2*Math.PI*u)*Math.pow(u,1.1));
+          var radius=rStart+u*(rEnd-rStart),angle=baseAng+wave;
+          var width=maxWidth*(1-.22*u)*(1-Math.pow(u,1.5));
+          for(var vi=0;vi<=V_STEPS;vi++){
+            var v=-1+2*vi/V_STEPS;
+            var x=radius*Math.cos(angle)-v*width*Math.sin(angle);
+            var y=radius*Math.sin(angle)+v*width*Math.cos(angle);
+            var ridge=ridgeH*(1-.65*u)*(1-Math.pow(Math.abs(v),1.5));
+            var ripple=.018*Math.sin(4*Math.PI*u)*(1-Math.abs(v))+.009*Math.cos(6*Math.PI*u+v*3)*(1-Math.abs(v));
+            var z=.10+ridge+ripple;
+            positions.push(x,y,z);
+            if(ui<U_STEPS&&vi<V_STEPS){
+              var p=ui*(V_STEPS+1)+vi,pn=p+V_STEPS+1;
+              indices.push(p,pn,p+1,pn,pn+1,p+1);
+            }
           }
-          sun.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(rail),40,ri===1?.018:.009,6,false),ri===1?paleGold:darkGold));
+        }
+        var geo=new T.BufferGeometry();
+        geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+        geo.setIndex(indices);geo.computeVertexNormals();
+        var ray=new T.Mesh(geo,even?rayBright:rayGold);sun.add(ray);
+        // Fine raised longitudinal flutes follow the actual curved ray surface.
+        [-.62,-.28,0,.28,.62].forEach(function(fr,fi){
+          var pts=[];
+          for(var qi=3;qi<=45;qi++){
+            var u=qi/U_STEPS;
+            var wave=curlSign*(.24*Math.sin(1.6*Math.PI*u)*Math.pow(u,.65)+.08*Math.sin(3.2*Math.PI*u)*Math.pow(u,1.1));
+            var radius=rStart+u*(rEnd-rStart),angle=baseAng+wave;
+            var width=maxWidth*(1-.22*u)*(1-Math.pow(u,1.5)),v=fr;
+            var ridge=ridgeH*(1-.65*u)*(1-Math.pow(Math.abs(v),1.5));
+            var ripple=.018*Math.sin(4*Math.PI*u)*(1-Math.abs(v));
+            pts.push(new T.Vector3(radius*Math.cos(angle)-v*width*Math.sin(angle),radius*Math.sin(angle)+v*width*Math.cos(angle),.108+ridge+ripple));
+          }
+          sun.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),64,fi===2?.014:.008,5,false),fi===2?paleGold:rayDark));
+        });
+        // Dark relief seams along the tapered edges make the sculpting read clearly.
+        [-.96,.96].forEach(function(v){
+          var edgePts=[];
+          for(var qi=2;qi<=46;qi++){
+            var u=qi/U_STEPS,wave=curlSign*(.24*Math.sin(1.6*Math.PI*u)*Math.pow(u,.65)+.08*Math.sin(3.2*Math.PI*u)*Math.pow(u,1.1));
+            var radius=rStart+u*(rEnd-rStart),angle=baseAng+wave,width=maxWidth*(1-.22*u)*(1-Math.pow(u,1.5));
+            var ridge=ridgeH*(1-.65*u)*(1-Math.pow(Math.abs(v),1.5));
+            edgePts.push(new T.Vector3(radius*Math.cos(angle)-v*width*Math.sin(angle),radius*Math.sin(angle)+v*width*Math.cos(angle),.105+ridge));
+          }
+          sun.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(edgePts),64,.012,5,false),rayDark));
         });
       }
       // Small raised studs trace the curved half-rim; the central medallion remains faceless.
