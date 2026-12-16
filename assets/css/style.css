@@ -314,14 +314,105 @@ input,textarea,[contenteditable="true"]{cursor:text}
 .orbital-stage:active,.orbital-canvas:active{cursor:grabbing}
 
 
-/* Locked presentation surface: prevent selecting/copy-highlighting page content. */
-html,body,body *{
-  -webkit-user-select:none!important;
-  user-select:none!important;
-  -webkit-touch-callout:none;
+
+
+/* FUNDANICS ATLAS — unified dark scientific journal system */
+:root{
+  color-scheme:dark;
+  --bg:#080a0e;--bg-soft:#10141b;--silver:#29313c;--silver-2:#9aa6b6;--line:rgba(177,194,218,.16);
+  --ink:#edf1f7;--ink-2:#c1cad7;--ink-3:#929eae;--accent:#a9c8f2;--accent-soft:rgba(116,158,216,.14);
+  --s-verified:#72c69a;--s-plausible:#78b9e8;--s-hypothesis:#e3bd70;--s-investigating:#b4a0ed;--s-disproven:#e28b8b;
+  --night:#080a0e;--night-text:#edf1f7;--night-line:rgba(177,194,218,.16);
 }
-input,textarea,[contenteditable="true"],[data-allow-select]{
-  -webkit-user-select:text!important;
-  user-select:text!important;
-  -webkit-touch-callout:default;
+html{background:var(--bg);scroll-padding-top:5rem}
+body{background:transparent;color:var(--ink);min-height:100vh}
+#cosmic-backdrop{opacity:.32!important}
+.site-header{
+ position:sticky;top:0;z-index:50;background:rgba(7,9,13,.84);
+ border-bottom:1px solid var(--line);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)
+}
+.hbar{min-height:68px}
+.brand{color:#f3f6fb!important;letter-spacing:.24em;font-weight:650}
+.nav{gap:clamp(.8rem,2.1vw,1.8rem)}
+.nav a{color:#aeb9c8!important;font-size:.82rem;transition:color .2s}
+.nav a:hover,.nav a[aria-current=page]{color:#fff!important}
+.nav a[aria-current=page]:after{background:#c7d8ef}
+.menu-btn{color:#e8edf5!important;border-color:var(--line)!important;background:rgba(255,255,255,.035)!important}
+main{min-height:55vh}
+body:not(:has(.dark-home)) main{background:transparent}
+.pagehead{padding:clamp(3.6rem,8vw,6.8rem) 0 clamp(2rem,4vw,3.4rem);background:transparent;border-bottom:1px solid var(--line)}
+.eyebrow,.crumbs{color:#93a2b6}
+.pagehead h1{color:#f0f3f8;max-width:900px;letter-spacing:-.045em;line-height:1.04}
+.pagehead .lead{color:#aab5c4;max-width:760px;font-size:clamp(1rem,1.5vw,1.15rem)}
+a{color:#b9d2f4;text-decoration-color:rgba(185,210,244,.35);text-underline-offset:3px}
+a:hover{color:#fff;text-decoration-color:currentColor}
+h1,h2,h3,h4{color:#eef2f8;letter-spacing:-.025em}
+p,li,dd,td,th{color:#c0cad7}
+strong,b{color:#edf2f8}
+.wrap{width:min(var(--w),calc(100% - 2*var(--pad)))}
+.entry,.row,.rec article,.tool,.stat,.presence li,.news,.banner,.pending,.note,.pubinfo,.cols>*,.cols a.cell{
+ background:linear-gradient(145deg,rgba(21,27,36,.88),rgba(12,16,22,.82));
+ border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 45px rgba(0,0,0,.13)
+}
+.entry{padding:clamp(1.1rem,2.5vw,1.8rem);margin:1rem 0}
+.entry h2 a,.row h2 a,.row h3 a{color:#eef3fb}
+.entry .no,.row .id{color:#8292a8}
+.entry p,.row p,.desc{color:#b3bfce}
+.badge{border:1px solid var(--line);background:rgba(255,255,255,.045);color:#dce5f1}
+.badge.verified{color:var(--s-verified);background:rgba(66,157,112,.1)}
+.badge.investigating{color:var(--s-investigating);background:rgba(139,112,204,.1)}
+.tag{border-color:var(--line);background:rgba(255,255,255,.04);color:#c4d0df}
+a.tag:hover{background:rgba(255,255,255,.1)}
+.btn,.dark-button{background:#edf2f8;color:#10141b;border:1px solid #edf2f8}
+.btn:hover,.dark-button:hover{background:#cbdcf2;color:#080a0e}
+.dark-outline{border-color:rgba(213,225,242,.38);color:#e5ebf4}
+.dark-outline:hover{background:rgba(255,255,255,.08)}
+table.data{border-color:var(--line);background:rgba(15,20,28,.68);border-collapse:collapse}
+table.data td,table.data th{border-color:var(--line);color:#c3cedb}
+table.data tr:nth-child(even){background:rgba(255,255,255,.025)}
+input,textarea,select{background:#0d1219!important;color:#edf2f8!important;border:1px solid rgba(177,194,218,.25)!important;border-radius:8px}
+input:focus,textarea:focus,select:focus,button:focus-visible,a:focus-visible{outline:2px solid #9fc2f0;outline-offset:3px}
+.out{background:rgba(7,10,15,.72);border:1px solid var(--line);border-radius:12px;padding:1rem}
+.out dd{color:#f0f4fa}
+.tool{padding:clamp(1rem,2.4vw,1.8rem);margin:1.2rem 0}
+.tool h2{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.tool .grid{gap:clamp(1rem,3vw,2.2rem)}
+.simp{border:1px solid var(--line);border-radius:99px;padding:.25rem .65rem;color:#9eacc0;font:500 .68rem var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.cite,.muted,.legal{color:#8794a5}
+.empty{color:#d4deeb;border:1px dashed rgba(177,194,218,.3);padding:1.2rem;border-radius:12px}
+.site-footer{background:rgba(6,8,12,.94);border-top:1px solid var(--line);margin-top:4rem;color:#9ca9ba}
+.site-footer h2{color:#edf2f8}
+.site-footer a{color:#aabbd2}
+.site-footer p,.site-footer li{color:#98a5b6}
+.site-footer .legal{border-top:1px solid var(--line);padding-top:1.2rem}
+.dark-home{background:transparent}
+.dark-hero{padding-top:clamp(2.5rem,6vw,5rem)}
+.dark-copy h1{letter-spacing:-.055em}
+.dark-lead{color:#b1bdcc}
+.dark-bottom{border-color:var(--line)}
+.dark-bottom>a{border-color:var(--line)}
+.dark-bottom b{color:#e8eef7}
+.dark-bottom small{color:#95a3b5}
+.dark-lower{border-color:var(--line)}
+.dark-links{border-color:var(--line)}
+.dark-links a{color:#e4ebf5}
+.dark-links small{color:#8f9bad}
+.orbital-stage{min-height:280px}
+#research-app{padding-top:1.5rem}
+.entries{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:1rem;align-items:stretch}
+.entries .entry{margin:0;height:100%}
+.skip{z-index:100}
+@media(max-width:760px){
+ .site-header{position:sticky}
+ .hbar{min-height:60px}
+ .nav{background:rgba(8,11,16,.97);border:1px solid var(--line);border-radius:12px;padding:.6rem;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+ .nav a{padding:.7rem .8rem}
+ .pagehead{padding-top:3rem}
+ .tool .grid{grid-template-columns:1fr}
+ .entries{grid-template-columns:1fr}
+ .dark-bottom{gap:0}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
