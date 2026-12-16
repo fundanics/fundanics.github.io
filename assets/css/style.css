@@ -223,3 +223,11 @@ body:has(.dark-home) .site-footer{background:#050607;border-top:1px solid var(--
 .orbital-controls button:hover{background:#e9ebef;color:#090a0c;border-color:#fff}
 .orbital-interactive:focus-visible{outline:1px solid #cbd0db;outline-offset:5px}
 @media(max-width:700px){.orbital-hint{font-size:.48rem;bottom:.7rem}.orbital-controls{top:5%;right:5%}}
+
+/* Transparent, dark-stage 3D Earth viewport */
+.orbital-canvas{background:transparent!important;mix-blend-mode:normal}
+.orbital-interactive{background:transparent!important;overflow:visible}
+.orbital-interactive:before{pointer-events:none}
+.orbital-interactive:after{pointer-events:none}
+.orbital-interactive.is-ready .orbital-cross,.orbital-interactive.is-ready .orbit,.orbital-interactive.is-ready .orbital-core,.orbital-interactive.is-ready .orbital-node{opacity:0;visibility:hidden}
+.orbital-interactive.is-ready .orbital-canvas{background:transparent!important}
