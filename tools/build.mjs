@@ -50,7 +50,6 @@ ${(crumbs + body).replace(/<pre class="eq"/g, '<pre class="eq" tabindex="0"')}
 <footer class="site-footer"><div class="wrap">
 <div class="fgrid">
 <div><h2>FUNDANICS</h2><p>Independent Scientific Research &amp; Theoretical Exploration</p></div>
-<div><h2>Online Presence</h2><ul><li>${ext(GH_PERSONAL, 'Personal GitHub')}</li><li>${ext(GH_ORG, 'FUNDANICS GitHub')}</li><li>${ext(OC_URL, 'Ontological Cipher')}</li><li>${ext(ZENODO_UPLOADS, 'Zenodo uploads (owner account)')}</li></ul></div>
 <div><h2>Site</h2><ul><li><a href="${r}">Home</a></li><li><a href="${r}research/">Research</a></li><li><a href="${r}about/">About</a></li><li><a href="${r}contact/">Contact</a></li></ul></div>
 <div><h2>Also</h2><ul><li><a href="${r}investigations/">Investigations</a></li><li><a href="${r}domains/">Domains</a></li><li><a href="${r}publications/">Publications</a></li><li><a href="${r}laboratory/">Laboratory</a></li></ul></div>
 </div>
