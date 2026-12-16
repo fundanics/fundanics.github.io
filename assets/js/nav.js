@@ -75,12 +75,10 @@
     resize();
     if(!reduced) raf=requestAnimationFrame(tick);
   })();
-  // Homepage radial directory: links unfold sequentially around the central hub.
-  (function initRadialDirectory(){
-    var home=document.querySelector('.dark-home');
-    if(!home||document.getElementById('radial-directory')) return;
-    var anchor=home.querySelector('.dark-lower');
-    if(!anchor) return;
+  // Homepage sun directory: page links unfold along a true upper semicircle.
+  (function initSunDirectory(){
+    var oldNav=document.querySelector('.dark-index-nav');
+    if(!oldNav||document.getElementById('sun-directory')) return;
     var items=[
       ['research/','Research','01'],['investigations/','Investigations','02'],
       ['domains/','Domains','03'],['publications/','Publications','04'],
@@ -88,29 +86,29 @@
       ['contact/','Contact','07'],['','Home','08']
     ];
     var section=document.createElement('section');
-    section.className='radial-directory';
-    section.id='radial-directory';
-    section.setAttribute('aria-label','All FUNDANICS pages');
-    section.innerHTML='<div class="radial-orbit"><div class="radial-ring" aria-hidden="true"></div><button class="radial-core" type="button" aria-expanded="false" aria-controls="radial-links"><span class="sr">Open page navigation</span></button><nav class="radial-links" id="radial-links" aria-label="All pages"></nav></div>';
-    var nav=section.querySelector('.radial-links');
+    section.className='sun-directory';
+    section.id='sun-directory';
+    section.setAttribute('aria-label','FUNDANICS page directory');
+    section.innerHTML='<div class="sun-rays" aria-hidden="true"></div><div class="sun-links" aria-label="All pages"></div><button class="sun-trigger" type="button" aria-expanded="false" aria-label="Open page directory"><span class="sun-disc" aria-hidden="true"></span></button>';
+    var links=section.querySelector('.sun-links');
     items.forEach(function(item,i){
       var a=document.createElement('a');
       a.href='./'+item[0];
-      a.className='radial-link';
-      a.style.setProperty('--angle',(180+i*(180/7))+'deg');
+      a.className='sun-link';
+      a.style.setProperty('--angle',(-90+i*(180/7))+'deg');
       a.style.setProperty('--order',i);
       a.innerHTML='<small>'+item[2]+'</small><span>'+item[1]+'</span>';
-      nav.appendChild(a);
+      links.appendChild(a);
     });
-    anchor.insertAdjacentElement('afterend',section);
-    var core=section.querySelector('.radial-core');
+    oldNav.replaceWith(section);
+    var trigger=section.querySelector('.sun-trigger');
     function setOpen(open){
       section.classList.toggle('is-open',open);
-      core.setAttribute('aria-expanded',open?'true':'false');
-      core.querySelector('.sr').textContent=open?'Close page navigation':'Open page navigation';
+      trigger.setAttribute('aria-expanded',open?'true':'false');
+      trigger.setAttribute('aria-label',open?'Close page directory':'Open page directory');
     }
-    core.addEventListener('click',function(){setOpen(!section.classList.contains('is-open'));});
-    document.addEventListener('keydown',function(e){if(e.key==='Escape'&&section.classList.contains('is-open')){setOpen(false);core.focus();}});
+    trigger.addEventListener('click',function(){setOpen(!section.classList.contains('is-open'));});
+    document.addEventListener('keydown',function(e){if(e.key==='Escape'&&section.classList.contains('is-open')){setOpen(false);trigger.focus();}});
   })();
   var btn=document.getElementById('menu-btn'),nav=document.getElementById('site-nav');
   if(btn&&nav){
