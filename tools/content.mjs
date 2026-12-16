@@ -1,8 +1,8 @@
 // FUNDANICS content model. Edit this file, then run: node tools/build.mjs
 // Rule: never add equations, results, or citations that the research does not contain.
 
-export const SITE = 'https://ontologicalcipher.github.io/fundanics/';
-export const REPO = 'https://github.com/ontologicalcipher/fundanics';
+export const SITE = 'https://fundanics.github.io/';
+export const REPO = 'https://github.com/fundanics/fundanics.github.io';
 export const ZENODO = 'https://zenodo.org/records/24654528';
 export const DOI = 'https://doi.org/10.5281/zenodo.24654528';
 export const BUILD_DATE = '2026-12-16';

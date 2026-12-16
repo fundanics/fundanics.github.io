@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://ontologicalcipher.github.io/fundanics/sitemap.xml
+Sitemap: https://fundanics.github.io/sitemap.xml

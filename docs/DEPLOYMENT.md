@@ -13,7 +13,7 @@ Edit research content in `tools/content.mjs` (never edit generated `*.html` by h
 ## GitHub Pages
 1. Repository **Settings → Pages**.
 2. Source: **Deploy from a branch**, branch `main`, folder `/ (root)`. Save.
-3. After a minute the site is at `https://ontologicalcipher.github.io/fundanics/`.
+3. After a minute the site is at `https://fundanics.github.io/`.
 All links are relative, so the `/fundanics/` subpath works. `.nojekyll` is included.
 
 ## Render (Static Site)

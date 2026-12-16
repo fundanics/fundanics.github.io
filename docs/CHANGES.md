@@ -31,7 +31,7 @@
 - Visual theme: white/silver/charcoal with a single indigo accent, as in the brief (the earlier dark theme is gone).
 - No MathJax: formulas are Unicode/preformatted text to avoid dependencies.
 - Contact form builds a prefilled GitHub issue (no server exists). Add a mailto or form service if you want private contact.
-- Sitemap and canonical URLs assume `https://ontologicalcipher.github.io/fundanics/`. If the Render URL is the primary one, change `SITE` in `tools/content.mjs` and rebuild.
+- Sitemap and canonical URLs assume `https://fundanics.github.io/`. If the Render URL is the primary one, change `SITE` in `tools/content.mjs` and rebuild.
 
 ## Testing performed (tools/test.py, Chromium, run 2026-12-16)
 1,869 checks, 0 failures, on all 24 sitemap pages plus 404.html, at 1280px and 375px, served both at `/` (Render-style) and under `/fundanics/` (GitHub Pages-style):

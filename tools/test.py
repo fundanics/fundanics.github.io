@@ -28,7 +28,7 @@ s1, s2 = serve(REPO, 8101), serve(tmp, 8102)
 ROOT, SUB = 'http://127.0.0.1:8101/', 'http://127.0.0.1:8102/fundanics/'
 
 sm = open(os.path.join(REPO, 'sitemap.xml')).read()
-paths = [u.replace('https://ontologicalcipher.github.io/fundanics/', '') for u in re.findall(r'<loc>(.*?)</loc>', sm)]
+paths = [u.replace('https://fundanics.github.io/', '') for u in re.findall(r'<loc>(.*?)</loc>', sm)]
 print(len(paths), 'pages in sitemap')
 
 with sync_playwright() as p:
