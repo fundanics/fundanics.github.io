@@ -165,60 +165,74 @@
         var shell=new T.Mesh(geo,mat);shell.position.x=3.8;shell.renderOrder=-10+si;scene.add(shell);
         glowShells.push({mesh:shell,spec:spec});
       });
-      // Domed semicircular face, with a thick bevelled edge.
-      var shape=new T.Shape();shape.moveTo(0,-2.12);shape.lineTo(0,2.12);shape.absarc(0,0,2.12,Math.PI/2,Math.PI*1.5,false);shape.closePath();
-      var discGeo=new T.ExtrudeGeometry(shape,{depth:.34,bevelEnabled:true,bevelSegments:4,steps:1,bevelSize:.11,bevelThickness:.1,curveSegments:64});
-      discGeo.computeVertexNormals();var disc=new T.Mesh(discGeo,gold);disc.position.z=-.17;sun.add(disc);
-      // Engraved concentric relief rings following the exposed semicircle.
-      [1.38,1.63,1.88,2.08].forEach(function(r,j){
-        var pts=[];for(var k=0;k<=80;k++){var a=Math.PI/2+k*Math.PI/80;pts.push(new T.Vector3(Math.cos(a)*r,Math.sin(a)*r,.31));}
-        var line=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),100,.012,6,false),j%2?paleGold:darkGold);sun.add(line);
+      // Half of an antique sculpted sun: the flat diameter faces the page edge,
+      // while the domed bronze face and flame rays open toward the left.
+      var domeGeo=new T.BufferGeometry(),domePos=[],domeIdx=[];
+      var domeRows=54,domeCols=120;
+      for(var dr=0;dr<=domeRows;dr++){
+        var rr=2.02*dr/domeRows;
+        for(var dc=0;dc<=domeCols;dc++){
+          var da=Math.PI/2+Math.PI*dc/domeCols;
+          var hammer=.006*Math.sin(24*rr)*Math.cos(18*da)+.003*Math.cos(42*rr)*Math.sin(28*da);
+          var dz=.075+.43*Math.sqrt(Math.max(0,1-.72*Math.pow(rr/2.02,2)))+hammer+.006*Math.sin(8*Math.PI*rr/2.02)*(1-Math.pow(rr/2.02,2));
+          domePos.push(rr*Math.cos(da),rr*Math.sin(da),dz);
+          if(dr<domeRows&&dc<domeCols){var di=dr*(domeCols+1)+dc,dj=di+domeCols+1;domeIdx.push(di,dj,di+1,dj,dj+1,di+1);}
+        }
+      }
+      domeGeo.setAttribute('position',new T.Float32BufferAttribute(domePos,3));domeGeo.setIndex(domeIdx);domeGeo.computeVertexNormals();
+      sun.add(new T.Mesh(domeGeo,new T.MeshStandardMaterial({color:0xc99549,metalness:.78,roughness:.34,side:T.DoubleSide})));
+      // Thick, burnished half-collar around the exposed curved edge.
+      var collarPts=[];for(var ci=0;ci<=100;ci++){var ca=Math.PI/2+Math.PI*ci/100;collarPts.push(new T.Vector3(2.035*Math.cos(ca),2.035*Math.sin(ca),.10));}
+      sun.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(collarPts),140,.075,10,false),bronze));
+      [1.48,1.72,1.94].forEach(function(r,j){
+        var pts=[];for(var k=0;k<=72;k++){var a=Math.PI/2+k*Math.PI/72;pts.push(new T.Vector3(Math.cos(a)*r,Math.sin(a)*r,.12));}
+        sun.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),90,.012,6,false),j===1?paleGold:darkGold));
       });
-      // Raised radial fluting on the face.
-      for(var g=0;g<17;g++){
-        var a=Math.PI/2+g*Math.PI/16,pts2=[];
-        for(var q=0;q<=12;q++){var rr=1.05+q*.083;pts2.push(new T.Vector3(Math.cos(a)*rr,Math.sin(a)*rr,.335));}
-        sun.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts2),16,.009,5,false),paleGold));
-      }
-      // Alternating straight dagger rays and curved flame rays around the semicircle.
+      // Thirteen broad, asymmetric S-curved flame rays, alternating in length.
       for(var i=0;i<13;i++){
-        var ang=Math.PI/2+i*Math.PI/12,inner=2.17,outer=i%2?2.58:2.82;
-        var rayShape=new T.Shape();
-        var p1=new T.Vector2(Math.cos(ang-.045)*inner,Math.sin(ang-.045)*inner);
-        var p2=new T.Vector2(Math.cos(ang)*outer,Math.sin(ang)*outer);
-        var p3=new T.Vector2(Math.cos(ang+.045)*inner,Math.sin(ang+.045)*inner);
-        rayShape.moveTo(p1.x,p1.y);
-        if(i%2){rayShape.quadraticCurveTo(Math.cos(ang-.11)*(outer-.08),Math.sin(ang-.11)*(outer-.08),p2.x,p2.y);rayShape.quadraticCurveTo(Math.cos(ang+.11)*(outer-.08),Math.sin(ang+.11)*(outer-.08),p3.x,p3.y);}
-        else{rayShape.lineTo(p2.x,p2.y);rayShape.lineTo(p3.x,p3.y);}
-        rayShape.closePath();
-        var ray=new T.Mesh(new T.ExtrudeGeometry(rayShape,{depth:.13,bevelEnabled:true,bevelSegments:3,bevelSize:.035,bevelThickness:.04}),i%2?bronze:gold);
-        ray.position.z=-.04;sun.add(ray);
-        var seamPts=[new T.Vector3(Math.cos(ang)*inner,Math.sin(ang)*inner,.16),new T.Vector3(Math.cos(ang)*outer,Math.sin(ang)*outer,.16)];
-        sun.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(seamPts),12,.012,5,false),paleGold));
+        var ang=Math.PI/2+i*Math.PI/12,even=i%2===0;
+        var length=even?1.02:.78,width=even?.34:.29;
+        var outline=[],spine=[];
+        for(var q=0;q<=28;q++){
+          var u=q/28,rad=1.98+u*length;
+          var bend=(even?1:-1)*(.22*Math.sin(1.55*Math.PI*u)*Math.pow(u,.7)+.065*Math.sin(3.1*Math.PI*u)*u);
+          var aa=ang+bend,half=width*(1-.18*u)*(1-Math.pow(u,1.55));
+          var cx=rad*Math.cos(aa),cy=rad*Math.sin(aa),nx=-Math.sin(aa),ny=Math.cos(aa);
+          outline.push([cx+half*nx,cy+half*ny]);
+          spine.push([cx,cy]);
+        }
+        for(var q2=28;q2>=0;q2--){
+          var u2=q2/28,rad2=1.98+u2*length;
+          var bend2=(even?1:-1)*(.22*Math.sin(1.55*Math.PI*u2)*Math.pow(u2,.7)+.065*Math.sin(3.1*Math.PI*u2)*u2);
+          var aa2=ang+bend2,half2=width*(1-.18*u2)*(1-Math.pow(u2,1.55));
+          var cx2=rad2*Math.cos(aa2),cy2=rad2*Math.sin(aa2),nx2=-Math.sin(aa2),ny2=Math.cos(aa2);
+          outline.push([cx2-half2*nx2,cy2-half2*ny2]);
+        }
+        var flameShape=new T.Shape();flameShape.moveTo(outline[0][0],outline[0][1]);
+        for(var oi=1;oi<outline.length;oi++)flameShape.lineTo(outline[oi][0],outline[oi][1]);
+        flameShape.closePath();
+        var flame=new T.Mesh(new T.ExtrudeGeometry(flameShape,{depth:.17,bevelEnabled:true,bevelSegments:4,bevelSize:.045,bevelThickness:.055,curveSegments:12}),even?gold:bronze);
+        flame.position.z=-.015;sun.add(flame);
+        // Raised central spine and two fine fluting lines give each ray a cast-metal finish.
+        [-.48,0,.48].forEach(function(offset,ri){
+          var rail=[];
+          for(var si=2;si<=25;si++){
+            var u3=si/28,rad3=1.98+u3*length;
+            var bend3=(even?1:-1)*(.22*Math.sin(1.55*Math.PI*u3)*Math.pow(u3,.7)+.065*Math.sin(3.1*Math.PI*u3)*u3);
+            var aa3=ang+bend3,half3=width*(1-.18*u3)*(1-Math.pow(u3,1.55));
+            var cx3=rad3*Math.cos(aa3),cy3=rad3*Math.sin(aa3),off=half3*offset;
+            rail.push(new T.Vector3(cx3-Math.sin(aa3)*off,cy3+Math.cos(aa3)*off,.205+(ri===1?.035:0)));
+          }
+          sun.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(rail),40,ri===1?.018:.009,6,false),ri===1?paleGold:darkGold));
+        });
       }
-      // Nineteen polished rim beads, plus a lotus-like central embossed ornament.
-      for(var b=0;b<19;b++){
-        var ba=Math.PI/2+b*Math.PI/18,bead=new T.Mesh(new T.SphereGeometry(.075,18,12),paleGold);
-        bead.position.set(Math.cos(ba)*2.13,Math.sin(ba)*2.13,.39);bead.scale.z=.58;sun.add(bead);
+      // Small raised studs trace the curved half-rim; the central medallion remains faceless.
+      for(var b=0;b<17;b++){
+        var ba=Math.PI/2+b*Math.PI/16,bead=new T.Mesh(new T.SphereGeometry(.052,16,10),paleGold);
+        bead.position.set(Math.cos(ba)*2.04,Math.sin(ba)*2.04,.19);bead.scale.z=.62;sun.add(bead);
       }
-      var petalGroup=new T.Group();sun.add(petalGroup);
-      for(var p=0;p<8;p++){
-        var pa=p*Math.PI/4,petalShape=new T.Shape();
-        petalShape.moveTo(0,0);petalShape.quadraticCurveTo(Math.cos(pa-.35)*.48,Math.sin(pa-.35)*.48,Math.cos(pa)*.66,Math.sin(pa)*.66);
-        petalShape.quadraticCurveTo(Math.cos(pa+.35)*.48,Math.sin(pa+.35)*.48,0,0);
-        var petal=new T.Mesh(new T.ExtrudeGeometry(petalShape,{depth:.045,bevelEnabled:true,bevelSegments:2,bevelSize:.018,bevelThickness:.02}),bronze);
-        petal.position.z=.38;petalGroup.add(petal);
-      }
-      var boss=new T.Mesh(new T.SphereGeometry(.19,28,20),paleGold);boss.position.z=.48;boss.scale.z=.45;sun.add(boss);
-      // Stone lintel across the diameter and a fine engraved outer halo.
-      var lintel=new T.Mesh(new T.BoxGeometry(.30,4.55,.12),new T.MeshStandardMaterial({color:0x342a20,metalness:.18,roughness:.88}));
-      lintel.position.set(.02,0,.10);sun.add(lintel);
-      var haloPts=[];for(var hi=0;hi<=120;hi++){var ha=Math.PI/2+Math.PI*hi/120;haloPts.push(new T.Vector3(Math.cos(ha)*2.35,Math.sin(ha)*2.35,.025));}
-      var halo=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(haloPts),140,.012,5,false),new T.MeshStandardMaterial({color:0x7a5c2e,metalness:.62,roughness:.5}));
-      sun.add(halo);
-      // The straight right edge is aligned with the viewport edge; the camera is pulled back to fit the full corona.
-      var edge=new T.Mesh(new T.BoxGeometry(.13,4.35,.42),bronze);edge.position.set(.015,0,.02);sun.add(edge);
-      for(var n=0;n<9;n++){var stud=new T.Mesh(new T.SphereGeometry(.045,12,8),paleGold);stud.position.set(.095,-2.02+n*.505,.25);sun.add(stud);}
+      // A clean vertical cut edge lets the semicircle sit flush against the right viewport boundary.
+      var edge=new T.Mesh(new T.BoxGeometry(.14,4.18,.42),bronze);edge.position.set(.015,0,.04);sun.add(edge);
       scene.add(new T.HemisphereLight(0xffe5b0,0x21170d,1.05));
       var key=new T.DirectionalLight(0xffe0a5,3.2);key.position.set(-4,5,7);scene.add(key);
       var fill=new T.PointLight(0x9d632b,1.5,15);fill.position.set(4,-2,4);scene.add(fill);
