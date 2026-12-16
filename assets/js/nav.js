@@ -53,32 +53,20 @@
       scene.add(new T.AmbientLight(0x7185a6,.8));
       var sun=new T.DirectionalLight(0xfff1d8,3.0);sun.position.set(-4,2.8,5);scene.add(sun);
       var blueFill=new T.PointLight(0x3c75bd,1.2,18);blueFill.position.set(4,-2,-3);scene.add(blueFill);
-      var earthGroup=new T.Group();scene.add(earthGroup);
+      var earthGroup=new T.Group();scene.add(earthGroup);earthGroup.visible=false;
+      var earthReady=false;
       var loader=new T.TextureLoader();loader.setCrossOrigin('anonymous');
-      function fallbackEarthTexture(){
-        var c=document.createElement('canvas');c.width=1024;c.height=512;
-        var x=c.getContext('2d');
-        var ocean=x.createLinearGradient(0,0,1024,512);ocean.addColorStop(0,'#061a38');ocean.addColorStop(.48,'#14518a');ocean.addColorStop(1,'#06152f');
-        x.fillStyle=ocean;x.fillRect(0,0,1024,512);
-        function land(points,fill){x.beginPath();points.forEach(function(p,i){if(i===0)x.moveTo(p[0],p[1]);else x.lineTo(p[0],p[1]);});x.closePath();x.fillStyle=fill;x.fill();}
-        var green='#66865c',sand='#9b956b';
-        land([[90,95],[130,65],[175,72],[205,98],[192,130],[166,143],[150,180],[122,174],[112,145],[88,130]],green);
-        land([[190,185],[220,195],[235,235],[220,280],[205,330],[183,365],[168,322],[174,270],[158,230]],sand);
-        land([[420,100],[455,78],[495,85],[520,112],[550,115],[565,145],[535,164],[510,151],[486,174],[455,155],[435,130]],green);
-        land([[470,180],[510,170],[540,205],[548,255],[525,305],[500,340],[478,300],[455,250]],sand);
-        land([[535,90],[590,70],[650,80],[690,100],[730,95],[775,120],[820,145],[800,180],[760,176],[735,205],[700,190],[675,220],[640,190],[610,165],[580,155],[550,130]],green);
-        land([[700,235],[745,220],[780,250],[795,300],[770,350],[735,380],[705,345],[690,290]],green);
-        land([[845,325],[880,305],[920,318],[935,345],[905,365],[870,360]],sand);
-        for(var i=0;i<1200;i++){var px=Math.random()*1024,py=Math.random()*512,r=Math.random()*1.4+.2;x.fillStyle='rgba(255,255,255,'+(Math.random()*.08)+')';x.fillRect(px,py,r,r);}
-        return new T.CanvasTexture(c);
-      }
-      var fallback=fallbackEarthTexture();
-      fallback.colorSpace=T.SRGBColorSpace;
-      var earthMat=new T.MeshPhongMaterial({map:fallback,specular:new T.Color(0x263d59),shininess:18});
+      var earthMat=new T.MeshPhongMaterial({color:0x10233d,specular:new T.Color(0x263d59),shininess:18});
       var earth=new T.Mesh(new T.SphereGeometry(1.28,80,64),earthMat);earthGroup.add(earth);
       loader.load('https://threejs.org/examples/textures/planets/earth_atmos_2048.jpg',function(tex){
-        tex.colorSpace=T.SRGBColorSpace;earthMat.map=tex;earthMat.needsUpdate=true;fallback.dispose();
-      },undefined,function(){});
+        tex.colorSpace=T.SRGBColorSpace;earthMat.map=tex;earthMat.color.set(0xffffff);earthMat.needsUpdate=true;
+        earthReady=true;earthGroup.visible=true;
+        if(typeof sat!=='undefined'&&sat)sat.visible=true;
+        if(typeof sat2!=='undefined'&&sat2)sat2.visible=true;
+      },undefined,function(){
+        // Keep the viewport clean rather than displaying the obsolete flat fallback globe.
+        earthGroup.visible=false;
+      });
       // Additive city-light map: visible on the night hemisphere like orbital Earth imagery.
       var nightMat=new T.MeshBasicMaterial({color:0xffc978,transparent:true,opacity:.82,blending:T.AdditiveBlending,depthWrite:false});
       var nightEarth=new T.Mesh(new T.SphereGeometry(1.284,80,64),nightMat);earthGroup.add(nightEarth);
@@ -99,7 +87,7 @@
       // Orbital rings intentionally removed; retain satellites only.
       // No orbital trajectory: satellites move freely around Earth.
       // Detailed low-poly satellite with a metallic bus and twin solar arrays.
-      var sat=new T.Group();scene.add(sat);
+      var sat=new T.Group();scene.add(sat);sat.visible=false;
       var satBody=new T.Mesh(new T.BoxGeometry(.12,.085,.1),new T.MeshStandardMaterial({color:0xd9e0eb,metalness:.82,roughness:.28}));
       sat.add(satBody);
       var antenna=new T.Mesh(new T.CylinderGeometry(.006,.006,.12,8),new T.MeshBasicMaterial({color:0xe8edf7}));
@@ -112,7 +100,7 @@
         gridLine.position.set(side*.17,.009,0);sat.add(gridLine);
       });
       var satLight=new T.PointLight(0x8bbcff,.65,.55);sat.add(satLight);
-      var sat2=sat.clone();scene.add(sat2);
+      var sat2=sat.clone();scene.add(sat2);sat2.visible=false;
       stage.classList.add('is-ready');
       if(hint)hint.textContent='DRAG TO ROTATE · SCROLL TO ZOOM';
       function resize(){var w=Math.max(1,stage.clientWidth),h=Math.max(1,stage.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
