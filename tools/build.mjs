@@ -102,11 +102,14 @@ const rowHtml = (r, rel, hl = 3) => `<article class="row"><div class="id">${r.id
       <p class="dark-lead">Interdisciplinary research on physics, matter, time, fields and emergent phenomena.</p>
       <div class="dark-actions"><a class="dark-button" href="./research/">Explore Research <span>↗</span></a><a class="dark-outline" href="./about/">Our Approach</a></div>
     </div>
-    <div class="orbital-stage" aria-label="Abstract orbital sculpture representing scientific inquiry">
+    <div class="orbital-stage orbital-interactive" id="orbital-stage" aria-label="Interactive three-dimensional abstract planet. Drag to rotate, scroll to zoom, or use the controls below." tabindex="0">
       <div class="orbital-cross"></div><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="orbit orbit-c"></div>
       <div class="orbital-core"><div class="core-glint"></div><div class="core-texture"></div></div>
       <span class="orbital-node node-a"></span><span class="orbital-node node-b"></span><span class="orbital-node node-c"></span>
+      <canvas class="orbital-canvas" id="orbital-canvas" aria-hidden="true"></canvas>
       <div class="orbital-caption"><span>FIG. 001</span><span>FIELD / MATTER / MOTION</span></div>
+      <div class="orbital-hint" id="orbital-hint">DRAG TO ROTATE <span>·</span> SCROLL TO ZOOM</div>
+      <div class="orbital-controls"><button type="button" id="orbit-reset" aria-label="Reset planet view" title="Reset view">↺</button><button type="button" id="orbit-pause" aria-label="Pause planet rotation" title="Pause rotation">Ⅱ</button></div>
     </div>
     <nav class="dark-index-nav" aria-label="Explore FUNDANICS"><a href="./research/"><span>01</span> Research <i>↗</i></a><a href="./investigations/"><span>02</span> Theories <i>↗</i></a><a href="./laboratory/"><span>03</span> Experiments <i>↗</i></a><a href="./domains/"><span>04</span> Applications <i>↗</i></a></nav>
   </div>
