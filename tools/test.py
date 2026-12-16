@@ -32,7 +32,8 @@ paths = [u.replace('https://ontologicalcipher.github.io/fundanics/', '') for u i
 print(len(paths), 'pages in sitemap')
 
 with sync_playwright() as p:
-    b = p.chromium.launch()
+    browser = shutil.which("chromium") or shutil.which("chromium-browser") or shutil.which("google-chrome")
+    b = p.chromium.launch(executable_path=browser)
     ids_by_url, external, all_links = {}, set(), []
     for base in (ROOT, SUB):
         print('== base', base)
@@ -102,18 +103,17 @@ with sync_playwright() as p:
         check(pg.locator('footer a.ext').count() == 5, 'footer external links')
         # ---- research index
         pg.goto(base + 'research/')
-        rows = pg.locator('#entries .entry'); check(rows.count() == 6, 'six entries')
-        check(pg.locator('#entries h2').all_inner_texts()[:2] == ['01 — FADH', '02 — FAME'], 'entry headings ' + str(pg.locator('#entries h2').all_inner_texts()))
+        rows = pg.locator('#entries .entry'); check(rows.count() == 1, 'only papers with an uploaded document appear')
+        check(pg.locator('#entries h2').all_inner_texts() == ['01 — FADH'], 'repository contains only the existing FADH paper')
+        check(pg.locator('#fame').count() == 0 and pg.locator('#sdsf').count() == 0, 'unpublished concepts stay out of the paper repository')
         check(pg.locator('#fadh .go').get_attribute('href').endswith('hypothesis/fadh/paper/FUNDANICS_FADH.pdf'), 'FADH document link')
         check('10.5281/zenodo.24654528' in pg.locator('#fadh').inner_text(), 'FADH DOI shown')
-        check('To be assigned' in pg.locator('#fame').inner_text() and 'To be updated' in pg.locator('#fame').inner_text(), 'placeholders on unpublished entries')
-        check(pg.locator('#fame .go').count() == 0, 'no fake document link on unpublished entries')
         pg.click('#fadh h2 a'); check(pg.url.endswith('hypothesis/fadh/') and pg.locator('.pubinfo').count() == 1, 'title opens research page with publication info')
         check('10.5281/zenodo.24654528' in pg.locator('.pubinfo').inner_text(), 'record page DOI')
         pg.goto(base + 'hypothesis/sdsf/'); check('To be assigned' in pg.locator('.pubinfo').inner_text(), 'record placeholder')
         # index is generated from data/research.json: serve a modified copy with a 7th entry
-        pg.route('**/data/research.json', lambda route: route.fulfill(content_type='application/json', body=json.dumps({'entries': json.load(open(os.path.join(REPO, 'data/research.json')))['entries'] + [{'index': '07', 'slug': 'new', 'title': 'Test Paper', 'description': 'd', 'page': 'hypothesis/fadh/', 'document': None, 'publication': None}]})))
-        pg.goto(base + 'research/'); pg.wait_for_selector('#new'); check(pg.locator('#entries .entry').count() == 7, 'JSON-driven index picks up new entry')
+        pg.route('**/data/research.json', lambda route: route.fulfill(content_type='application/json', body=json.dumps({'entries': json.load(open(os.path.join(REPO, 'data/research.json')))['entries'] + [{'index': '07', 'slug': 'new', 'title': 'Test Paper', 'description': 'd', 'page': 'hypothesis/fadh/', 'document': {'label': 'Read Research Paper', 'path': 'hypothesis/fadh/paper/FUNDANICS_FADH.pdf'}, 'publication': None}]})))
+        pg.goto(base + 'research/'); pg.wait_for_selector('#new'); check(pg.locator('#entries .entry').count() == 2, 'JSON-driven index adds a paper when its document is supplied')
         pg.unroute('**/data/research.json')
         pg.goto(base + 'publications/'); check(pg.locator('.entry').count() == 1, 'publications lists only the published item')
         # lab

@@ -120,7 +120,7 @@ const entryHtml = (e, rel) => {
 };
 {
   const body = head('Repository', 'Research Repository', 'Indexed research papers, theoretical investigations and scientific publications. Each entry links to its research page and, where one exists, its document.') + `
-<div class="wrap" id="research-app" data-root="../"><div class="entries" id="entries">${INDEX.map(e => entryHtml(e, '../')).join('')}</div></div><div style="height:4rem"></div>`;
+<div class="wrap" id="research-app" data-root="../"><div class="entries" id="entries">${INDEX.filter(e => e.document && e.document.path).map(e => entryHtml(e, '../')).join('') || '<p class="empty">No research papers have been added yet.</p>'}</div></div><div style="height:4rem"></div>`;
   write('research/index.html', layout({ title: 'Research Repository', desc: 'Index of FUNDANICS research papers, theoretical investigations and scientific publications, with links to each document and its publication details.', depth: 1, page: 'research/', body, scripts: ['research.js'] }));
 }
 

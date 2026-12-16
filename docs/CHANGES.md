@@ -60,3 +60,19 @@ console and network errors, one h1, lang, landmarks, heading order, form labels,
 ## Testing (second pass)
 1,773 checks, 0 failures, same method as before (both hosting paths, desktop and 375px, axe-core, all 566 internal links). New checks: exact header navigation, home contains no figures/stats/badges and does not mention any paper, exact external hrefs with `target=_blank` and `rel=noopener`, entry markup and placeholders, DOI shown only where real, document link only where a document exists, record-page publication block, and that adding an entry to `data/research.json` alone adds it to the index.
 External link reachability from the build sandbox: github.com/ontologicalcipher and github.com/fundanics return HTTP 200. Zenodo, doi.org and ontologicalcipher.github.io are not reachable from the sandbox, so they were not fetched; the Zenodo uploads page also requires your login.
+
+
+## Research repository refinement (2026-12-16)
+
+- The Research Repository now lists only entries with an actual document path. This keeps the paper index limited to papers that visitors can read; undeveloped concepts remain accessible through Investigations and their individual records.
+- The build pre-renders only document-backed entries, and the browser refresh applies the same rule to `data/research.json`.
+- The test suite now checks that unpublished concepts do not appear in the paper index and that adding a document-backed JSON entry adds a paper.
+
+## Post-refinement verification
+
+- `node tools/build.mjs`: completed; 25 pages generated.
+- JavaScript syntax checks (`node --check` for the generator and all site scripts): passed.
+- Python syntax check for `tools/test.py`: passed.
+- `data/research.json`: valid JSON; six research records remain available to their individual investigation pages.
+- Static HTML audit: 25 HTML pages parsed; 529 local links/assets checked; zero missing local paths or fragment targets.
+- Browser automation was attempted with the system Chromium, but this environment blocks both local HTTP and `file://` navigation with `ERR_BLOCKED_BY_ADMINISTRATOR`. The Playwright interaction, screenshot, and accessibility runs therefore remain unverified in this environment. The automated suite is retained for execution on a normal local machine.

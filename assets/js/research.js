@@ -12,7 +12,7 @@
     return '<article class="entry" id="'+esc(e.slug)+'"><h2><span class="no">'+esc(e.index)+'</span> — <a href="'+root+esc(e.page)+'">'+esc(e.title)+'</a></h2><p class="desc">'+esc(e.description)+'</p><p class="doc">'+doc+'</p><p class="pubmeta'+(hasPub?'':' muted')+'">'+pub+'<br>'+doi+'</p></article>';
   }
   fetch(root+'data/research.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){
-    var list=(j.entries||[]).slice().sort(function(a,b){return String(a.index).localeCompare(String(b.index));});
-    if(list.length)document.getElementById('entries').innerHTML=list.map(entry).join('');
+    var list=(j.entries||[]).filter(function(e){return e.document&&e.document.path;}).slice().sort(function(a,b){return String(a.index).localeCompare(String(b.index));});
+    document.getElementById('entries').innerHTML=list.length?list.map(entry).join(''):'<p class="empty">No research papers have been added yet.</p>';
   }).catch(function(){});
 })();
