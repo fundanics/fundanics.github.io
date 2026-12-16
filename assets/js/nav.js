@@ -97,11 +97,7 @@
       starsGeo.setAttribute('position',new T.Float32BufferAttribute(stars,3));
       scene.add(new T.Points(starsGeo,new T.PointsMaterial({color:0xdce8ff,size:.012,transparent:true,opacity:.65,sizeAttenuation:true})));
       // Orbital rings intentionally removed; retain satellites only.
-      // A single fine orbital trajectory, deliberately not a solid ring around Earth.
-      var orbitPts=[];for(var k=0;k<=240;k++){var a=k/240*Math.PI*2;orbitPts.push(new T.Vector3(Math.cos(a)*2.05,Math.sin(a)*.57,Math.sin(a)*.2));}
-      var orbitGeo=new T.BufferGeometry().setFromPoints(orbitPts);
-      var orbitLine=new T.Line(orbitGeo,new T.LineBasicMaterial({color:0x8ba8d1,transparent:true,opacity:.22}));
-      orbitLine.rotation.z=-.28;scene.add(orbitLine);
+      // No orbital trajectory: satellites move freely around Earth.
       // Detailed low-poly satellite with a metallic bus and twin solar arrays.
       var sat=new T.Group();scene.add(sat);
       var satBody=new T.Mesh(new T.BoxGeometry(.12,.085,.1),new T.MeshStandardMaterial({color:0xd9e0eb,metalness:.82,roughness:.28}));
