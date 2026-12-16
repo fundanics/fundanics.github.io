@@ -304,3 +304,11 @@ body>*:not(#cosmic-backdrop){position:relative;z-index:1}
 @media(prefers-reduced-motion:reduce){
   #cosmic-backdrop{opacity:.38}
 }
+
+
+/* Presentation mode: never show an I-beam over ordinary website content. */
+body,body *{cursor:default}
+a,button,[role="button"],summary,label[for],select{cursor:pointer}
+input,textarea,[contenteditable="true"]{cursor:text}
+.orbital-stage,.orbital-canvas{cursor:grab}
+.orbital-stage:active,.orbital-canvas:active{cursor:grabbing}
