@@ -92,21 +92,35 @@ const rowHtml = (r, rel, hl = 3) => `<article class="row"><div class="id">${r.id
     ['Ontological Cipher', 'ontologicalcipher.github.io', OC_URL],
     ['Zenodo Research', 'zenodo.org · uploads (owner account)', ZENODO_UPLOADS],
   ];
-  const body = `<div class="wrap home">
-<section class="intro" aria-labelledby="h1"><h1 id="h1">FUNDANICS</h1>
-<p class="sub">Independent Scientific Research &amp; Theoretical Exploration</p>
-<p class="desc">FUNDANICS is an independent research platform dedicated to scientific investigation, theoretical development, mathematical exploration, and the documentation of original research.</p></section>
-<section class="sect" aria-labelledby="h-repo"><h2 id="h-repo">Research Repository</h2><div>
-<p>Explore the indexed research papers, theoretical investigations, and scientific publications documented by FUNDANICS.</p>
-<p><a class="go" href="./research/">Explore Research →</a></p></div></section>
-<section class="sect" aria-labelledby="h-about"><h2 id="h-about">About</h2><div>
-<p>FUNDANICS develops questions through literature review, conceptual analysis and mathematical modelling. Each document states its assumptions and separates established science from hypothesis, and each research page says plainly what has and has not been verified. FUNDANICS is independent and holds no institutional accreditation.</p>
-<p><a class="go" href="./about/">About FUNDANICS →</a></p></div></section>
-<section class="sect" aria-labelledby="h-presence" id="online-presence"><h2 id="h-presence">Online Presence</h2><div>
-<ul class="presence">${presence.map(([n, d, u]) => `<li>${ext(u, n)}<span class="dom">${d}</span></li>`).join('')}</ul>
-<p class="note">External links open in a new tab. The Zenodo uploads link is the owner’s logged-in uploads page, not a public profile, so visitors may be asked to sign in. The public record of the published manuscript is ${ext(ZENODO, 'zenodo.org/records/24654528')}.</p></div></section>
+  const body = `<div class="dark-home">
+<section class="dark-hero wrap" aria-labelledby="h1">
+  <div class="dark-kicker">SCIENTIFIC RESEARCH PLATFORM <span>EST. 2026</span></div>
+  <div class="dark-grid">
+    <div class="dark-copy">
+      <p class="dark-index">FUNDANICS / INDEPENDENT RESEARCH</p>
+      <h1 id="h1">Exploring<br>Fundamental<br><em>Possibilities.</em></h1>
+      <p class="dark-lead">Interdisciplinary research on physics, matter, time, fields and emergent phenomena.</p>
+      <div class="dark-actions"><a class="dark-button" href="./research/">Explore Research <span>↗</span></a><a class="dark-outline" href="./about/">Our Approach</a></div>
+    </div>
+    <div class="orbital-stage" aria-label="Abstract orbital sculpture representing scientific inquiry">
+      <div class="orbital-cross"></div><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="orbit orbit-c"></div>
+      <div class="orbital-core"><div class="core-glint"></div><div class="core-texture"></div></div>
+      <span class="orbital-node node-a"></span><span class="orbital-node node-b"></span><span class="orbital-node node-c"></span>
+      <div class="orbital-caption"><span>FIG. 001</span><span>FIELD / MATTER / MOTION</span></div>
+    </div>
+    <nav class="dark-index-nav" aria-label="Explore FUNDANICS"><a href="./research/"><span>01</span> Research <i>↗</i></a><a href="./investigations/"><span>02</span> Theories <i>↗</i></a><a href="./laboratory/"><span>03</span> Experiments <i>↗</i></a><a href="./domains/"><span>04</span> Applications <i>↗</i></a></nav>
+  </div>
+  <div class="dark-bottom">
+    <a href="./domains/physics/"><span class="dark-symbol">◇</span><span><b>Matter &amp; Fields</b><small>Structure, interaction and emergent behaviour.</small></span></a>
+    <a href="./domains/physics/"><span class="dark-symbol">∞</span><span><b>Time &amp; Dynamics</b><small>Time, causality and non-linear systems.</small></span></a>
+    <a href="./laboratory/"><span class="dark-symbol">▱</span><span><b>Systems &amp; Modeling</b><small>Mathematical and computational exploration.</small></span></a>
+    <a href="./investigations/"><span class="dark-symbol">✳</span><span><b>Applications</b><small>From theoretical insight to testable questions.</small></span></a>
+  </div>
+</section>
+<section class="dark-lower wrap" id="online-presence"><div><p class="dark-kicker">THE RESEARCH PRINCIPLE</p><h2>Question deeply.<br>Model precisely.<br><em>Test honestly.</em></h2></div><div><p>FUNDANICS develops scientific questions through literature review, conceptual analysis and mathematical modelling. Established results, theoretical deductions and unverified hypotheses are clearly distinguished.</p><a class="dark-text-link" href="./about/">Research philosophy <span>↗</span></a></div></section>
+<section class="dark-links wrap"><span>INDEPENDENT SCIENTIFIC RESEARCH</span><div>${presence.map(([n, d, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(n)} <small>${esc(d)}</small></a>`).join('')}</div></section>
 </div>`;
-  write('index.html', layout({ title: 'FUNDANICS — Independent Scientific Research & Theoretical Exploration', desc: 'FUNDANICS is an independent research platform dedicated to scientific investigation, theoretical development, mathematical exploration, and the documentation of original research.', depth: 0, page: '', body,
+  write('index.html', layout({ title: 'FUNDANICS — Independent Scientific Research', desc: 'Independent scientific research exploring physics, matter, time, fields and emergent phenomena through theory, mathematical modelling and investigation.', depth: 0, page: '', body,
     ld: `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'ResearchOrganization', name: 'FUNDANICS', url: SITE, founder: { '@type': 'Person', name: 'Kratik Sharma' }, sameAs: [GH_ORG, GH_PERSONAL, OC_URL] })}</script>\n` }));
 }
 
