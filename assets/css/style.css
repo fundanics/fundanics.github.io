@@ -719,3 +719,6 @@ table.data th{background:rgba(21,28,38,.88)!important}
  opacity:.78!important;background:transparent!important;border:0!important;
  mix-blend-mode:screen!important;
 }
+
+/* Temporary homepage sun hide: geometry and navigation remain intact for later re-enable. */
+.sun-directory{display:none!important}
