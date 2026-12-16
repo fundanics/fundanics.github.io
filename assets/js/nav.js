@@ -1,4 +1,81 @@
 (function(){
+  // Site-wide animated starfield and satellite layer.
+  (function initCosmicBackdrop(){
+    if(document.getElementById('cosmic-backdrop')) return;
+    var canvas=document.createElement('canvas');
+    canvas.id='cosmic-backdrop';
+    canvas.setAttribute('aria-hidden','true');
+    canvas.setAttribute('role','presentation');
+    document.body.prepend(canvas);
+    var ctx=canvas.getContext('2d',{alpha:true});
+    if(!ctx) return;
+    var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var w=0,h=0,dpr=1,stars=[],last=0,raf=0;
+    var count=window.innerWidth<700?58:112;
+    function rand(a,b){return a+Math.random()*(b-a);}
+    function resize(){
+      w=window.innerWidth;h=window.innerHeight;dpr=Math.min(window.devicePixelRatio||1,1.5);
+      canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+      canvas.style.width=w+'px';canvas.style.height=h+'px';
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+      count=w<700?58:112;
+      stars=Array.from({length:count},function(){return{x:rand(0,w),y:rand(0,h),r:rand(.35,1.35),a:rand(.16,.72),phase:rand(0,Math.PI*2),speed:rand(.35,1.25)};});
+      draw(0);
+    }
+    var craft=[
+      {phase:.15,speed:.000095,rx:.39,ry:.23,cy:.28,size:1},
+      {phase:2.1,speed:-.000072,rx:.34,ry:.31,cy:.68,size:.78},
+      {phase:4.2,speed:.000061,rx:.46,ry:.18,cy:.49,size:.68},
+      {phase:5.4,speed:-.000052,rx:.27,ry:.38,cy:.42,size:.62}
+    ];
+    function satellite(x,y,size,angle,alpha){
+      ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.globalAlpha=alpha;
+      ctx.strokeStyle='rgba(174,205,239,.72)';ctx.lineWidth=.75;
+      ctx.fillStyle='rgba(118,157,205,.34)';
+      ctx.fillRect(-size*5,-size*1.3,size*3.2,size*2.6);
+      ctx.fillRect(size*1.8,-size*1.3,size*3.2,size*2.6);
+      ctx.strokeRect(-size*5,-size*1.3,size*3.2,size*2.6);
+      ctx.strokeRect(size*1.8,-size*1.3,size*3.2,size*2.6);
+      ctx.fillStyle='rgba(230,238,249,.95)';ctx.fillRect(-size*1.8,-size*1.8,size*3.6,size*3.6);
+      ctx.strokeStyle='rgba(210,226,246,.7)';ctx.beginPath();ctx.moveTo(0,-size*1.8);ctx.lineTo(size*.2,-size*4.2);ctx.stroke();
+      ctx.restore();
+    }
+    function draw(time){
+      ctx.clearRect(0,0,w,h);
+      stars.forEach(function(s){
+        var twinkle=reduced?1:(.72+.28*Math.sin(time*.001*s.speed+s.phase));
+        ctx.globalAlpha=s.a*twinkle;ctx.fillStyle='#dce9fb';
+        ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill();
+        if(s.r>1.12){ctx.globalAlpha*=.22;ctx.fillRect(s.x-3,s.y-.35,6,.7);ctx.fillRect(s.x-.35,s.y-3,.7,6);}
+      });
+      ctx.globalAlpha=1;
+      if(!reduced){
+        craft.forEach(function(c,i){
+          var a=c.phase+time*c.speed;
+          var x=w*(.5+Math.cos(a)*c.rx),y=h*(c.cy+Math.sin(a)*c.ry);
+          var tx=-Math.sin(a)*c.rx*w,ty=Math.cos(a)*c.ry*h;
+          var angle=Math.atan2(ty,tx);
+          // A faint, short trajectory keeps the spacecraft legible without orbital rings.
+          ctx.strokeStyle='rgba(135,169,211,.12)';ctx.lineWidth=.65;ctx.beginPath();
+          ctx.ellipse(w*.5,h*c.cy,c.rx*w,c.ry*h,0,0,Math.PI*2);ctx.stroke();
+          satellite(x,y,c.size,angle,.5+i*.09);
+        });
+      }
+      ctx.globalAlpha=1;
+    }
+    function tick(t){
+      raf=0;
+      if(document.visibilityState==='hidden') return;
+      if(!last||t-last>28){draw(t);last=t;}
+      if(!reduced) raf=requestAnimationFrame(tick);
+    }
+    document.addEventListener('visibilitychange',function(){
+      if(document.visibilityState==='visible'&&!reduced&&!raf) raf=requestAnimationFrame(tick);
+    });
+    window.addEventListener('resize',resize,{passive:true});
+    resize();
+    if(!reduced) raf=requestAnimationFrame(tick);
+  })();
   var btn=document.getElementById('menu-btn'),nav=document.getElementById('site-nav');
   if(btn&&nav){
     btn.addEventListener('click',function(){var o=nav.classList.toggle('open');btn.setAttribute('aria-expanded',o?'true':'false');});
