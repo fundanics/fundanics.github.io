@@ -91,7 +91,7 @@
     section.className='radial-directory';
     section.id='radial-directory';
     section.setAttribute('aria-label','All FUNDANICS pages');
-    section.innerHTML='<div class="radial-orbit"><div class="radial-ring" aria-hidden="true"></div><button class="radial-core" type="button" aria-expanded="false" aria-controls="radial-links"><span class="radial-core-mark" aria-hidden="true">F</span><span class="sr">Open page navigation</span></button><nav class="radial-links" id="radial-links" aria-label="All pages"></nav></div>';
+    section.innerHTML='<div class="radial-orbit"><div class="radial-ring" aria-hidden="true"></div><button class="radial-core" type="button" aria-expanded="false" aria-controls="radial-links"><span class="sr">Open page navigation</span></button><nav class="radial-links" id="radial-links" aria-label="All pages"></nav></div>';
     var nav=section.querySelector('.radial-links');
     items.forEach(function(item,i){
       var a=document.createElement('a');
