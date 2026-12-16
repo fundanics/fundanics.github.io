@@ -56,7 +56,7 @@ ${(crumbs + body).replace(/<pre class="eq"/g, '<pre class="eq" tabindex="0"')}
 </div>
 <p class="legal">FUNDANICS is an independent research initiative. It holds no institutional accreditation and claims none. Content is research in progress unless a page states otherwise. Licence: see the ${ext(REPO + '/blob/main/LICENSE', 'repository licence')}.</p>
 </div></footer>
-<script src="${r}assets/js/nav.js" defer></script>
+<script src="${r}assets/js/nav.js?v=earth-20261216" defer></script>
 ${scripts.map(s => `<script src="${r}assets/js/${s}" defer></script>`).join('\n')}
 </body>
 </html>
