@@ -55,9 +55,10 @@
           var x=w*(.5+Math.cos(a)*c.rx),y=h*(c.cy+Math.sin(a)*c.ry);
           var tx=-Math.sin(a)*c.rx*w,ty=Math.cos(a)*c.ry*h;
           var angle=Math.atan2(ty,tx);
-          // A faint, short trajectory keeps the spacecraft legible without orbital rings.
-          ctx.strokeStyle='rgba(135,169,211,.12)';ctx.lineWidth=.65;ctx.beginPath();
-          ctx.ellipse(w*.5,h*c.cy,c.rx*w,c.ry*h,0,0,Math.PI*2);ctx.stroke();
+          // A short fading motion streak; no orbit paths or rings.
+          ctx.strokeStyle='rgba(135,169,211,.2)';ctx.lineWidth=.7;ctx.beginPath();
+          ctx.moveTo(x-Math.cos(angle)*13*c.size,y-Math.sin(angle)*13*c.size);
+          ctx.lineTo(x-Math.cos(angle)*3*c.size,y-Math.sin(angle)*3*c.size);ctx.stroke();
           satellite(x,y,c.size,angle,.5+i*.09);
         });
       }
