@@ -75,6 +75,43 @@
     resize();
     if(!reduced) raf=requestAnimationFrame(tick);
   })();
+  // Homepage radial directory: links unfold sequentially around the central hub.
+  (function initRadialDirectory(){
+    var home=document.querySelector('.dark-home');
+    if(!home||document.getElementById('radial-directory')) return;
+    var anchor=home.querySelector('.dark-lower');
+    if(!anchor) return;
+    var items=[
+      ['research/','Research','01'],['investigations/','Investigations','02'],
+      ['domains/','Domains','03'],['publications/','Publications','04'],
+      ['laboratory/','Laboratory','05'],['about/','About','06'],
+      ['contact/','Contact','07'],['','Home','08']
+    ];
+    var section=document.createElement('section');
+    section.className='radial-directory';
+    section.id='radial-directory';
+    section.setAttribute('aria-label','All FUNDANICS pages');
+    section.innerHTML='<div class="radial-intro"><p class="dark-kicker">FUNDANICS / DIRECTORY</p><h2>Every direction.<br><em>One centre.</em></h2><p>Open the central hub to release the pages into orbit.</p></div><div class="radial-orbit"><div class="radial-ring" aria-hidden="true"></div><button class="radial-core" type="button" aria-expanded="false" aria-controls="radial-links"><span class="radial-core-mark">F</span><span>FUNDANICS</span><small>OPEN DIRECTORY</small></button><nav class="radial-links" id="radial-links" aria-label="All pages"></nav></div>';
+    var nav=section.querySelector('.radial-links');
+    items.forEach(function(item,i){
+      var a=document.createElement('a');
+      a.href='./'+item[0];
+      a.className='radial-link';
+      a.style.setProperty('--angle',(i*45)+'deg');
+      a.style.setProperty('--order',i);
+      a.innerHTML='<small>'+item[2]+'</small><span>'+item[1]+'</span>';
+      nav.appendChild(a);
+    });
+    anchor.insertAdjacentElement('afterend',section);
+    var core=section.querySelector('.radial-core');
+    function setOpen(open){
+      section.classList.toggle('is-open',open);
+      core.setAttribute('aria-expanded',open?'true':'false');
+      core.querySelector('small').textContent=open?'CLOSE DIRECTORY':'OPEN DIRECTORY';
+    }
+    core.addEventListener('click',function(){setOpen(!section.classList.contains('is-open'));});
+    document.addEventListener('keydown',function(e){if(e.key==='Escape'&&section.classList.contains('is-open')){setOpen(false);core.focus();}});
+  })();
   var btn=document.getElementById('menu-btn'),nav=document.getElementById('site-nav');
   if(btn&&nav){
     btn.addEventListener('click',function(){var o=nav.classList.toggle('open');btn.setAttribute('aria-expanded',o?'true':'false');});
