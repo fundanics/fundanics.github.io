@@ -496,3 +496,21 @@ body:has(.dark-home){background:#080a0e!important}
  .dark-grid{min-height:0}
  .dark-copy h1{font-size:clamp(2.8rem,12vw,4.2rem)}
 }
+
+/* Full-viewport dark site shell: eliminate the grey frame around the homepage. */
+:root{color-scheme:dark}
+html,body{width:100%;min-height:100%;margin:0!important;background:#080a0e!important}
+body:has(.dark-home){display:flex;flex-direction:column;background:#080a0e!important;color:#edf1f7!important}
+body:has(.dark-home)>.site-header,
+body:has(.dark-home)>header{width:100%;flex:0 0 auto;background:rgba(7,9,13,.97)!important;border-bottom:1px solid rgba(180,198,224,.14)!important}
+body:has(.dark-home)>main,
+body:has(.dark-home)>#main{display:block;flex:1 0 auto;width:100%!important;max-width:none!important;min-height:calc(100vh - 70px);margin:0!important;padding:0!important;background:#080a0e!important}
+body:has(.dark-home) .dark-home{display:block;width:100%!important;max-width:none!important;min-height:calc(100vh - 70px);margin:0!important;padding:0!important;overflow:hidden;background:radial-gradient(ellipse at 70% 38%,rgba(51,82,128,.2),transparent 38%),linear-gradient(180deg,#080a0e 0%,#0b0e14 58%,#080a0e 100%)!important}
+body:has(.dark-home) .dark-hero{width:min(1320px,calc(100% - clamp(2rem,8vw,8rem)))!important;max-width:1320px!important;margin:0 auto!important}
+body:has(.dark-home)>.site-footer,
+body:has(.dark-home)>footer{width:100%;flex:0 0 auto;background:#07090d!important;border-top:1px solid rgba(180,198,224,.14)!important;color:#aeb8c7!important}
+body:has(.dark-home) .site-footer a{color:#d0d9e7!important}
+body:has(.dark-home) .site-footer h2{color:#edf1f7!important}
+body:has(.dark-home) .dark-outline{background:transparent!important;color:#edf1f7!important;border:1px solid rgba(220,230,244,.5)!important}
+body:has(.dark-home) .dark-outline:hover{background:rgba(220,230,244,.1)!important;color:#fff!important}
+@media(max-width:760px){body:has(.dark-home) .dark-hero{width:calc(100% - 2rem)!important}}
