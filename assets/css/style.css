@@ -703,7 +703,7 @@ table.data th{background:rgba(21,28,38,.88)!important}
 .radial-core>span:nth-child(2){font:600 9px/1 var(--mono,monospace);letter-spacing:.14em}
 .radial-core small{font:9px/1 var(--mono,monospace);letter-spacing:.1em;color:#8fa5c2}
 .radial-links{position:absolute;inset:0;z-index:2}
-.radial-link{position:absolute;left:50%;top:50%;width:88px;height:88px;margin:-44px 0 0 -44px;border:1px solid rgba(164,190,224,.25);border-radius:50%;background:rgba(10,15,23,.96);color:#cbd8e9;text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;opacity:0;pointer-events:none;transform:translate(-50%,-50%) scale(.12);transition:transform .48s cubic-bezier(.2,.8,.2,1),opacity .3s,border-color .2s,background .2s;transition-delay:calc(var(--order)*45ms)}
+.radial-link{position:absolute;left:50%;top:50%;width:88px;height:88px;margin:0;border:1px solid rgba(164,190,224,.25);border-radius:50%;background:rgba(10,15,23,.96);color:#cbd8e9;text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;opacity:0;pointer-events:none;transform:translate(-50%,-50%) scale(.12);transition:transform .48s cubic-bezier(.2,.8,.2,1),opacity .3s,border-color .2s,background .2s;transition-delay:calc(var(--order)*45ms)}
 .radial-link small{font:9px/1 var(--mono,monospace);color:#7891b1}
 .radial-link span{font-size:11px;line-height:1.15}
 .radial-link:hover,.radial-link:focus-visible{background:#1b2a3d;border-color:#c1d7f5;color:#fff;outline:none}
@@ -721,7 +721,7 @@ table.data th{background:rgba(21,28,38,.88)!important}
  .radial-intro>p:last-child{max-width:none}
  .radial-orbit{width:min(100%,390px)}
  .radial-core{width:104px;height:104px}
- .radial-link{width:72px;height:72px;margin:-36px 0 0 -36px}
+ .radial-link{width:72px;height:72px;margin:0}
  .radial-link span{font-size:10px}
  .radial-directory.is-open .radial-link{transform:translate(-50%,-50%) rotate(var(--angle)) translateY(-119px) rotate(calc(-1 * var(--angle)))}
 }
