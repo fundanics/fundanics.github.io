@@ -293,3 +293,14 @@ body:has(.dark-home) .site-footer{background:#050607;border-top:1px solid var(--
 
 /* Keep the Earth viewport clean: remove bottom figure labels and interaction strip. */
 .orbital-caption,.orbital-hint{display:none!important}
+
+/* Live cosmic backdrop shared by every page that loads nav.js. */
+#cosmic-backdrop{
+  position:fixed;inset:0;width:100%;height:100%;
+  z-index:0;pointer-events:none;opacity:.58;
+}
+body{position:relative;isolation:isolate}
+body>*:not(#cosmic-backdrop){position:relative;z-index:1}
+@media(prefers-reduced-motion:reduce){
+  #cosmic-backdrop{opacity:.38}
+}
