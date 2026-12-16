@@ -118,7 +118,7 @@
     function buildScene(){
       if(started||!window.THREE)return;
       var T=window.THREE,scene=new T.Scene(),camera=new T.PerspectiveCamera(34,1,.1,100);
-      camera.position.set(0,0,8.8);
+      camera.position.set(0,0,12.8);
       try{
         renderer=new T.WebGLRenderer({canvas:canvas,alpha:true,antialias:true,powerPreference:'low-power'});
         renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
@@ -129,7 +129,7 @@
       var paleGold=new T.MeshStandardMaterial({color:0xf2d18a,metalness:.72,roughness:.24});
       var bronze=new T.MeshStandardMaterial({color:0x70431d,metalness:.78,roughness:.34});
       var darkGold=new T.MeshStandardMaterial({color:0x3e2816,metalness:.66,roughness:.42});
-      var sun=new T.Group();scene.add(sun);
+      var sun=new T.Group();sun.position.x=3.55;scene.add(sun);
       // Four nested volumetric corona shells, translated from the supplied Plotly surface model.
       var glowShells=[];
       var glowSpecs=[
@@ -164,7 +164,7 @@
         geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));
         geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));geo.setIndex(indices);geo.computeVertexNormals();
         var mat=new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:(spec.min+spec.max)/2,blending:T.AdditiveBlending,side:T.DoubleSide,depthWrite:false});
-        var shell=new T.Mesh(geo,mat);shell.renderOrder=-10+si;scene.add(shell);
+        var shell=new T.Mesh(geo,mat);shell.position.x=3.55;shell.renderOrder=-10+si;scene.add(shell);
         glowShells.push({mesh:shell,spec:spec});
       });
       // Domed semicircular face, with a thick bevelled edge.
@@ -213,12 +213,12 @@
       }
       var boss=new T.Mesh(new T.SphereGeometry(.19,28,20),paleGold);boss.position.z=.48;boss.scale.z=.45;sun.add(boss);
       // Stone lintel across the diameter and a fine engraved outer halo.
-      var lintel=new T.Mesh(new T.BoxGeometry(4.8,.30,.12),new T.MeshStandardMaterial({color:0x342a20,metalness:.18,roughness:.88}));
-      lintel.position.set(0,-.20,.10);sun.add(lintel);
+      var lintel=new T.Mesh(new T.BoxGeometry(.30,4.55,.12),new T.MeshStandardMaterial({color:0x342a20,metalness:.18,roughness:.88}));
+      lintel.position.set(.02,0,.10);sun.add(lintel);
       var haloPts=[];for(var hi=0;hi<=120;hi++){var ha=Math.PI/2+Math.PI*hi/120;haloPts.push(new T.Vector3(Math.cos(ha)*2.35,Math.sin(ha)*2.35,.025));}
       var halo=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(haloPts),140,.012,5,false),new T.MeshStandardMaterial({color:0x7a5c2e,metalness:.62,roughness:.5}));
       sun.add(halo);
-      // The straight right edge is the cut face of the semicircle and sits flush to the viewport edge.
+      // The straight right edge is aligned with the viewport edge; the camera is pulled back to fit the full corona.
       var edge=new T.Mesh(new T.BoxGeometry(.13,4.35,.42),bronze);edge.position.set(.015,0,.02);sun.add(edge);
       for(var n=0;n<9;n++){var stud=new T.Mesh(new T.SphereGeometry(.045,12,8),paleGold);stud.position.set(.095,-2.02+n*.505,.25);sun.add(stud);}
       scene.add(new T.HemisphereLight(0xffe5b0,0x21170d,1.05));
