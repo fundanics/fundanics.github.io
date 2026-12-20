@@ -812,6 +812,8 @@ function createScene(T){
  const fill=new T.DirectionalLight(0xc49a75,.22);fill.position.set(7,2,6);scene.add(fill);
  const mortarTex=noiseTexture('#7e6e61',37);const mortar=new T.MeshStandardMaterial({color:0x988778,map:mortarTex,bumpMap:mortarTex,bumpScale:.055,roughness:1});
  const wallShape=new T.Shape();wallShape.moveTo(-wallWidth/2,-wallHeight/2);wallShape.lineTo(wallWidth/2,-wallHeight/2);wallShape.lineTo(wallWidth/2,wallHeight/2);wallShape.lineTo(-wallWidth/2,wallHeight/2);wallShape.closePath();
+ const windowX=mobileLayout?4.15:10.0,windowY=1.55,windowW=mobileLayout?2.25:3.05,windowH=2.45;
+ const windowBounds={left:windowX-windowW/2,right:windowX+windowW/2,bottom:windowY-windowH/2,top:windowY+windowH/2};
  const wallHole=new T.Path();wallHole.moveTo(cx-rx,floorY);
  // Clean vertical jambs with a continuous rounded arch and level sill.
  wallHole.lineTo(cx-rx,springY);
@@ -821,16 +823,42 @@ function createScene(T){
  }
  wallHole.lineTo(cx+rx,floorY);
  wallHole.closePath();wallShape.holes.push(wallHole);
+ const windowHole=new T.Path();
+ windowHole.moveTo(windowBounds.left,windowBounds.bottom);windowHole.lineTo(windowBounds.left,windowBounds.top);
+ windowHole.lineTo(windowBounds.right,windowBounds.top);windowHole.lineTo(windowBounds.right,windowBounds.bottom);
+ windowHole.closePath();wallShape.holes.push(windowHole);
  const wallGeom=new T.ExtrudeGeometry(wallShape,{depth:.30,steps:1,bevelEnabled:false,curveSegments:120});wallGeom.translate(0,0,-.36);
  const wallBase=new T.Mesh(wallGeom,mortar);wallBase.receiveShadow=true;wallBase.castShadow=true;scene.add(wallBase);
  const brickTex=noiseTexture('#a75e43',23);brickTex.repeat.set(1,1);
  const brickMat=new T.MeshStandardMaterial({color:0xffffff,map:brickTex,bumpMap:brickTex,bumpScale:.055,roughness:.96,metalness:0});
  const brickGeo=roundedBrickGeometry();
  const brickInstances=[];const stepX=.535,stepY=.245,brickW=.49,brickH=.205;
- for(let row=0;row<55;row++){const y=-6.55+row*stepY,offset=(row%2)*stepX*.5;for(let col=0;col<Math.ceil(wallWidth/stepX);col++){const x=-wallWidth/2+.1+col*stepX+offset;if(Math.abs(x)>wallWidth/2-.1)continue;if(archInside(x,y,{cx,rx:rx+.05,spring:springY+.02,rise:archRise+.05,floor:floorY-.02}))continue;brickInstances.push({x,y,row,col});}}
+ for(let row=0;row<55;row++){const y=-6.55+row*stepY,offset=(row%2)*stepX*.5;for(let col=0;col<Math.ceil(wallWidth/stepX);col++){const x=-wallWidth/2+.1+col*stepX+offset;if(Math.abs(x)>wallWidth/2-.1)continue;if(x>windowBounds.left-.29&&x<windowBounds.right+.29&&y>windowBounds.bottom-.16&&y<windowBounds.top+.16)continue;if(archInside(x,y,{cx,rx:rx+.05,spring:springY+.02,rise:archRise+.05,floor:floorY-.02}))continue;brickInstances.push({x,y,row,col});}}
  const brickMesh=new T.InstancedMesh(brickGeo,brickMat,brickInstances.length);const temp=new T.Object3D();let seed=20261220;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
  const brickPalette=[0x9a5138,0x85432f,0xa65d43,0x78402f,0xb16a4e,0x92503c,0x713a2d,0x9c634f];
  brickInstances.forEach((b,i)=>{temp.position.set(b.x,b.y,-.15+(rnd()-.5)*.03);temp.rotation.set((rnd()-.5)*.018,(rnd()-.5)*.025,(rnd()-.5)*.018);temp.scale.set(brickW*(.94+rnd()*.12),brickH*(.91+rnd()*.16),1);temp.updateMatrix();brickMesh.setMatrixAt(i,temp.matrix);const color=new T.Color(brickPalette[Math.floor(rnd()*brickPalette.length)]);color.multiplyScalar(.88+rnd()*.24);brickMesh.setColorAt(i,color);});brickMesh.instanceMatrix.needsUpdate=true;if(brickMesh.instanceColor)brickMesh.instanceColor.needsUpdate=true;brickMesh.castShadow=true;brickMesh.receiveShadow=true;scene.add(brickMesh);
+ // Recessed window: real wall opening, timber frame, subtle glazing and a quiet outdoor landscape.
+ const viewCanvas=document.createElement('canvas');viewCanvas.width=768;viewCanvas.height=640;const vx=viewCanvas.getContext('2d');
+ const sky=vx.createLinearGradient(0,0,0,640);sky.addColorStop(0,'#829ba5');sky.addColorStop(.48,'#c5c5ad');sky.addColorStop(1,'#e1c49b');vx.fillStyle=sky;vx.fillRect(0,0,768,640);
+ const sunGlow=vx.createRadialGradient(540,170,12,540,170,210);sunGlow.addColorStop(0,'rgba(255,235,190,.78)');sunGlow.addColorStop(1,'rgba(255,235,190,0)');vx.fillStyle=sunGlow;vx.fillRect(300,0,468,420);
+ vx.fillStyle='rgba(238,231,207,.32)';vx.beginPath();vx.ellipse(235,180,160,28,-.08,0,Math.PI*2);vx.fill();
+ vx.fillStyle='#87927c';vx.beginPath();vx.moveTo(0,390);vx.quadraticCurveTo(160,300,310,385);vx.quadraticCurveTo(510,300,768,370);vx.lineTo(768,640);vx.lineTo(0,640);vx.closePath();vx.fill();
+ vx.fillStyle='#596c50';vx.beginPath();vx.moveTo(0,470);vx.quadraticCurveTo(190,390,370,470);vx.quadraticCurveTo(590,400,768,455);vx.lineTo(768,640);vx.lineTo(0,640);vx.closePath();vx.fill();
+ function drawOutsideTree(x,y,scale){vx.fillStyle='#514b3b';vx.fillRect(x-7*scale,y-5*scale,14*scale,210*scale);for(let i=0;i<7;i++){const yy=y+i*25*scale;vx.fillStyle=['#425744','#53694d','#65734f'][i%3];vx.beginPath();vx.ellipse(x+Math.sin(i*2)*35*scale,yy,48*scale,35*scale,0,0,Math.PI*2);vx.fill();}}
+ drawOutsideTree(105,270,.82);drawOutsideTree(680,285,.92);
+ const viewTexture=new T.CanvasTexture(viewCanvas);viewTexture.colorSpace=T.SRGBColorSpace;
+ const view=new T.Mesh(new T.PlaneGeometry(windowW-.16,windowH-.16),new T.MeshBasicMaterial({map:viewTexture}));view.position.set(windowX,windowY,-1.42);scene.add(view);
+ const frameMat=new T.MeshStandardMaterial({color:0x39271d,roughness:.58,metalness:.08});
+ const frameInner=new T.MeshStandardMaterial({color:0x80563a,roughness:.62});
+ const windowSillMat=new T.MeshStandardMaterial({color:0x69452f,roughness:.72});
+ const glassMat=new T.MeshPhysicalMaterial({color:0xc6d5d2,transparent:true,opacity:.16,roughness:.16,metalness:.12,clearcoat:1,clearcoatRoughness:.08});
+ const frameZ=.035,frameDepth=.18,frameT=.13;
+ const frameParts=[[windowW+frameT*2,frameT,windowX,windowBounds.top+frameT/2],[windowW+frameT*2,frameT,windowX,windowBounds.bottom-frameT/2],[frameT,windowH,windowBounds.left-frameT/2,windowY],[frameT,windowH,windowBounds.right+frameT/2,windowY]];
+ frameParts.forEach(([w,h,x,y])=>{const m=new T.Mesh(new T.BoxGeometry(w,h,frameDepth),frameMat);m.position.set(x,y,frameZ);m.castShadow=true;m.receiveShadow=true;scene.add(m);});
+ const pane=new T.Mesh(new T.PlaneGeometry(windowW-.12,windowH-.12),glassMat);pane.position.set(windowX,windowY,-.005);scene.add(pane);
+ const mullionV=new T.Mesh(new T.BoxGeometry(.075,windowH-.12,.10),frameInner);mullionV.position.set(windowX,windowY,.045);scene.add(mullionV);
+ const mullionH=new T.Mesh(new T.BoxGeometry(windowW-.12,.075,.10),frameInner);mullionH.position.set(windowX,windowY,.045);scene.add(mullionH);
+ const sill=new T.Mesh(new T.BoxGeometry(windowW+.34,.13,.34),windowSillMat);sill.position.set(windowX,windowBounds.bottom-.10,.07);sill.castShadow=true;scene.add(sill);
  // Deep rear of the broken arch: a matching flat-bottomed surface set well behind the front wall.
  const cavityTex=noiseTexture('#30231c',51);const cavityMat=new T.MeshStandardMaterial({color:0x4b3024,map:cavityTex,bumpMap:cavityTex,bumpScale:.075,roughness:1});
  const cavityShape=new T.Shape();cavityShape.moveTo(-rx+.06,floorY+.04);cavityShape.lineTo(rx-.06,floorY+.04);cavityShape.lineTo(rx-.06,springY);cavityShape.quadraticCurveTo(0,springY+archRise*1.03,-rx+.06,springY);cavityShape.closePath();
