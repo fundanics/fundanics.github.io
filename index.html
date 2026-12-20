@@ -787,7 +787,26 @@ let dragStart=null;$('readerCanvas').addEventListener('pointerdown',e=>{dragStar
 
 /* Main Three.js brick world */
 const sceneState={renderer:null,scene:null,camera:null,raycaster:null,books:[],interactive:[],raf:0,clock:null,visible:true,worldObserver:null,visibilityHandler:null,bookMeshes:[],targetCamera:null,parallax:{x:0,y:0},mobile:false,pullState:null,activePulledBook:null,returnState:null,addBook:null,homeCameraPosition:null,homeCameraLook:null,resizeObserver:null,quoteTimer:null,quoteTexture:null};
-function loadThree(){if(window.THREE)return Promise.resolve(window.THREE);return new Promise((resolve,reject)=>{const tag=document.querySelector('script[data-three-fallback]');if(tag){tag.addEventListener('load',()=>resolve(window.THREE),{once:true});tag.addEventListener('error',reject,{once:true});return;}const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js';s.async=true;s.dataset.threeFallback='1';s.onload=()=>window.THREE?resolve(window.THREE):reject(new Error('Three.js unavailable'));s.onerror=reject;document.head.appendChild(s);});}
+function loadThree(){
+  if(window.THREE)return Promise.resolve(window.THREE);
+  const sources=[
+   'https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js',
+   'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js',
+   'https://unpkg.com/three@0.160.0/build/three.min.js'
+  ];
+  const loadSource=url=>new Promise((resolve,reject)=>{
+   const existing=[...document.scripts].find(tag=>tag.src===url);
+   if(existing&&window.THREE){resolve(window.THREE);return;}
+   if(existing)existing.remove();
+   const script=document.createElement('script');let settled=false;
+   const finish=(error)=>{if(settled)return;settled=true;clearTimeout(timer);script.onload=script.onerror=null;if(error){script.remove();reject(error);}else if(window.THREE)resolve(window.THREE);else{script.remove();reject(new Error('Three.js loaded without exposing THREE'));}};
+   const timer=setTimeout(()=>finish(new Error('Three.js CDN timed out: '+url)),12000);
+   script.src=url;script.async=true;script.crossOrigin='anonymous';script.dataset.threeFallback='1';
+   script.onload=()=>finish();script.onerror=()=>finish(new Error('Three.js CDN failed: '+url));
+   document.head.appendChild(script);
+  });
+  return sources.reduce((chain,url)=>chain.catch(()=>loadSource(url)),loadSource(sources[0]));
+}
 function makeCanvasTexture(draw,w=512,h=512){const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d');draw(ctx,w,h);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.anisotropy=Math.min(16,sceneState.renderer?sceneState.renderer.capabilities.getMaxAnisotropy():16);tex.magFilter=THREE.LinearFilter;tex.minFilter=THREE.LinearMipmapLinearFilter;tex.generateMipmaps=true;tex.needsUpdate=true;return tex;}
 function noiseTexture(base,seed=19){return makeCanvasTexture((ctx,w,h)=>{ctx.fillStyle=base;ctx.fillRect(0,0,w,h);let n=seed;const rnd=()=>{n=(n*1664525+1013904223)>>>0;return n/4294967296;};for(let i=0;i<42000;i++){const x=rnd()*w,y=rnd()*h,a=.018+rnd()*.11;ctx.fillStyle=rnd()>.5?'rgba(255,225,191,'+a+')':'rgba(25,12,7,'+a+')';ctx.fillRect(x,y,.5+rnd()*2,.5+rnd()*2);}for(let i=0;i<75;i++){const x=rnd()*w,y=rnd()*h;ctx.strokeStyle='rgba(35,18,10,.12)';ctx.lineWidth=.5+rnd()*1.5;ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+20+rnd()*35,y-5+rnd()*10,x+45+rnd()*55,y+rnd()*12);ctx.stroke();}},1024,1024);}
 function roundedBrickGeometry(){const w=1,h=1,r=.08,s=new THREE.Shape();s.moveTo(-w/2+r,-h/2);s.lineTo(w/2-r,-h/2);s.quadraticCurveTo(w/2,-h/2,w/2,-h/2+r);s.lineTo(w/2,h/2-r);s.quadraticCurveTo(w/2,h/2,w/2-r,h/2);s.lineTo(-w/2+r,h/2);s.quadraticCurveTo(-w/2,h/2,-w/2,h/2-r);s.lineTo(-w/2,-h/2+r);s.quadraticCurveTo(-w/2,-h/2,-w/2+r,-h/2);const g=new THREE.ExtrudeGeometry(s,{depth:.30,steps:1,bevelEnabled:false,curveSegments:5});g.translate(0,0,-.15);g.computeVertexNormals();return g;}
