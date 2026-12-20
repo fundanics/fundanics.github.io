@@ -464,7 +464,7 @@ function updateCount(){$('publishedCount').textContent=String(1+uploaded.length)
 updateCount();
 
 /* The reader is a separate Three.js scene. Paper is curved geometry and bends vertex-by-vertex during a turn. */
-const reader={renderer:null,scene:null,camera:null,group:null,left:null,right:null,turn:null,record:null,pages:null,cursor:0,anim:null,raf:0,clock:null,cover:null,spineLabel:null,resizeObserver:null,resizeListener:null,closing:false,fallbackCoverOpened:false,spreadCameraZ:4.8,coverCameraZ:3.8};
+const reader={renderer:null,scene:null,camera:null,group:null,left:null,right:null,turn:null,record:null,pages:null,cursor:0,anim:null,raf:0,clock:null,lastFrame:0,cover:null,spineLabel:null,resizeObserver:null,resizeListener:null,closing:false,fallbackCoverOpened:false,spreadCameraZ:4.8,coverCameraZ:3.8};
 let readerFallbackCursor=0;
 function disposeReaderSceneResources(){
  const geometries=new Set(),materials=new Set(),textures=new Set();
@@ -617,10 +617,10 @@ function createReaderScene(record,leatherColor){
  const resolvedColor=Number.isFinite(Number(leatherColor))?Number(leatherColor):(Number(record.bindingColor)||0x18334b);
  const canvas=$('readerCanvas'),scene=new THREE.Scene();scene.background=null;reader.scene=scene;
  const camera=new THREE.PerspectiveCamera(34,1,.1,100);camera.position.set(0,.08,4.8);camera.lookAt(0,0,0);reader.camera=camera;
- const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'});
+ const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:window.innerWidth>700,powerPreference:'low-power'});
  renderer.setPixelRatio(Math.min(devicePixelRatio||1,window.innerWidth<=700?1:1.25));renderer.setClearColor(0x000000,0);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;renderer.shadowMap.enabled=window.innerWidth>700;renderer.shadowMap.type=THREE.PCFSoftShadowMap;reader.renderer=renderer;
  scene.add(new THREE.HemisphereLight(0xfff0d9,0x34231b,1.35));
- const key=new THREE.DirectionalLight(0xffd9aa,2.25);key.position.set(-3,5,6);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-4;key.shadow.camera.right=4;key.shadow.camera.top=4;key.shadow.camera.bottom=-4;key.shadow.bias=-.00025;key.shadow.radius=4;scene.add(key);
+ const key=new THREE.DirectionalLight(0xffd9aa,2.25);key.position.set(-3,5,6);key.castShadow=window.innerWidth>700;key.shadow.mapSize.set(512,512);key.shadow.camera.left=-4;key.shadow.camera.right=4;key.shadow.camera.top=4;key.shadow.camera.bottom=-4;key.shadow.bias=-.00025;key.shadow.radius=4;scene.add(key);
  const fill=new THREE.DirectionalLight(0xb9cbe0,.62);fill.position.set(4,1,5);scene.add(fill);
  const group=new THREE.Group();reader.group=group;group.rotation.x=-.105;group.rotation.z=-.008;scene.add(group);
  const leather=new THREE.MeshPhysicalMaterial({color:resolvedColor,roughness:.57,metalness:.025,clearcoat:.18,clearcoatRoughness:.62,side:THREE.DoubleSide});
@@ -678,8 +678,8 @@ function createReaderScene(record,leatherColor){
  else{reader.resizeListener=resize;window.addEventListener('resize',resize,{passive:true});}
  resize();reader.anim={coverProgress:0,turn:null,closing:false,coverOpened:false,coverUiReady:false};reader.clock=new THREE.Clock();
  function smoothstep01(v){return v*v*(3-2*v);}
- function frame(){
-  reader.raf=requestAnimationFrame(frame);const dt=Math.min(reader.clock.getDelta(),.035);
+ function frame(now){
+  reader.raf=requestAnimationFrame(frame);now=now||performance.now();if(now-reader.lastFrame<33)return;reader.lastFrame=now;const dt=Math.min(reader.clock.getDelta(),.05);
   const a=reader.anim,coverTarget=a.closing?0:(a.coverOpened?1:0);
   const cameraTargetZ=a.closing?reader.coverCameraZ:(a.coverOpened?reader.spreadCameraZ:reader.coverCameraZ);
   camera.position.z+=(cameraTargetZ-camera.position.z)*(1-Math.exp(-dt*4.8));
