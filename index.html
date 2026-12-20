@@ -4,11 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#211813">
-<meta name="fundanics-build" content="static-vector-shelf-lazy-reader-v7-20261220">
+<meta name="fundanics-build" content="3d-shelf-high-clarity-v8-20261220">
 <title>FUNDANICS — Knowledge is built brick by brick</title>
 <meta name="description" content="FUNDANICS is an independent scientific research archive for theories, hypotheses, investigations and evidence-led work.">
 <style>
-
 :root{
   --brick:#8d4934;--brick-deep:#603a2f;--mortar:#b9a99a;--espresso:#1c1714;--espresso-2:#211b17;
   --paper:#f6f0e6;--paper-2:#efe6d8;--brass:#c7a77a;--muted:#c6b9a8;
@@ -34,14 +33,12 @@ button,input,select,textarea{font:inherit}
 button{color:inherit}
 button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--brass);outline-offset:4px}
 ::selection{background:rgba(199,167,122,.3);color:#fff6e9}
-.hero-scene{position:absolute;z-index:1;right:clamp(14px,3vw,52px);top:8%;bottom:4%;width:min(57vw,890px);display:flex;align-items:center;justify-content:center;pointer-events:none}
-.hero-scene svg{width:100%;height:100%;max-height:100%;display:block;overflow:visible}
-.hero-scene a{pointer-events:auto;cursor:pointer;outline:none}
-.hero-scene a:focus-visible rect{stroke:#f1d9ac;stroke-width:4}
-.publication-index-feature{grid-template-columns:minmax(170px,.55fr) minmax(0,1.45fr)}
-.publication-index-mark{justify-self:center;display:grid;place-items:center;position:relative;width:clamp(150px,18vw,218px);aspect-ratio:.69;border:1px solid rgba(211,176,139,.52);background:linear-gradient(145deg,#63412b,#2a1c14 75%);box-shadow:10px 16px 26px rgba(0,0,0,.38),inset 0 0 0 8px rgba(211,176,139,.08);color:#ead5b1;font:500 25px/1 var(--serif);letter-spacing:.26em;text-indent:.26em}
-.publication-index-mark:before,.publication-index-mark:after{content:"";position:absolute;inset:12px;border:1px solid rgba(211,176,139,.48);pointer-events:none}
-.publication-index-mark:after{inset:19px;border-color:rgba(211,176,139,.22)}
+#worldCanvas{
+  position:absolute;inset:0;width:100%;height:100%;z-index:0;display:block;
+  background:transparent;touch-action:pan-y;pointer-events:auto;cursor:grab;
+  -webkit-mask-image:radial-gradient(ellipse 112% 112% at 68% 48%,#000 48%,rgba(0,0,0,.92) 72%,transparent 106%);
+  mask-image:radial-gradient(ellipse 112% 112% at 68% 48%,#000 48%,rgba(0,0,0,.92) 72%,transparent 106%);
+}
 .site-header{position:fixed;z-index:30;inset:0 0 auto;width:100%;max-width:100%;display:flex;align-items:center;justify-content:space-between;gap:28px;padding:18px clamp(20px,5vw,76px);background:linear-gradient(180deg,rgba(22,15,11,.58),rgba(22,15,11,.08));transition:background .35s,backdrop-filter .35s,box-shadow .35s}
 .site-header.scrolled{background:rgba(28,20,15,.62);backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px);box-shadow:0 12px 32px rgba(0,0,0,.15)}
 .brand{display:flex;align-items:center;gap:12px;white-space:nowrap;font:600 14px/1 var(--sans);letter-spacing:.28em;text-transform:uppercase}
@@ -162,11 +159,7 @@ main,.site-footer{position:relative;z-index:2}
 .reader-fallback-sigil{font:400 82px/1 Georgia!important;color:rgba(213,225,235,.58)!important}
 .reader-fallback-front strong{font:400 clamp(34px,6vw,62px)/1 Georgia;letter-spacing:.13em;color:#f6ecdc}
 .reader-fallback-cover>p{color:#c6ad8d;font:600 9px/1.6 var(--mono);letter-spacing:.19em;text-align:center}
-@media(max-width:700px){
-  .hero-scene{left:8%;right:0;top:41%;bottom:1%;width:94%;height:58%;opacity:.96}
-  .publication-index-feature{grid-template-columns:1fr;gap:25px}
-  .publication-index-mark{width:155px}
-.reader-fallback-cover{width:min(310px,72vw);height:min(470px,58vh)}.reader-fallback-sigil{font-size:65px!important}.reader-fallback-front small,.reader-fallback-front>span{font-size:8px}}
+@media(max-width:700px){.reader-fallback-cover{width:min(310px,72vw);height:min(470px,58vh)}.reader-fallback-sigil{font-size:65px!important}.reader-fallback-front small,.reader-fallback-front>span{font-size:8px}}
 .reader-text-fallback{width:min(1050px,100%);height:min(70vh,720px);display:grid;grid-template-columns:1fr 1fr;align-items:stretch;gap:0;perspective:1400px;filter:drop-shadow(0 25px 28px rgba(0,0,0,.48))}
 .reader-text-fallback[hidden]{display:none!important}
 .reader-text-page{min-width:0;overflow:hidden;padding:clamp(22px,4vw,46px);color:#33271e;background:linear-gradient(105deg,#e5d8c4,#f7f0e4 12%,#f3ebdd 88%,#dfd0ba);box-shadow:inset -12px 0 22px -20px rgba(45,26,12,.45)}
@@ -178,8 +171,6 @@ main,.site-footer{position:relative;z-index:2}
 @media(max-width:700px){.reader-text-fallback{height:70svh;grid-template-columns:1fr}.reader-text-page{padding:20px 22px}.reader-text-page:last-child{display:none}.reader-text-page p{font-size:13px;max-height:72%}}
 .webgl-fallback-note{position:absolute;z-index:9;right:18px;bottom:16px;max-width:340px;padding:8px 10px;color:rgba(240,224,202,.78);font:500 9px/1.5 var(--mono);background:rgba(25,17,12,.42);border-radius:2px 9px 3px 7px;display:none;pointer-events:none}
 @media(max-width:900px){
-  .hero-scene{right:-5%;width:61vw;opacity:.94}
-
   .hero{padding-left:5vw;padding-right:5vw}.hero-copy{width:47%;min-width:310px}.hero h1{font-size:clamp(52px,8vw,82px)}
   .section{padding-left:6vw;padding-right:6vw}.publication-feature{gap:34px}
 }
@@ -204,6 +195,11 @@ main,.site-footer{position:relative;z-index:2}
 @media(max-width:380px){.hero h1{font-size:49px}.hero{padding-left:18px;padding-right:18px}.hero-lead{font-size:13px}.section{padding-left:19px;padding-right:19px}.reader-topbar{font-size:7px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
 
+.publication-index-feature{grid-template-columns:minmax(170px,.55fr) minmax(0,1.45fr)}
+.publication-index-mark{justify-self:center;display:grid;place-items:center;position:relative;width:clamp(150px,18vw,218px);aspect-ratio:.69;border:1px solid rgba(211,176,139,.52);background:linear-gradient(145deg,#63412b,#2a1c14 75%);box-shadow:10px 16px 26px rgba(0,0,0,.38),inset 0 0 0 8px rgba(211,176,139,.08);color:#ead5b1;font:500 25px/1 var(--serif);letter-spacing:.26em;text-indent:.26em}
+.publication-index-mark:before,.publication-index-mark:after{content:"";position:absolute;inset:12px;border:1px solid rgba(211,176,139,.48);pointer-events:none}
+.publication-index-mark:after{inset:19px;border-color:rgba(211,176,139,.22)}
+@media(max-width:700px){.publication-index-feature{grid-template-columns:1fr;gap:25px}.publication-index-mark{width:155px}}
 </style>
 </head>
 <body>
@@ -217,87 +213,7 @@ main,.site-footer{position:relative;z-index:2}
 </header>
 <main>
 <section class="hero" id="home">
-    <div class="hero-scene">
-<svg viewBox="0 0 760 740" role="img" aria-labelledby="shelfTitle shelfDesc" xmlns="http://www.w3.org/2000/svg">
-<title id="shelfTitle">FUNDANICS research bookshelf</title><desc id="shelfDesc">A sharp brick-arched oak bookshelf with one FADH research volume and a research index.</desc>
-<defs>
- <linearGradient id="stone" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9c6047"/><stop offset=".55" stop-color="#613b2b"/><stop offset="1" stop-color="#2a1b15"/></linearGradient>
- <linearGradient id="dark" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#130d09"/><stop offset="1" stop-color="#2a1a12"/></linearGradient>
- <linearGradient id="oak" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#dfad78"/><stop offset=".3" stop-color="#a86d43"/><stop offset=".8" stop-color="#6d422c"/><stop offset="1" stop-color="#3a2419"/></linearGradient>
- <linearGradient id="brown" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#21140e"/><stop offset=".45" stop-color="#75472f"/><stop offset="1" stop-color="#2a1911"/></linearGradient>
- <linearGradient id="green" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#17271e"/><stop offset=".5" stop-color="#536044"/><stop offset="1" stop-color="#1b2a20"/></linearGradient>
- <linearGradient id="wine" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#2c1610"/><stop offset=".5" stop-color="#814b35"/><stop offset="1" stop-color="#321911"/></linearGradient>
- <linearGradient id="index" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9a754a"/><stop offset=".55" stop-color="#60472f"/><stop offset="1" stop-color="#2c2118"/></linearGradient>
- <pattern id="brick" width="82" height="42" patternUnits="userSpaceOnUse"><rect width="82" height="42" fill="#35241b"/><path d="M0 1H82M0 41H82M1 1V21M41 1V21M81 1V21M21 21V41M61 21V41" stroke="#85583d" stroke-width="2" opacity=".48"/></pattern>
-</defs>
-<path d="M48 706V333C48 145 182 40 380 40S712 145 712 333V706Z" fill="#140d09" opacity=".46" transform="translate(9 10)"/>
-<path d="M48 706V333C48 145 182 40 380 40S712 145 712 333V706Z" fill="url(#stone)" stroke="#c18a62" stroke-width="5"/>
-<path d="M87 692V334C87 167 202 82 380 82S673 167 673 334V692Z" fill="url(#dark)" stroke="#4b2b1d" stroke-width="11"/>
-<path d="M102 687V337C102 178 211 99 380 99S658 178 658 337V687Z" fill="url(#brick)" opacity=".43"/>
-<path d="M86 338C86 157 205 78 380 78S674 157 674 338" fill="none" stroke="#c29a6a" stroke-width="12"/>
-<path d="M104 343C104 184 215 103 380 103S656 184 656 343" fill="none" stroke="#21140e" stroke-width="5"/>
-<g>
- <path d="M116 217H644L661 231H99Z" fill="#170e09"/><rect x="104" y="207" width="552" height="19" rx="4" fill="url(#oak)" stroke="#d7a875" stroke-width="1.5"/><path d="M110 211H650" stroke="#f0c38a" stroke-width="2" opacity=".62"/>
- <path d="M116 374H644L660 389H100Z" fill="#170e09"/><rect x="104" y="364" width="552" height="20" rx="4" fill="url(#oak)" stroke="#d7a875" stroke-width="1.5"/><path d="M110 368H650" stroke="#f0c38a" stroke-width="2" opacity=".62"/>
- <path d="M116 531H644L660 546H100Z" fill="#170e09"/><rect x="104" y="521" width="552" height="20" rx="4" fill="url(#oak)" stroke="#d7a875" stroke-width="1.5"/><path d="M110 525H650" stroke="#f0c38a" stroke-width="2" opacity=".62"/>
- <path d="M116 684H644L660 699H100Z" fill="#170e09"/><rect x="104" y="674" width="552" height="20" rx="4" fill="url(#oak)" stroke="#d7a875" stroke-width="1.5"/><path d="M110 678H650" stroke="#f0c38a" stroke-width="2" opacity=".62"/>
-</g>
-<!-- Shelf 1 -->
-<g stroke="#d4b486" stroke-opacity=".48">
- <g><rect x="154" y="111" width="44" height="96" rx="3" fill="url(#brown)"/><path d="M160 119H192M160 198H192" stroke-width="2"/></g>
- <g><rect x="216" y="91" width="39" height="116" rx="3" fill="url(#green)"/><path d="M222 99H249M222 198H249" stroke-width="2"/></g>
- <g><rect x="275" y="122" width="47" height="85" rx="3" fill="url(#wine)"/><path d="M281 130H316M281 198H316" stroke-width="2"/></g>
- <g><rect x="342" y="102" width="42" height="105" rx="3" fill="url(#brown)"/><path d="M348 110H378M348 198H378" stroke-width="2"/></g>
- <g><rect x="405" y="86" width="39" height="121" rx="3" fill="url(#green)"/><path d="M411 94H438M411 198H438" stroke-width="2"/></g>
- <g><rect x="465" y="119" width="45" height="88" rx="3" fill="url(#wine)"/><path d="M471 127H504M471 198H504" stroke-width="2"/></g>
- <g><rect x="532" y="99" width="39" height="108" rx="3" fill="url(#brown)"/><path d="M538 107H565M538 198H565" stroke-width="2"/></g>
- <g><rect x="590" y="126" width="36" height="81" rx="3" fill="url(#green)"/><path d="M596 134H620M596 198H620" stroke-width="2"/></g>
-</g>
-<!-- Shelf 2: FADH appears once. -->
-<g stroke="#d4b486" stroke-opacity=".5">
- <g><rect x="140" y="272" width="40" height="92" rx="3" fill="url(#green)"/><path d="M146 280H174M146 355H174" stroke-width="2"/></g>
- <g><rect x="200" y="248" width="45" height="116" rx="3" fill="url(#brown)"/><path d="M206 256H239M206 355H239" stroke-width="2"/></g>
- <g><rect x="267" y="281" width="42" height="83" rx="3" fill="url(#wine)"/><path d="M273 289H303M273 355H303" stroke-width="2"/></g>
- <g><rect x="330" y="241" width="49" height="123" rx="3" fill="url(#green)"/><path d="M336 249H373M336 355H373" stroke-width="2"/></g>
- <g><rect x="400" y="249" width="48" height="115" rx="3" fill="url(#brown)"/><path d="M406 257H442M406 355H442" stroke-width="2"/></g>
- <a id="heroFadhBook" href="#research" aria-label="Open FADH research volume" style="cursor:pointer">
-  <rect x="466" y="236" width="58" height="128" rx="4" fill="url(#wine)" stroke="#e0bf8c" stroke-width="2"/>
-  <rect x="472" y="242" width="46" height="116" rx="2" fill="none" stroke="#d9b57d" stroke-opacity=".72"/>
-  <path d="M478 248H512M478 352H512" stroke="#d9b57d" stroke-width="2"/>
-  <text x="495" y="303" text-anchor="middle" transform="rotate(-90 495 303)" fill="#f0dcba" font-family="Georgia,serif" font-size="19" letter-spacing="3">FADH</text>
- </a>
- <g><rect x="545" y="266" width="43" height="98" rx="3" fill="url(#green)"/><path d="M551 274H582M551 355H582" stroke-width="2"/></g>
- <g><rect x="608" y="252" width="34" height="112" rx="3" fill="url(#brown)"/><path d="M614 260H636M614 355H636" stroke-width="2"/></g>
-</g>
-<!-- Shelf 3 -->
-<g stroke="#d4b486" stroke-opacity=".44">
- <g><rect x="149" y="427" width="42" height="94" rx="3" fill="url(#brown)"/><path d="M155 435H185M155 512H185" stroke-width="2"/></g>
- <g><rect x="211" y="405" width="42" height="116" rx="3" fill="url(#green)"/><path d="M217 413H247M217 512H247" stroke-width="2"/></g>
- <g><rect x="273" y="438" width="46" height="83" rx="3" fill="url(#wine)"/><path d="M279 446H313M279 512H313" stroke-width="2"/></g>
- <g><rect x="342" y="414" width="38" height="107" rx="3" fill="url(#brown)"/><path d="M348 422H374M348 512H374" stroke-width="2"/></g>
- <g><rect x="401" y="430" width="48" height="91" rx="3" fill="url(#green)"/><path d="M407 438H443M407 512H443" stroke-width="2"/></g>
- <g><rect x="470" y="408" width="41" height="113" rx="3" fill="url(#brown)"/><path d="M476 416H505M476 512H505" stroke-width="2"/></g>
- <g><rect x="532" y="432" width="46" height="89" rx="3" fill="url(#wine)"/><path d="M538 440H572M538 512H572" stroke-width="2"/></g>
- <g><rect x="597" y="418" width="40" height="103" rx="3" fill="url(#green)"/><path d="M603 426H631M603 512H631" stroke-width="2"/></g>
-</g>
-<!-- Final shelf: INDEX is the featured bottom-row volume. -->
-<g stroke="#d4b486" stroke-opacity=".48">
- <g><rect x="155" y="576" width="43" height="98" rx="3" fill="url(#green)"/><path d="M161 584H192M161 665H192" stroke-width="2"/></g>
- <g><rect x="220" y="559" width="48" height="115" rx="3" fill="url(#brown)"/><path d="M226 567H262M226 665H262" stroke-width="2"/></g>
- <g><rect x="292" y="584" width="42" height="90" rx="3" fill="url(#wine)"/><path d="M298 592H328M298 665H328" stroke-width="2"/></g>
- <g><rect x="354" y="568" width="45" height="106" rx="3" fill="url(#green)"/><path d="M360 576H393M360 665H393" stroke-width="2"/></g>
- <a id="heroIndexBook" href="./research/" aria-label="Open the research index" style="cursor:pointer">
-  <rect x="428" y="551" width="84" height="123" rx="4" fill="url(#index)" stroke="#e1c28e" stroke-width="2"/>
-  <rect x="435" y="558" width="70" height="109" rx="2" fill="none" stroke="#e1c28e" stroke-opacity=".7"/>
-  <path d="M443 565H497M443 660H497" stroke="#e1c28e" stroke-width="2"/>
-  <text x="470" y="614" text-anchor="middle" transform="rotate(-90 470 614)" fill="#f1dfbd" font-family="Georgia,serif" font-size="20" letter-spacing="3">INDEX</text>
- </a>
- <g><rect x="537" y="580" width="43" height="94" rx="3" fill="url(#brown)"/><path d="M543 588H574M543 665H574" stroke-width="2"/></g>
- <g><rect x="600" y="562" width="39" height="112" rx="3" fill="url(#green)"/><path d="M606 570H633M606 665H633" stroke-width="2"/></g>
-</g>
-<path d="M119 707H641" stroke="#c7a77a" stroke-width="3" opacity=".6"/>
-</svg>
-</div>
+    <canvas id="worldCanvas" aria-label="Three-dimensional broken brick arch with recessed oak shelves and research volumes"></canvas>
   <div class="hero-copy">
     <div class="eyebrow">Independent scientific research · Est. 2026</div>
     <h1>Knowledge is built <em>brick by brick.</em></h1>
@@ -399,6 +315,7 @@ const FADH={
  ]
 };
 if(FADH.pages.length%2!==0){FADH.pages.push({title:'References · continuation',body:'This final page completes the volume layout. Refer to the original manuscript for the complete bibliography and publication record.\n\nFUNDANICS · FND-2026-002'});}
+const INDEX_VOLUME={id:'FUNDANICS-INDEX',title:'INDEX',fullTitle:'FUNDANICS Research Index',author:'FUNDANICS',date:'2026',category:'Research archive',version:'LIVE',status:'Research directory',kind:'index',bindingColor:0x705338,_height:1.02,_thickness:.30,abstract:'The live directory of FUNDANICS research records, publications, domains and investigations.',pages:[{title:'Research index',body:'FUNDANICS RESEARCH ARCHIVE\n\nBrowse published papers, research records, research domains and ongoing investigations.\n\nThe current catalogue is available from the Research Index.'}]};
 function buildReaderPages(record){
  const source=Array.isArray(record.pages)?record.pages.slice():[];
  let chapters=source;
@@ -446,8 +363,7 @@ if('IntersectionObserver' in window){
  },{root:null,rootMargin:'-28% 0px -58% 0px',threshold:[0,.1,.25,.5,.75]});
  document.querySelectorAll('main section[id]').forEach(section=>navObserver.observe(section));
 }
-$('openFadhResearch').addEventListener('click',()=>openReader(FADH));
-$('heroFadhBook').addEventListener('click',e=>{e.preventDefault();openReader(FADH);});
+$('openFadhResearch').addEventListener('click',()=>openReader(FADH));$('publicationRead').addEventListener('click',()=>openReader(FADH));
 
 function splitIntoPages(text,maxChars=750){
  const clean=String(text||'').replace(/\r/g,'').trim();if(!clean)return [];
@@ -520,7 +436,7 @@ function disposeReaderSceneResources(){
  if(reader.renderer){reader.renderer.dispose();reader.renderer=null;}
 }
 function makePageTexture(record,index,side){
- const c=document.createElement('canvas');c.width=900;c.height=1180;const x=c.getContext('2d');
+ const c=document.createElement('canvas');c.width=1350;c.height=1770;const x=c.getContext('2d');x.scale(1.5,1.5);
  const g=x.createLinearGradient(0,0,900,1180);g.addColorStop(0,'#faf5eb');g.addColorStop(1,'#eee4d4');x.fillStyle=g;x.fillRect(0,0,900,1180);
  let seed=index*191+71;for(let i=0;i<5200;i++){seed=(seed*1664525+1013904223)>>>0;const px=seed%900;seed=(seed*1664525+1013904223)>>>0;const py=seed%1180;x.fillStyle=(seed&1)?'rgba(116,83,49,.035)':'rgba(255,255,255,.12)';x.fillRect(px,py,1+(seed%3),1);}
  x.fillStyle='#8e6d4e';x.font='600 18px monospace';x.textAlign='left';x.fillText('FUNDANICS  /  RESEARCH ARCHIVE',70,67);x.textAlign='right';x.fillText(String(index+1).padStart(2,'0'),830,67);
@@ -531,7 +447,7 @@ function makePageTexture(record,index,side){
  x.fillStyle='#30271f';x.font='28px Georgia';const plain=String(page.body||'').replace(/[\t ]+/g,' ');const bodyEndY=wrapCanvasText(x,plain,70,340,760,43,17);
  if(index===0&&bodyEndY<910){x.fillStyle='rgba(143,103,68,.12)';x.fillRect(70,920,760,1);x.fillStyle='#98734f';x.font='italic 20px Georgia';x.fillText('Knowledge is built brick by brick.',70,968);} 
  x.fillStyle='#927b61';x.font='15px monospace';x.textAlign=side==='left'?'left':'right';x.fillText('FUNDANICS  ·  '+String(record.version||'1.0'),side==='left'?70:830,1110);
- const texture=new THREE.CanvasTexture(c);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=reader.renderer?reader.renderer.capabilities.getMaxAnisotropy():4;return texture;
+ const texture=new THREE.CanvasTexture(c);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=reader.renderer?Math.min(8,reader.renderer.capabilities.getMaxAnisotropy()):4;return texture;
 }
 function wrapCanvasText(ctx,text,x,y,maxWidth,lineHeight,maxLines){
  const lines=[];
@@ -555,8 +471,8 @@ function wrapCanvasText(ctx,text,x,y,maxWidth,lineHeight,maxLines){
  return y;
 }
 function makeCoverTexture(record,leatherColor,inside=false){
- const c=document.createElement('canvas');c.width=768;c.height=1152;
- const x=c.getContext('2d');
+ const c=document.createElement('canvas');c.width=1536;c.height=2304;
+ const x=c.getContext('2d');x.scale(2,2);
  const hex='#'+(Number(leatherColor)||0x18334b).toString(16).padStart(6,'0').slice(-6);
  const rgb=hex.match(/[0-9a-f]{2}/gi).map(v=>parseInt(v,16));
  const shade=(n)=>Math.max(0,Math.min(255,n));
@@ -600,7 +516,7 @@ function makeCoverTexture(record,leatherColor,inside=false){
   x.strokeStyle='rgba(213,185,143,.42)';x.strokeRect(90,250,588,520);
  }
  const texture=new THREE.CanvasTexture(c);texture.colorSpace=THREE.SRGBColorSpace;
- texture.anisotropy=reader.renderer?reader.renderer.capabilities.getMaxAnisotropy():4;
+ texture.anisotropy=reader.renderer?Math.min(8,reader.renderer.capabilities.getMaxAnisotropy()):4;
  return texture;
 }
 function curvedPageGeometry(side,bothFaces=false){
@@ -659,10 +575,10 @@ function createReaderScene(record,leatherColor){
  const resolvedColor=Number.isFinite(Number(leatherColor))?Number(leatherColor):(Number(record.bindingColor)||0x18334b);
  const canvas=$('readerCanvas'),scene=new THREE.Scene();scene.background=null;reader.scene=scene;
  const camera=new THREE.PerspectiveCamera(34,1,.1,100);camera.position.set(0,.08,4.8);camera.lookAt(0,0,0);reader.camera=camera;
- const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});
- renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setClearColor(0x000000,0);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;renderer.shadowMap.enabled=false;renderer.shadowMap.type=THREE.PCFSoftShadowMap;reader.renderer=renderer;
+ const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'});
+ renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.8));renderer.setClearColor(0x000000,0);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;reader.renderer=renderer;
  scene.add(new THREE.HemisphereLight(0xfff0d9,0x34231b,1.35));
- const key=new THREE.DirectionalLight(0xffd9aa,2.25);key.position.set(-3,5,6);key.castShadow=false;key.shadow.mapSize.set(512,512);key.shadow.camera.left=-4;key.shadow.camera.right=4;key.shadow.camera.top=4;key.shadow.camera.bottom=-4;key.shadow.bias=-.00025;key.shadow.radius=4;scene.add(key);
+ const key=new THREE.DirectionalLight(0xffd9aa,2.25);key.position.set(-3,5,6);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.camera.left=-4;key.shadow.camera.right=4;key.shadow.camera.top=4;key.shadow.camera.bottom=-4;key.shadow.bias=-.00025;key.shadow.radius=4;scene.add(key);
  const fill=new THREE.DirectionalLight(0xb9cbe0,.62);fill.position.set(4,1,5);scene.add(fill);
  const group=new THREE.Group();reader.group=group;group.rotation.x=-.105;group.rotation.z=-.008;scene.add(group);
  const leather=new THREE.MeshPhysicalMaterial({color:resolvedColor,roughness:.57,metalness:.025,clearcoat:.18,clearcoatRoughness:.62,side:THREE.DoubleSide});
@@ -827,7 +743,7 @@ function readerTurn(direction){
  if(!reader.renderer&&!reader.fallbackCoverOpened){openReaderCover();return;}
  if(!reader.renderer){const next=readerFallbackCursor+direction*2;if(next<0||next>=reader.pages.length)return;readerFallbackCursor=next;renderReaderFallback();}else flipPage(direction);
 }
-async function openReader(record){reader.closing=false;reader.pages=buildReaderPages(record);$('readerClose').disabled=false;$('readerNext').disabled=false;$('readerPrevious').disabled=true;$('readerOpenCover').hidden=false;$('readerOpenCover').disabled=false;$('readerOpenCover').textContent='Open cover ↗';$('readerNext').textContent='Open book →';reader.record=record;reader.cursor=0;readerFallbackCursor=0;$('readerVolumeName').textContent='FUNDANICS / '+(record.id||'RESEARCH VOLUME')+' / '+record.title.toUpperCase();$('readerRemove').hidden=!(record&&String(record.id||'').startsWith('USR-'));$('readerOverlay').classList.add('open');$('readerOverlay').setAttribute('aria-hidden','false');document.body.classList.add('modal-open');try{if(!window.THREE)await loadThree();reader.fallbackCoverOpened=false;$('readerFallbackCoverTitle').textContent=(record.fullTitle||record.title||'RESEARCH').toUpperCase();$('readerFallbackCoverId').textContent=(record.id||'FUNDANICS')+' · VERSION '+(record.version||'1.0');if(window.THREE){$('readerCanvas').style.display='block';$('readerFallbackCover').hidden=true;$('readerTextFallback').hidden=true;createReaderScene(record,record.bindingColor);refreshSpread();$('readerPageTop').textContent='FRONT COVER';$('readerStatus').textContent='CLOSED COVER / '+String(reader.pages.length).padStart(2,'0')+' PAGES';}else{if(reader.raf)cancelAnimationFrame(reader.raf);$('readerCanvas').style.display='none';$('readerTextFallback').hidden=true;$('readerFallbackCover').hidden=false;$('readerOpenCover').hidden=false;$('readerOpenCover').disabled=false;$('readerOpenCover').textContent='Open cover ↗';$('readerPageTop').textContent='FRONT COVER';$('readerStatus').textContent='CLOSED COVER / '+String(reader.pages.length).padStart(2,'0')+' PAGES';}}catch(e){console.warn('Using text reader fallback',e);if(reader.raf)cancelAnimationFrame(reader.raf);reader.raf=0;if(reader.renderer){reader.renderer.dispose();reader.renderer=null;}reader.anim=null;reader.scene=null;reader.fallbackCoverOpened=false;$('readerCanvas').style.display='none';$('readerTextFallback').hidden=true;$('readerFallbackCover').hidden=false;$('readerOpenCover').hidden=false;$('readerOpenCover').disabled=false;$('readerOpenCover').textContent='Open cover ↗';$('readerPageTop').textContent='FRONT COVER';$('readerStatus').textContent='CLOSED COVER / '+String(reader.pages.length).padStart(2,'0')+' PAGES';}}
+function openReader(record){reader.closing=false;reader.pages=buildReaderPages(record);$('readerClose').disabled=false;$('readerNext').disabled=false;$('readerPrevious').disabled=true;$('readerOpenCover').hidden=false;$('readerOpenCover').disabled=false;$('readerOpenCover').textContent='Open cover ↗';$('readerNext').textContent='Open book →';if(sceneState.raf){cancelAnimationFrame(sceneState.raf);sceneState.raf=0;}reader.record=record;reader.cursor=0;readerFallbackCursor=0;$('readerVolumeName').textContent='FUNDANICS / '+(record.id||'RESEARCH VOLUME')+' / '+record.title.toUpperCase();$('readerRemove').hidden=!(record&&String(record.id||'').startsWith('USR-'));$('readerOverlay').classList.add('open');$('readerOverlay').setAttribute('aria-hidden','false');document.body.classList.add('modal-open');try{reader.fallbackCoverOpened=false;$('readerFallbackCoverTitle').textContent=(record.fullTitle||record.title||'RESEARCH').toUpperCase();$('readerFallbackCoverId').textContent=(record.id||'FUNDANICS')+' · VERSION '+(record.version||'1.0');if(window.THREE){$('readerCanvas').style.display='block';$('readerFallbackCover').hidden=true;$('readerTextFallback').hidden=true;createReaderScene(record,record.bindingColor);refreshSpread();$('readerPageTop').textContent='FRONT COVER';$('readerStatus').textContent='CLOSED COVER / '+String(reader.pages.length).padStart(2,'0')+' PAGES';}else{if(reader.raf)cancelAnimationFrame(reader.raf);$('readerCanvas').style.display='none';$('readerTextFallback').hidden=true;$('readerFallbackCover').hidden=false;$('readerOpenCover').hidden=false;$('readerOpenCover').disabled=false;$('readerOpenCover').textContent='Open cover ↗';$('readerPageTop').textContent='FRONT COVER';$('readerStatus').textContent='CLOSED COVER / '+String(reader.pages.length).padStart(2,'0')+' PAGES';}}catch(e){console.warn('Using text reader fallback',e);if(reader.raf)cancelAnimationFrame(reader.raf);reader.raf=0;if(reader.renderer){reader.renderer.dispose();reader.renderer=null;}reader.anim=null;reader.scene=null;reader.fallbackCoverOpened=false;$('readerCanvas').style.display='none';$('readerTextFallback').hidden=true;$('readerFallbackCover').hidden=false;$('readerOpenCover').hidden=false;$('readerOpenCover').disabled=false;$('readerOpenCover').textContent='Open cover ↗';$('readerPageTop').textContent='FRONT COVER';$('readerStatus').textContent='CLOSED COVER / '+String(reader.pages.length).padStart(2,'0')+' PAGES';}}
 function finalizeReaderClose(){
  $('readerRemove').hidden=true;
  $('readerOverlay').classList.remove('open');$('readerOverlay').setAttribute('aria-hidden','true');
@@ -838,7 +754,8 @@ function finalizeReaderClose(){
  if(reader.renderer||reader.scene)disposeReaderSceneResources();
  reader.scene=null;reader.camera=null;reader.group=null;reader.left=null;reader.right=null;reader.turn=null;reader.cover=null;reader.spineLabel=null;reader.baseBlock=null;reader.anim=null;reader.record=null;reader.pages=null;reader.closing=false;reader.fallbackCoverOpened=false;
  $('readerCanvas').style.display='block';$('readerTextFallback').hidden=true;$('readerFallbackCover').hidden=true;
-
+ if(sceneState.activePulledBook&&sceneState.camera){const a=sceneState.activePulledBook;sceneState.returnState={book:a.book,fromPosition:a.book.position.clone(),fromScale:a.book.scale.clone(),position:a.position.clone(),scale:a.scale.clone(),fromCamera:sceneState.camera.position.clone(),start:performance.now()};}
+ if(sceneState.animate&&sceneState.renderer&&!sceneState.raf)sceneState.animate();
 }
 function closeReader(){
  if(!reader.record||reader.closing)return;
@@ -866,21 +783,226 @@ $('readerOverlay').addEventListener('click',e=>{if(e.target===$('readerOverlay')
 window.addEventListener('keydown',e=>{if(!$('readerOverlay').classList.contains('open')){if(e.key==='Escape'&&uploadDialog.classList.contains('open'))closeUpload();return;}if(e.key==='Escape')closeReader();if(e.key==='ArrowRight')readerTurn(1);if(e.key==='ArrowLeft')readerTurn(-1);});
 let dragStart=null;$('readerCanvas').addEventListener('pointerdown',e=>{dragStart={x:e.clientX,y:e.clientY};});$('readerCanvas').addEventListener('pointerup',e=>{if(!dragStart)return;const dx=e.clientX-dragStart.x;const dy=e.clientY-dragStart.y;dragStart=null;if(reader.anim&&!reader.anim.coverOpened){openReaderCover();return;}if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)){flipPage(dx<0?1:-1);return;}if(Math.abs(dx)<12&&Math.abs(dy)<12){const rect=$('readerCanvas').getBoundingClientRect();if(rect.width>0){const x=(e.clientX-rect.left)/rect.width;if(x<.35)flipPage(-1);else if(x>.65)flipPage(1);}}});
 
-/* Three.js is fetched only after a visitor opens a research volume. */
-const sceneState={raf:0,activePulledBook:null,camera:null,animate:null,renderer:null};
-function loadThree(){
- if(window.THREE)return Promise.resolve(window.THREE);
- if(window.__fundanicsThreePromise)return window.__fundanicsThreePromise;
- window.__fundanicsThreePromise=new Promise((resolve,reject)=>{
-  const script=document.createElement('script');
-  script.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js';
-  script.async=true;
-  script.onload=()=>window.THREE?resolve(window.THREE):reject(new Error('Three.js did not initialize'));
-  script.onerror=()=>reject(new Error('Three.js could not be downloaded'));
-  document.head.appendChild(script);
- });
- return window.__fundanicsThreePromise;
+/* Main Three.js brick world */
+const sceneState={renderer:null,scene:null,camera:null,raycaster:null,books:[],interactive:[],raf:0,clock:null,visible:true,worldObserver:null,visibilityHandler:null,bookMeshes:[],targetCamera:null,parallax:{x:0,y:0},mobile:false,pullState:null,activePulledBook:null,returnState:null,addBook:null,homeCameraPosition:null,homeCameraLook:null,resizeObserver:null};
+function loadThree(){if(window.THREE)return Promise.resolve(window.THREE);return new Promise((resolve,reject)=>{const tag=document.querySelector('script[data-three-fallback]');if(tag){tag.addEventListener('load',()=>resolve(window.THREE),{once:true});tag.addEventListener('error',reject,{once:true});return;}const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js';s.async=true;s.dataset.threeFallback='1';s.onload=()=>window.THREE?resolve(window.THREE):reject(new Error('Three.js unavailable'));s.onerror=reject;document.head.appendChild(s);});}
+function makeCanvasTexture(draw,w=512,h=512){const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d');draw(ctx,w,h);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.anisotropy=Math.min(8,sceneState.renderer?sceneState.renderer.capabilities.getMaxAnisotropy():8);return tex;}
+function noiseTexture(base,seed=19){return makeCanvasTexture((ctx,w,h)=>{ctx.fillStyle=base;ctx.fillRect(0,0,w,h);let n=seed;const rnd=()=>{n=(n*1664525+1013904223)>>>0;return n/4294967296;};for(let i=0;i<42000;i++){const x=rnd()*w,y=rnd()*h,a=.018+rnd()*.11;ctx.fillStyle=rnd()>.5?'rgba(255,225,191,'+a+')':'rgba(25,12,7,'+a+')';ctx.fillRect(x,y,.5+rnd()*2,.5+rnd()*2);}for(let i=0;i<75;i++){const x=rnd()*w,y=rnd()*h;ctx.strokeStyle='rgba(35,18,10,.12)';ctx.lineWidth=.5+rnd()*1.5;ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+20+rnd()*35,y-5+rnd()*10,x+45+rnd()*55,y+rnd()*12);ctx.stroke();}},1024,1024);}
+function roundedBrickGeometry(){const w=1,h=1,r=.08,s=new THREE.Shape();s.moveTo(-w/2+r,-h/2);s.lineTo(w/2-r,-h/2);s.quadraticCurveTo(w/2,-h/2,w/2,-h/2+r);s.lineTo(w/2,h/2-r);s.quadraticCurveTo(w/2,h/2,w/2-r,h/2);s.lineTo(-w/2+r,h/2);s.quadraticCurveTo(-w/2,h/2,-w/2,h/2-r);s.lineTo(-w/2,-h/2+r);s.quadraticCurveTo(-w/2,-h/2,-w/2+r,-h/2);const g=new THREE.ExtrudeGeometry(s,{depth:.30,steps:1,bevelEnabled:false,curveSegments:5});g.translate(0,0,-.15);g.computeVertexNormals();return g;}
+function flatBoardGeometry(width,thickness,depth,radius=.07){const x=width/2,y=thickness/2,r=Math.min(radius,thickness*.42),extrusionDepth=Math.max(.05,depth-.05);const s=new THREE.Shape();s.moveTo(-x+r,-y);s.lineTo(x-r,-y);s.quadraticCurveTo(x,-y,x,-y+r);s.lineTo(x,y-r);s.quadraticCurveTo(x,y,x-r,y);s.lineTo(-x+r,y);s.quadraticCurveTo(-x,y,-x,y-r);s.lineTo(-x,-y+r);s.quadraticCurveTo(-x,-y,-x+r,-y);const g=new THREE.ExtrudeGeometry(s,{depth:extrusionDepth,steps:1,bevelEnabled:true,bevelSegments:4,bevelSize:.035,bevelThickness:.025,curveSegments:8});g.translate(0,0,-extrusionDepth/2);g.computeVertexNormals();return g;}
+function createWoodTexture(){return makeCanvasTexture((ctx,w,h)=>{const grd=ctx.createLinearGradient(0,0,w,0);grd.addColorStop(0,'#56331f');grd.addColorStop(.18,'#9a6442');grd.addColorStop(.42,'#bc8960');grd.addColorStop(.7,'#8b5638');grd.addColorStop(1,'#4a2b1c');ctx.fillStyle=grd;ctx.fillRect(0,0,w,h);let seed=102;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};for(let i=0;i<500;i++){const y=rnd()*h;ctx.beginPath();ctx.moveTo(0,y);ctx.bezierCurveTo(w*.25,y+(rnd()-.5)*12,w*.7,y+(rnd()-.5)*8,w,y+(rnd()-.5)*10);ctx.strokeStyle=rnd()>.45?'rgba(246,197,147,.12)':'rgba(33,16,8,.17)';ctx.lineWidth=.5+rnd()*3;ctx.stroke();}for(let i=0;i<8;i++){const x=rnd()*w,y=rnd()*h;ctx.beginPath();ctx.ellipse(x,y,8+rnd()*18,2+rnd()*6,rnd()*.1,0,Math.PI*2);ctx.strokeStyle='rgba(50,26,13,.24)';ctx.lineWidth=2;ctx.stroke();}},1024,512);}
+function makeLabelTexture(title,sub){
+ return makeCanvasTexture((ctx,w,h)=>{
+  const panel=ctx.createLinearGradient(0,0,w,h);
+  panel.addColorStop(0,'#342116');panel.addColorStop(.48,'#1f1510');panel.addColorStop(1,'#49301f');
+  ctx.fillStyle=panel;ctx.fillRect(0,0,w,h);
+  ctx.strokeStyle='rgba(225,193,145,.9)';ctx.lineWidth=5;ctx.strokeRect(18,18,w-36,h-36);
+  ctx.strokeStyle='rgba(225,193,145,.3)';ctx.lineWidth=2;ctx.strokeRect(34,34,w-68,h-68);
+  ctx.save();ctx.translate(w/2,h/2);ctx.rotate(-Math.PI/2);
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=8;
+  const heading=String(title||'ARCHIVE').toUpperCase().slice(0,30);
+  const size=Math.max(48,Math.min(86,1500/Math.max(heading.length,1)));
+  ctx.fillStyle='#f2dfc1';ctx.font='700 '+size+'px Georgia';ctx.fillText(heading,0,-84,1800);
+  ctx.shadowBlur=0;ctx.fillStyle='#ceb18a';ctx.font='600 34px monospace';
+  ctx.fillText(String(sub||'FUNDANICS').toUpperCase().slice(0,30),0,94,1800);
+  ctx.strokeStyle='rgba(225,193,145,.6)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-670,166);ctx.lineTo(670,166);ctx.stroke();
+  ctx.restore();
+ },512,2048);
 }
+function archInside(x,y,arch){const dx=x-arch.cx;if(Math.abs(dx)>arch.rx||y<arch.floor)return false;const u=dx/arch.rx;const top=arch.spring+arch.rise*Math.sqrt(Math.max(0,1-u*u));const angle=Math.atan2(y-arch.spring,dx);const irregular=.035*Math.sin(angle*11)+.018*Math.sin(angle*23+1.1);return y<top+irregular;}
+function createScene(T){
+ const mobileLayout=innerWidth<=700;
+ const wallWidth=mobileLayout?22:26,wallHeight=13,wallZ=0,cx=mobileLayout?0:2.85,cy=0,rx=mobileLayout?2.36:3.45,springY=mobileLayout?1.02:1.48,floorY=mobileLayout?-2.42:-3.05,archRise=mobileLayout?1.56:1.98;
+ const arch={cx,rx,spring:springY,rise:archRise,floor:floorY};
+ const canvas=$('worldCanvas'),canvasRect=canvas.getBoundingClientRect(),canvasWidth=Math.max(1,canvasRect.width||innerWidth),canvasHeight=Math.max(1,canvasRect.height||innerHeight),scene=new T.Scene();scene.background=null;scene.fog=new T.FogExp2(0x211813,.018);sceneState.scene=scene;
+ const camera=new T.PerspectiveCamera(39,canvasWidth/canvasHeight,.1,90);sceneState.camera=camera;sceneState.mobile=mobileLayout;camera.position.set(mobileLayout?cx:.15,mobileLayout?.95:.1,mobileLayout?15.5:16.8);camera.lookAt(mobileLayout?cx:cx*.22,mobileLayout?.85:0,0);
+ const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance',premultipliedAlpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.8));renderer.setSize(canvasWidth,canvasHeight,false);renderer.setClearColor(0x000000,0);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.17;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;sceneState.renderer=renderer;canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(sceneState.raf)cancelAnimationFrame(sceneState.raf);sceneState.raf=0;$('fallbackNote').style.display='block';},{passive:false});
+ scene.add(new T.HemisphereLight(0xe6c9a9,0x24140e,1.55));scene.add(new T.AmbientLight(0xffffff,.32));
+ const key=new T.DirectionalLight(0xffd3a6,2.7);key.position.set(-5,7,8);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.camera.left=-12;key.shadow.camera.right=12;key.shadow.camera.top=8;key.shadow.camera.bottom=-8;key.shadow.bias=-.00015;scene.add(key);
+ const fill=new T.DirectionalLight(0xa7b5c6,.65);fill.position.set(7,2,6);scene.add(fill);
+ const mortarTex=noiseTexture('#7e6e61',37);const mortar=new T.MeshStandardMaterial({color:0x988778,map:mortarTex,bumpMap:mortarTex,bumpScale:.055,roughness:1});
+ const wallShape=new T.Shape();wallShape.moveTo(-wallWidth/2,-wallHeight/2);wallShape.lineTo(wallWidth/2,-wallHeight/2);wallShape.lineTo(wallWidth/2,wallHeight/2);wallShape.lineTo(-wallWidth/2,wallHeight/2);wallShape.closePath();
+ const wallHole=new T.Path();wallHole.moveTo(cx-rx,floorY);
+ // Left jamb rises from a perfectly usable flat bottom into a broken arch spring.
+ for(let i=0;i<=18;i++){const t=i/18,y=floorY+(springY-floorY)*t,x=cx-rx-.035*Math.sin(i*2.4+1)+.016*Math.sin(i*4.7);wallHole.lineTo(x,y);}
+ // Broken crown runs left-to-right; shallow chipped variations keep the arch organic.
+ for(let i=0;i<=88;i++){const a=Math.PI-i/88*Math.PI,x=cx+rx*Math.cos(a),y=springY+archRise*Math.sin(a)+.035*Math.sin(a*13)+.018*Math.sin(a*27);wallHole.lineTo(x,y);}
+ // Right jamb descends to the flat sill.
+ for(let i=18;i>=0;i--){const t=i/18,y=floorY+(springY-floorY)*t,x=cx+rx+.035*Math.sin(i*2.7)+.018*Math.sin(i*5.1);wallHole.lineTo(x,y);}
+ wallHole.closePath();wallShape.holes.push(wallHole);
+ const wallGeom=new T.ExtrudeGeometry(wallShape,{depth:.30,steps:1,bevelEnabled:false,curveSegments:120});wallGeom.translate(0,0,-.36);
+ const wallBase=new T.Mesh(wallGeom,mortar);wallBase.receiveShadow=true;scene.add(wallBase);
+ const brickTex=noiseTexture('#a75e43',23);brickTex.repeat.set(1,1);
+ const brickMat=new T.MeshStandardMaterial({color:0xffffff,map:brickTex,bumpMap:brickTex,bumpScale:.055,roughness:.96,metalness:0});
+ const brickGeo=roundedBrickGeometry();
+ const brickInstances=[];const stepX=.535,stepY=.245,brickW=.49,brickH=.205;
+ for(let row=0;row<55;row++){const y=-6.55+row*stepY,offset=(row%2)*stepX*.5;for(let col=0;col<Math.ceil(wallWidth/stepX);col++){const x=-wallWidth/2+.1+col*stepX+offset;if(Math.abs(x)>wallWidth/2-.1)continue;if(archInside(x,y,{cx,rx:rx+.05,spring:springY+.02,rise:archRise+.05,floor:floorY-.02}))continue;brickInstances.push({x,y,row,col});}}
+ const brickMesh=new T.InstancedMesh(brickGeo,brickMat,brickInstances.length);const temp=new T.Object3D();let seed=20261220;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
+ const brickPalette=[0x9a5138,0x85432f,0xa65d43,0x78402f,0xb16a4e,0x92503c,0x713a2d,0x9c634f];
+ brickInstances.forEach((b,i)=>{temp.position.set(b.x,b.y,-.15+(rnd()-.5)*.03);temp.rotation.set((rnd()-.5)*.018,(rnd()-.5)*.025,(rnd()-.5)*.018);temp.scale.set(brickW*(.94+rnd()*.12),brickH*(.91+rnd()*.16),1);temp.updateMatrix();brickMesh.setMatrixAt(i,temp.matrix);const color=new T.Color(brickPalette[Math.floor(rnd()*brickPalette.length)]);color.multiplyScalar(.88+rnd()*.24);brickMesh.setColorAt(i,color);});brickMesh.instanceMatrix.needsUpdate=true;if(brickMesh.instanceColor)brickMesh.instanceColor.needsUpdate=true;brickMesh.castShadow=true;brickMesh.receiveShadow=true;scene.add(brickMesh);
+ // Deep rear of the broken arch: a matching flat-bottomed surface set well behind the front wall.
+ const cavityTex=noiseTexture('#30231c',51);const cavityMat=new T.MeshStandardMaterial({color:0x4b3024,map:cavityTex,bumpMap:cavityTex,bumpScale:.075,roughness:1});
+ const cavityShape=new T.Shape();cavityShape.moveTo(-rx+.06,floorY+.04);cavityShape.lineTo(rx-.06,floorY+.04);cavityShape.lineTo(rx-.06,springY);cavityShape.quadraticCurveTo(0,springY+archRise*1.03,-rx+.06,springY);cavityShape.closePath();
+ const cavity=new T.Mesh(new T.ShapeGeometry(cavityShape,96),cavityMat);cavity.position.set(cx,0,-1.65);cavity.receiveShadow=true;scene.add(cavity);
+ // Stepped exposed-brick jambs and crown create a real recessed arch, not an oval ring.
+ const innerGeo=roundedBrickGeometry();const innerMat=new T.MeshStandardMaterial({color:0x8b4c35,map:brickTex,bumpMap:brickTex,bumpScale:.05,roughness:.96});
+ const innerCount=3*(44+2*13);const innerMesh=new T.InstancedMesh(innerGeo,innerMat,innerCount);const innerTemp=new T.Object3D();let innerIndex=0;
+ for(let course=0;course<3;course++){
+  const inset=course*.105,depthZ=[-.25,-.85,-1.45][course];
+  for(let i=0;i<44;i++){
+   const a=Math.PI-i/43*Math.PI,x=cx+(rx-inset)*Math.cos(a),y=springY+(archRise-inset*.42)*Math.sin(a);
+   const tangent=Math.atan2((archRise-inset*.42)*Math.cos(a),-(rx-inset)*Math.sin(a))+Math.PI;
+   innerTemp.position.set(x+(rnd()-.5)*.045,y+(rnd()-.5)*.045,depthZ+(rnd()-.5)*.08);
+   innerTemp.rotation.set(0,0,tangent+(rnd()-.5)*.055);
+   innerTemp.scale.set(.36+rnd()*.13,.18+rnd()*.07,.82+rnd()*.3);
+   innerTemp.updateMatrix();innerMesh.setMatrixAt(innerIndex,innerTemp.matrix);
+   const shade=new T.Color([0x8c4b34,0x6d3d2d,0xa15d43,0x77432f][Math.floor(rnd()*4)]);shade.multiplyScalar(.84+rnd()*.28);innerMesh.setColorAt(innerIndex,shade);innerIndex++;
+  }
+  for(let side of [-1,1])for(let i=0;i<13;i++){
+   const y=floorY+.14+i*((springY-floorY-.2)/12),x=cx+side*(rx-inset);
+   innerTemp.position.set(x+(rnd()-.5)*.05,y+(rnd()-.5)*.04,depthZ+(rnd()-.5)*.07);
+   innerTemp.rotation.set(0,0,Math.PI/2+(rnd()-.5)*.06);
+   innerTemp.scale.set(.35+rnd()*.1,.19+rnd()*.06,.82+rnd()*.3);
+   innerTemp.updateMatrix();innerMesh.setMatrixAt(innerIndex,innerTemp.matrix);
+   const shade=new T.Color([0x824631,0x6d3d2d,0xa15d43][Math.floor(rnd()*3)]);shade.multiplyScalar(.84+rnd()*.26);innerMesh.setColorAt(innerIndex,shade);innerIndex++;
+  }
+ }
+ innerMesh.instanceMatrix.needsUpdate=true;if(innerMesh.instanceColor)innerMesh.instanceColor.needsUpdate=true;innerMesh.castShadow=true;innerMesh.receiveShadow=true;scene.add(innerMesh);
+ // Torn plaster and broken masonry fragments at the cavity rim, batched as instances.
+ const plasterMat=new T.MeshStandardMaterial({color:0x9f8b78,roughness:1,bumpMap:mortarTex,bumpScale:.09});const plasterGeo=new T.DodecahedronGeometry(1,0);const plasterMesh=new T.InstancedMesh(plasterGeo,plasterMat,130);const plasterTemp=new T.Object3D();
+ for(let i=0;i<130;i++){let px,py;if(i<82){const a=rnd()*Math.PI;px=cx+(rx+.05+rnd()*.17)*Math.cos(a);py=springY+(archRise+.04+rnd()*.16)*Math.sin(a);}else{const side=i%2?1:-1;px=cx+side*(rx+.05+rnd()*.17);py=floorY+rnd()*(springY-floorY);}plasterTemp.position.set(px,py,-.05);plasterTemp.rotation.set(rnd()*Math.PI,rnd()*Math.PI,rnd()*Math.PI);const size=.08+rnd()*.17;plasterTemp.scale.set(size*(.55+rnd()*.9),size*(.45+rnd()*.9),size*(.3+rnd()*.8));plasterTemp.updateMatrix();plasterMesh.setMatrixAt(i,plasterTemp.matrix);const shade=new T.Color(rnd()>.55?0x9f8b78:0x6c5140);shade.multiplyScalar(.82+rnd()*.28);plasterMesh.setColorAt(i,shade);}
+ plasterMesh.instanceMatrix.needsUpdate=true;if(plasterMesh.instanceColor)plasterMesh.instanceColor.needsUpdate=true;plasterMesh.castShadow=true;plasterMesh.receiveShadow=true;scene.add(plasterMesh);
+ // Inner side-wall darkness behind the shelves.
+ const sideGlow=new T.PointLight(0x9b5634,5,5,2);sideGlow.position.set(cx,cy,-1.25);scene.add(sideGlow);
+ // Weathered oak: visible grain canvas, bump relief, rounded extruded shelf boards.
+ const woodTex=createWoodTexture();const woodMat=new T.MeshPhysicalMaterial({color:0xffffff,map:woodTex,bumpMap:woodTex,bumpScale:.045,roughness:.59,metalness:.015,clearcoat:.12,clearcoatRoughness:.7});
+ const woodDark=new T.MeshStandardMaterial({color:0x4b2c1d,map:woodTex,roughness:.72,bumpMap:woodTex,bumpScale:.04});
+ const shelfLevels=mobileLayout?[1.32,.16,-1.00,-2.16]:[1.78,.24,-1.30,-2.72];
+ const shelfBaseWidth=mobileLayout?4.38:6.35,shelfDepth=1.10;
+ const topBookHeight=mobileLayout?.72:.82;
+ const topAllowedHalf=rx*Math.sqrt(Math.max(.12,1-Math.pow(Math.min(.96,(shelfLevels[0]+topBookHeight-springY)/archRise),2)))-.18;
+ const shelfWidths=shelfLevels.map((y,row)=>row===0?Math.min(shelfBaseWidth,topAllowedHalf*2):shelfBaseWidth);
+ sceneState.slots=[];
+ for(let row=0;row<shelfLevels.length;row++){
+  const rowWidth=shelfWidths[row];
+  for(let col=0;col<8;col++){const reserved=row===3&&col===4;sceneState.slots.push({row,col,x:cx-rowWidth*.42+col*(rowWidth*.84/7),y:shelfLevels[row],used:reserved,reserved,recordId:null});}
+ }
+ const flatShelfGeoByRow=shelfWidths.map(width=>flatBoardGeometry(width,.25,shelfDepth,.075));
+ shelfLevels.forEach((y,index)=>{
+  const width=shelfWidths[index],board=new T.Mesh(flatShelfGeoByRow[index],woodMat);
+  board.position.set(cx,y,-.85);board.castShadow=true;board.receiveShadow=true;scene.add(board);
+  [-1,1].forEach(side=>{
+   const cleat=new T.Mesh(new T.BoxGeometry(.34,.29,.62),woodDark);
+   cleat.position.set(cx+side*(width/2-.11),y-.18,-.85);cleat.castShadow=true;cleat.receiveShadow=true;scene.add(cleat);
+   const peg=new T.Mesh(new T.CylinderGeometry(.028,.028,.02,14),new T.MeshStandardMaterial({color:0x6c452e,roughness:.75}));
+   peg.rotation.x=Math.PI/2;peg.position.set(cx+side*(width/2-.16),y-.12,-.40);scene.add(peg);
+  });
+  const fascia=new T.Mesh(new T.BoxGeometry(width-.16,.075,.075),woodDark);
+  fascia.position.set(cx,y-.085,-.345);fascia.castShadow=true;scene.add(fascia);
+ });
+ // One recessed brass puck and focused warm spotlight illuminate the lectern rather than every shelf.
+ const spotlightShelfY=shelfLevels[2];
+ const puckMaterial=new T.MeshStandardMaterial({color:0xb58a55,metalness:.72,roughness:.32});
+ const puck=new T.Mesh(new T.CylinderGeometry(.105,.105,.045,28),puckMaterial);
+ puck.position.set(cx,spotlightShelfY-.145,-.86);puck.castShadow=true;scene.add(puck);
+ const puckInset=new T.Mesh(new T.CylinderGeometry(.071,.071,.008,24),new T.MeshStandardMaterial({color:0xead0a0,metalness:.35,roughness:.42,emissive:0x4b2c13,emissiveIntensity:.12}));
+ puckInset.position.set(cx,spotlightShelfY-.171,-.86);scene.add(puckInset);
+ const lecternTarget=new T.Object3D();lecternTarget.position.set(cx,shelfLevels[3]+.45,-.83);scene.add(lecternTarget);
+ const lecternSpot=new T.SpotLight(0xffc58b,21,4.4,Math.PI/5.2,.72,2);
+ lecternSpot.position.set(cx,spotlightShelfY-.20,-.86);lecternSpot.target=lecternTarget;lecternSpot.castShadow=true;
+ lecternSpot.shadow.mapSize.set(768,768);lecternSpot.shadow.bias=-.00025;scene.add(lecternSpot);
+ const parchmentTex=makeCanvasTexture((ctx,w,h)=>{const g=ctx.createLinearGradient(0,0,w,h);g.addColorStop(0,'#fbf5e9');g.addColorStop(1,'#e9ddc9');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);ctx.strokeStyle='rgba(91,68,44,.15)';ctx.lineWidth=2;for(let y=90;y<h-40;y+=38){ctx.beginPath();ctx.moveTo(50,y);ctx.lineTo(w-45,y);ctx.stroke();}ctx.fillStyle='#6d5944';ctx.font='bold 25px Georgia';ctx.fillText('FUNDANICS · RESEARCH NOTES',55,58);ctx.font='18px Georgia';ctx.fillText('H = H₀ + V(t)     ·     J eff = J J₀(K / ħω)',55,115);},512,512);
+ const paperMat=new T.MeshStandardMaterial({color:0xf0e5d2,map:parchmentTex,roughness:.94,side:T.DoubleSide});
+ function makeShelfBook(record,x,y,idx,slot){
+  const g=new T.Group();
+  const requestedHeight=Number(record._height)||(.72+rnd()*.38),row=slot?slot.row:1;
+  const minBookHeight=mobileLayout?.44:(row===0?.62:.72),maxBookHeight=mobileLayout?.58:(row===0?.72:1.10);
+  const h=THREE.MathUtils.clamp(requestedHeight,minBookHeight,maxBookHeight),thick=record._thickness||(.22+rnd()*.10),depth=.43+rnd()*.13;
+  const pageMat=new T.MeshStandardMaterial({color:0xe7ddca,roughness:.98});
+  const page=new T.Mesh(new T.BoxGeometry(thick-.045,h-.04,depth-.055),pageMat);page.position.set(0,0,0);g.add(page);
+  const palette=[0x20394a,0x54382d,0x344436,0x593b2e,0x41404b,0x765239];const color=Number(record.bindingColor||record._color||palette[idx%palette.length]);if(!record.bindingColor&&record.id&&String(record.id).startsWith('USR-'))record.bindingColor=color;
+  const leather=new T.MeshPhysicalMaterial({color,roughness:.62,metalness:.015,clearcoat:.16,clearcoatRoughness:.62});
+  // Front and back boards sit on the left/right X faces of the page block.
+  [-1,1].forEach(side=>{const panel=new T.Mesh(new T.BoxGeometry(.045,h+.012,depth+.025),leather);panel.position.set(side*(thick/2-.01),0,0);panel.castShadow=true;panel.receiveShadow=true;g.add(panel);});
+  // Raised cloth/leather spine is on the camera-facing Z edge, and uses the same leather material.
+  const spine=new T.Mesh(new T.BoxGeometry(thick+.025,h+.035,.065),leather);spine.position.set(0,0,depth/2+.024);spine.castShadow=true;g.add(spine);
+  const label=new T.Mesh(new T.PlaneGeometry(thick-.035,h-.09),new T.MeshStandardMaterial({map:makeLabelTexture(record.title||'ARCHIVE',record.id||'FUNDANICS'),transparent:true,alphaTest:.015,depthWrite:false,roughness:.95,side:T.DoubleSide}));label.position.set(0,0,depth/2+.059);g.add(label);
+  const bandMat=new T.MeshStandardMaterial({color:0xb08a56,metalness:.42,roughness:.5});[-.43,.43].forEach(v=>{const band=new T.Mesh(new T.BoxGeometry(thick+.035,.016,.012),bandMat);band.position.set(0,v*h,depth/2+.067);g.add(band);});
+  // Gold head caps and paper signatures create the small details of a handled volume.
+  const capMat=new T.MeshStandardMaterial({color:0xc8b18a,roughness:.72});[-1,1].forEach(side=>{const cap=new T.Mesh(new T.BoxGeometry(thick-.012,.018,depth-.018),capMat);cap.position.set(0,side*(h/2-.012),0);g.add(cap);});
+  g.position.set(x,y+h/2+.16,-.82+(idx%3)*.012);g.rotation.y=(rnd()-.5)*.10;g.rotation.z=(rnd()-.5)*.025;
+  g.userData.record=record;g.userData.bindingColor=color;g.userData.slot=slot||null;g.userData.originalPosition=g.position.clone();g.userData.originalScale=g.scale.clone();g.userData.baseY=g.position.y;g.userData.hover=0;
+  g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.userData.bookGroup=g;sceneState.interactive.push(o);}});
+  scene.add(g);sceneState.books.push(g);return g;
+ }
+ // Decorative volumes are inert display props; only real records open research pages.
+ const propTitles=['FIELD NOTES','ARCHIVE','METHODS','STUDIES','LAB JOURNAL','THEORY','NOTES','RECORD'];let propIndex=0;
+ const displayColumns=[0,1,2,3,5,6,7];
+ shelfLevels.forEach((y,row)=>{
+  displayColumns.forEach(col=>{
+   if(row===1&&col===4)return;
+   if(row===3&&col===4)return;
+   const slot=sceneState.slots[row*8+col];slot.used=true;
+   const prop={title:propTitles[propIndex%propTitles.length],id:'ARCHIVE PROP',kind:'prop',_height:row===0?.62+rnd()*.12:.62+rnd()*.32,_thickness:.18+rnd()*.07,_color:[0x263b42,0x4e3027,0x304333,0x4b3a2b,0x3a3d48,0x65422d][propIndex%6]};
+   makeShelfBook(prop,slot.x,y,propIndex++,slot);
+  });
+ });
+ // The middle volume shelf carries FADH. The bottom centre remains reserved for the lectern.
+ const fadhSlot=sceneState.slots[1*8+4];fadhSlot.used=true;fadhSlot.recordId=FADH.id;
+ const fadhBook=makeShelfBook(FADH,fadhSlot.x,fadhSlot.y,90,fadhSlot);fadhBook.userData.record=FADH;
+ uploaded.forEach((record,index)=>{
+  if(!record.bindingColor)record.bindingColor=[0x20394a,0x54382d,0x344436,0x593b2e,0x41404b,0x765239][index%6];
+  const slot=sceneState.slots.find(s=>!s.used);
+  if(slot){slot.used=true;slot.recordId=record.id;makeShelfBook(record,slot.x,slot.y,100+index,slot);}
+ });
+ try{localStorage.setItem(STORAGE_KEY,JSON.stringify(uploaded));}catch(e){console.warn('Could not persist binding-colour migration',e);}
+ sceneState.addBook=record=>{
+  const slot=sceneState.slots.find(s=>!s.used);
+  if(!slot){showToast('The physical shelf is full. Remove a user volume before adding another.');return false;}
+  if(!record.bindingColor)record.bindingColor=[0x20394a,0x54382d,0x344436,0x593b2e,0x41404b,0x765239][uploaded.indexOf(record)%6]||0x54382d;
+  slot.used=true;slot.recordId=record.id;const group=makeShelfBook(record,slot.x,slot.y,100+uploaded.indexOf(record),slot);
+  return group;
+ };
+ sceneState.removeBook=id=>{
+  const group=sceneState.books.find(g=>g.userData.record&&g.userData.record.id===id);
+  if(!group)return false;
+  if(sceneState.activePulledBook&&sceneState.activePulledBook.book===group)sceneState.activePulledBook=null;
+  if(sceneState.pullState&&sceneState.pullState.book===group)sceneState.pullState=null;
+  if(sceneState.returnState&&sceneState.returnState.book===group)sceneState.returnState=null;
+  sceneState.interactive=sceneState.interactive.filter(mesh=>mesh.userData.bookGroup!==group);
+  sceneState.scene.remove(group);group.traverse(o=>{
+   if(o.isMesh){o.geometry&&o.geometry.dispose();const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{if(m){if(m.map)m.map.dispose();m.dispose();}});}
+  });
+  sceneState.books=sceneState.books.filter(g=>g!==group);
+  if(group.userData.slot){group.userData.slot.used=false;group.userData.slot.recordId=null;}
+  if(sceneState.camera&&sceneState.homeCameraPosition){sceneState.camera.position.copy(sceneState.homeCameraPosition);sceneState.camera.lookAt(sceneState.homeCameraLook);sceneState.parallax.x=0;sceneState.parallax.y=0;}
+  return true;
+ };
+ // The lowest shelf holds the upright INDEX volume.
+ const indexSlot=sceneState.slots[3*8+4];indexSlot.used=true;indexSlot.recordId=INDEX_VOLUME.id;
+ const indexBook=makeShelfBook(INDEX_VOLUME,indexSlot.x,indexSlot.y,99,indexSlot);indexBook.userData.record=INDEX_VOLUME;
+ // Add a soft lower bounce and warm recess lighting.
+ const recessLight=new T.PointLight(0xb87546,3.2,4.8,2);recessLight.position.set(cx,cy,-1.42);scene.add(recessLight);
+ sceneState.raycaster=new T.Raycaster();sceneState.clock=new T.Clock();sceneState.targetCamera={position:camera.position.clone(),look:new T.Vector3(mobileLayout?cx:cx*.22,mobileLayout?.85:0,0)};sceneState.homeCameraPosition=camera.position.clone();sceneState.homeCameraLook=sceneState.targetCamera.look.clone();
+ const handleResize=()=>{const rect=canvas.getBoundingClientRect(),w=Math.max(1,rect.width),h=Math.max(1,rect.height);renderer.setSize(w,h,false);camera.aspect=w/h;sceneState.mobile=w<=700;if(sceneState.mobile){camera.position.set(cx,.95,14.5);sceneState.targetCamera.position.copy(camera.position);sceneState.targetCamera.look.set(cx,.85,0);}else{camera.position.set(.15,.1,16.8);sceneState.targetCamera.position.copy(camera.position);sceneState.targetCamera.look.set(cx*.22,0,0);}camera.updateProjectionMatrix();sceneState.homeCameraPosition=camera.position.clone();sceneState.homeCameraLook=sceneState.targetCamera.look.clone();};if(sceneState.resizeObserver)sceneState.resizeObserver.disconnect();if(typeof ResizeObserver!=='undefined'){sceneState.resizeObserver=new ResizeObserver(handleResize);sceneState.resizeObserver.observe(canvas.parentElement);}else{sceneState.resizeListener=handleResize;window.addEventListener('resize',handleResize,{passive:true});}handleResize();
+ const pointer=new T.Vector2(),hoverScaleTarget=new T.Vector3(1,1,1);let hovered=null;canvas.addEventListener('pointermove',e=>{const rect=canvas.getBoundingClientRect();pointer.x=(e.clientX-rect.left)/rect.width*2-1;pointer.y=-((e.clientY-rect.top)/rect.height*2-1);sceneState.parallax.x=pointer.x;sceneState.parallax.y=pointer.y;sceneState.raycaster.setFromCamera(pointer,camera);const hit=sceneState.raycaster.intersectObjects(sceneState.interactive,false)[0];const book=hit&&(hit.object.userData.bookGroup||hit.object.parent); if(book!==hovered){if(hovered)hovered.userData.hover=0;hovered=book;if(hovered)hovered.userData.hover=1;canvas.style.cursor=book?'pointer':'grab';}}, {passive:true});
+ canvas.addEventListener('pointerleave',()=>{sceneState.parallax.x=0;sceneState.parallax.y=0;if(hovered)hovered.userData.hover=0;hovered=null;canvas.style.cursor='default';});
+ canvas.addEventListener('click',e=>{const rect=canvas.getBoundingClientRect();const p=new T.Vector2((e.clientX-rect.left)/rect.width*2-1,-((e.clientY-rect.top)/rect.height*2-1));sceneState.raycaster.setFromCamera(p,camera);const hit=sceneState.raycaster.intersectObjects(sceneState.interactive,false)[0];if(!hit)return;const book=hit.object.userData.bookGroup||hit.object.parent;const record=book.userData.record||hit.object.userData.record;if(record&&record.kind==='index'){window.location.href='./research/';return;}if(!record||record.kind==='prop'){showToast('An archival volume.');return;}pullAndOpen(book,record);});
+ function pullAndOpen(book,record){if(sceneState.pullState||sceneState.activePulledBook)return;sceneState.pullState={book,record,start:performance.now(),from:book.position.clone(),to:new T.Vector3(cx,.25,5.2),cameraTo:new T.Vector3(cx,.15,14.2),originalPosition:book.userData.originalPosition.clone(),originalScale:book.userData.originalScale.clone(),scale:book.scale.clone(),cam:camera.position.clone()};}
+ function animate(){if(document.hidden||!sceneState.visible){sceneState.raf=0;return;}sceneState.raf=requestAnimationFrame(animate);const t=sceneState.clock.getElapsedTime();if(sceneState.pullState){const pull=sceneState.pullState;const q=Math.min(1,(performance.now()-pull.start)/780);const e=q*q*(3-2*q);pull.book.position.lerpVectors(pull.from,pull.to,e);pull.book.scale.setScalar(pull.scale.x*(1+e*.55));camera.position.lerpVectors(pull.cam,pull.cameraTo,e*.45);camera.lookAt(cx,.1,0);if(q>=1){sceneState.activePulledBook={book:pull.book,position:pull.originalPosition.clone(),scale:pull.originalScale.clone()};const r=pull.record;sceneState.pullState=null;openReader(r);}}
+  else if(sceneState.returnState){const ret=sceneState.returnState;const q=Math.min(1,(performance.now()-ret.start)/620),e=q*q*(3-2*q);ret.book.position.lerpVectors(ret.fromPosition,ret.position,e);ret.book.scale.lerpVectors(ret.fromScale,ret.scale,e);camera.position.lerpVectors(ret.fromCamera,sceneState.homeCameraPosition,e);camera.lookAt(sceneState.homeCameraLook);if(q>=1){ret.book.position.copy(ret.position);ret.book.scale.copy(ret.scale);sceneState.returnState=null;sceneState.activePulledBook=null;}}
+  else{const mobile=sceneState.mobile;const baseX=mobile?cx:.15,baseY=mobile?.95:.1;const targetX=baseX-sceneState.parallax.x*(mobile?.16:.34),targetY=baseY+sceneState.parallax.y*.18;camera.position.x+=(targetX-camera.position.x)*.025;camera.position.y+=(targetY-camera.position.y)*.025;const targetZ=mobile?14.5:16.8;camera.position.z+=(targetZ-camera.position.z)*.035;camera.lookAt(mobile?cx:cx*.22,mobile?.85:0,0);}
+  sceneState.books.forEach((g,i)=>{if(sceneState.pullState&&g===sceneState.pullState.book)return;if(sceneState.returnState&&g===sceneState.returnState.book)return;const target=g.userData.hover?1.055:1;const k=.09;hoverScaleTarget.set(target,target,target);g.scale.lerp(hoverScaleTarget,k);g.position.y+=(g.userData.baseY-g.position.y)*.08;});
+  renderer.render(scene,camera);
+ }
+ sceneState.baseBookY=true;sceneState.books.forEach(g=>g.userData.baseY=g.position.y);sceneState.animate=animate;sceneState.resize=handleResize;animate();
+ if('IntersectionObserver' in window){sceneState.worldObserver=new IntersectionObserver(entries=>{sceneState.visible=!!entries[0].isIntersecting;if(sceneState.visible&&!document.hidden&&!sceneState.raf)sceneState.animate();else if(!sceneState.visible&&sceneState.raf){cancelAnimationFrame(sceneState.raf);sceneState.raf=0;}},{threshold:0});sceneState.worldObserver.observe(canvas);}
+ sceneState.visibilityHandler=()=>{if(document.hidden&&sceneState.raf){cancelAnimationFrame(sceneState.raf);sceneState.raf=0;}else if(!document.hidden&&sceneState.visible&&!sceneState.raf)sceneState.animate();};document.addEventListener('visibilitychange',sceneState.visibilityHandler);
+}
+function addBookToScene(record){if(sceneState.addBook)sceneState.addBook(record);}
+function initialize(){if(!window.THREE)throw new Error('Three.js did not load');createScene(window.THREE);window.FUNDANICS3D={addBook:addBookToScene,removeBook:id=>sceneState.removeBook&&sceneState.removeBook(id)};}
+loadThree().then(initialize).catch(error=>{console.warn('3D scene unavailable:',error);$('fallbackNote').style.display='block';});
+// Reader buttons remain available even if WebGL cannot be initialized; a graceful message is shown in that case.
 })();
 </script>
 </body>
