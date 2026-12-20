@@ -44,7 +44,7 @@
   function loadCatalogue() {
     if (!cataloguePromise) {
       cataloguePromise = getJson('public_research_catalogue', {
-        select: 'id,record_code,slug,title,full_title,summary,abstract,research_question,scientific_status,evidence_class,version_label,record_date,page_path,keywords,sections,open_questions,authors,domains,papers,publications,references',
+        select: 'id,record_code,slug,title,full_title,summary,abstract,research_question,scientific_status,evidence_class,version_label,record_date,page_path,keywords,sections,open_questions,authors,domains,papers,publications',
         order: 'record_code.asc'
       }).then(function (rows) {
         if (!Array.isArray(rows)) throw new Error('Research API returned an invalid catalogue');
