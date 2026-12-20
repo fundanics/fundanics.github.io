@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="theme-color" content="#090d14">
+  <title>Research Administration — FUNDANICS</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./admin.css?v=20261220-admin1">
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
+  <script defer src="./admin.js?v=20261220-admin1"></script>
+</head>
+<body>
+  <main class="admin-shell">
+    <header class="topbar">
+      <a class="brand" href="../" aria-label="FUNDANICS home"><span class="brand-mark">F</span><span>FUNDANICS</span></a>
+      <div class="topbar-meta"><span class="secure-dot"></span><span>RESEARCH ADMINISTRATION</span><a href="../">Return to website ↗</a></div>
+    </header>
+
+    <section id="login-view" class="login-wrap">
+      <div class="login-card">
+        <p class="eyebrow">RESTRICTED AREA / 01</p>
+        <h1>Research<br><em>control room.</em></h1>
+        <p class="login-copy">Sign in with the designated FUNDANICS administrator mailbox. A one-time sign-in link will be sent to that address.</p>
+        <label for="admin-email">Administrator email</label>
+        <input id="admin-email" type="email" value="thefundanics@gmail.com" readonly autocomplete="username">
+        <button id="send-link" class="primary-button" type="button">Send secure sign-in link <span>↗</span></button>
+        <p id="login-status" class="status-line" role="status" aria-live="polite">Only the designated mailbox is authorized.</p>
+        <p class="login-foot">Protected by Supabase Auth and PostgreSQL Row Level Security.</p>
+      </div>
+    </section>
+
+    <section id="dashboard-view" class="dashboard" hidden>
+      <div class="dashboard-head">
+        <div>
+          <p class="eyebrow">FUNDANICS / CONTROL ROOM</p>
+          <h1>Research <em>administration.</em></h1>
+          <p class="dashboard-subtitle">Manage records, publication data and research visibility.</p>
+        </div>
+        <div class="session-box">
+          <span class="secure-dot"></span>
+          <div><b id="signed-in-email">Verified administrator</b><small>Authenticated session</small></div>
+          <button id="sign-out" class="quiet-button" type="button">Sign out</button>
+        </div>
+      </div>
+
+      <div class="metrics" aria-label="Research overview">
+        <div class="metric"><span>Total records</span><b id="metric-total">—</b></div>
+        <div class="metric"><span>Public records</span><b id="metric-public">—</b></div>
+        <div class="metric"><span>Draft records</span><b id="metric-drafts">—</b></div>
+        <div class="metric"><span>Domains</span><b id="metric-domains">—</b></div>
+      </div>
+
+      <div class="workspace">
+        <aside class="record-sidebar">
+          <div class="sidebar-head"><div><p class="eyebrow">DATABASE</p><h2>Research records</h2></div><button id="new-record" class="add-button" type="button" aria-label="Create new record">＋</button></div>
+          <input id="record-search" class="search-input" type="search" placeholder="Search title, code or slug…" aria-label="Search research records">
+          <div id="record-list" class="record-list" aria-live="polite"><p class="muted">Loading records…</p></div>
+          <div class="sidebar-footer"><span id="catalogue-state">Connecting to database</span><span class="live-dot"></span></div>
+        </aside>
+
+        <section class="editor-panel">
+          <div class="editor-head">
+            <div><p class="eyebrow">RECORD EDITOR</p><h2 id="editor-heading">Select a record</h2></div>
+            <div class="editor-actions">
+              <button id="save-draft" class="secondary-button" type="button" disabled>Save changes</button>
+              <button id="publish-record" class="primary-button compact" type="button" disabled>Publish record ↗</button>
+            </div>
+          </div>
+          <p id="editor-status" class="editor-status" role="status" aria-live="polite">Choose a record from the left or create a new one.</p>
+
+          <form id="record-form" class="record-form" hidden>
+            <section class="form-section">
+              <div class="section-heading"><span>01</span><h3>Core record</h3><small>Identity and public summary</small></div>
+              <div class="field-grid two">
+                <div class="field"><label for="record-code">Record code *</label><input id="record-code" name="record_code" required maxlength="40" placeholder="FND-2026-007"></div>
+                <div class="field"><label for="record-slug">URL slug *</label><input id="record-slug" name="slug" required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" maxlength="90" placeholder="new-research-record"></div>
+                <div class="field"><label for="record-title">Short title *</label><input id="record-title" name="title" required maxlength="180"></div>
+                <div class="field"><label for="record-full-title">Full title</label><input id="record-full-title" name="full_title" maxlength="400"></div>
+                <div class="field full"><label for="record-summary">Public summary *</label><textarea id="record-summary" name="summary" rows="3" required maxlength="2500"></textarea></div>
+                <div class="field full"><label for="record-abstract">Abstract</label><textarea id="record-abstract" name="abstract" rows="4"></textarea></div>
+                <div class="field full"><label for="record-question">Research question</label><textarea id="record-question" name="research_question" rows="3"></textarea></div>
+              </div>
+            </section>
+
+            <section class="form-section">
+              <div class="section-heading"><span>02</span><h3>Classification</h3><small>Status, evidence and visibility</small></div>
+              <div class="field-grid three">
+                <div class="field"><label for="record-status">Scientific status</label><select id="record-status"><option>HYPOTHESIS</option><option>UNDER INVESTIGATION</option><option>THEORETICALLY PLAUSIBLE</option><option>VERIFIED</option><option>DISPROVEN / INCONSISTENT</option></select></div>
+                <div class="field"><label for="record-evidence">Evidence class</label><input id="record-evidence" maxlength="120" placeholder="Independent theoretical work"></div>
+                <div class="field"><label for="record-version">Version label</label><input id="record-version" maxlength="40" placeholder="1.0"></div>
+                <div class="field"><label for="record-date">Record date</label><input id="record-date" type="date"></div>
+                <div class="field"><label for="record-page">Public page path</label><input id="record-page" placeholder="record.html?slug=example"></div>
+                <div class="field"><label for="record-keywords">Keywords</label><input id="record-keywords" placeholder="physics, quantum, model"></div>
+              </div>
+              <label class="visibility-toggle"><input id="record-public" type="checkbox"><span><b>Publish this record publicly</b><small>Public records appear in the website catalogue. Drafts remain admin-only.</small></span></label>
+            </section>
+
+            <section class="form-section">
+              <div class="section-heading"><span>03</span><h3>Research organization</h3><small>Authors and scientific domains</small></div>
+              <div class="field-grid two">
+                <div class="field"><label for="record-authors">Authors</label><select id="record-authors" multiple size="5" aria-describedby="author-help"></select><small id="author-help" class="field-help">Use Ctrl / Cmd to select multiple authors.</small></div>
+                <div class="field"><label for="record-domains">Domains</label><select id="record-domains" multiple size="5" aria-describedby="domain-help"></select><small id="domain-help" class="field-help">Use Ctrl / Cmd to select multiple domains.</small></div>
+              </div>
+            </section>
+
+            <section class="form-section">
+              <div class="section-heading"><span>04</span><h3>Publication and paper</h3><small>Document links and citation metadata</small></div>
+              <div class="field-grid two">
+                <div class="field"><label for="paper-title">Paper title</label><input id="paper-title" maxlength="400"></div>
+                <div class="field"><label for="paper-version">Paper version</label><input id="paper-version" maxlength="40"></div>
+                <div class="field"><label for="paper-filename">File name</label><input id="paper-filename" maxlength="255" placeholder="research-paper.pdf"></div>
+                <div class="field"><label for="paper-path">Repository path</label><input id="paper-path" maxlength="700" placeholder="hypothesis/example/paper.pdf"></div>
+                <div class="field"><label for="paper-url">External PDF URL</label><input id="paper-url" type="url" maxlength="1000" placeholder="https://…"></div>
+                <div class="field"><label for="paper-mime">MIME type</label><input id="paper-mime" value="application/pdf" maxlength="120"></div>
+                <div class="field"><label for="publication-platform">Publication platform</label><input id="publication-platform" maxlength="120" placeholder="Zenodo"></div>
+                <div class="field"><label for="publication-doi">DOI</label><input id="publication-doi" maxlength="180" placeholder="10.xxxx/xxxxx"></div>
+                <div class="field"><label for="publication-url">Publication URL</label><input id="publication-url" type="url" maxlength="1000" placeholder="https://…"></div>
+                <div class="field"><label for="publication-date">Publication date</label><input id="publication-date" type="date"></div>
+                <div class="field full"><label for="publication-citation">Formatted citation</label><textarea id="publication-citation" rows="3"></textarea></div>
+              </div>
+              <p class="field-note">This editor stores document paths and URLs. Uploading a new PDF is not performed here; place the PDF in the GitHub repository and enter its path.</p>
+            </section>
+
+            <section class="form-section">
+              <div class="section-heading"><span>05</span><h3>Research content</h3><small>Structured sections and citations</small></div>
+              <div class="field-grid one">
+                <div class="field"><label for="record-sections">Sections (JSON)</label><textarea id="record-sections" rows="12" spellcheck="false"></textarea><small class="field-help">Store section content as JSON. Invalid JSON is rejected before saving.</small></div>
+                <div class="field"><label for="record-references">References (JSON array)</label><textarea id="record-references" rows="9" spellcheck="false" placeholder='[{"reference_number":1,"citation_text":"…","doi":"10.xxxx/…","source_url":"https://…"}]'></textarea><small class="field-help">Each item needs citation_text. DOI and source_url are optional.</small></div>
+                <div class="field"><label for="record-open-questions">Open questions / next work</label><textarea id="record-open-questions" rows="3"></textarea></div>
+                <div class="field"><label for="change-summary">Version change summary</label><input id="change-summary" maxlength="500" placeholder="Describe what changed in this version"></div>
+              </div>
+            </section>
+
+            <div class="bottom-actions">
+              <span id="last-saved" class="field-help">Unsaved changes</span>
+              <div><button id="save-bottom" class="secondary-button" type="button">Save changes</button><button id="publish-bottom" class="primary-button compact" type="button">Publish record ↗</button></div>
+            </div>
+          </form>
+
+          <div id="empty-editor" class="empty-editor"><span class="empty-icon">⌘</span><h3>Your research catalogue, under control.</h3><p>Select a record to edit its metadata and publication details, or create a new research record. Publishing updates the live database catalogue.</p></div>
+        </section>
+      </div>
+      <p class="dashboard-foot">Admin writes are protected by signed Supabase Auth sessions and database RLS. Never share a login link or browser session.</p>
+    </section>
+  </main>
+</body>
+</html>
