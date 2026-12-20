@@ -32,6 +32,7 @@
   function setLoginVisible(visible) {
     byId('login-view').hidden = !visible;
     byId('dashboard-view').hidden = visible;
+    if (byId('mfa-view')) byId('mfa-view').hidden = true;
   }
   function setEditorEnabled(enabled) {
     ['save-draft','publish-record','save-bottom','publish-bottom'].forEach(function (id) {
@@ -713,15 +714,22 @@
     byId('mfa-code').addEventListener('keydown',function(event){
       if(event.key==='Enter'){event.preventDefault();verifyMfaCode();}
     });
-    byId('mfa-retry').addEventListener('click',function(){
-      if(pendingMfaMode==='enroll') showMfaEnrollment();
-      else {
-        var factors= supabaseClient.auth.mfa.listFactors();
-        factors.then(function(result){
-          var factor=(result.data && result.data.totp || []).find(function(item){return item.status==='verified';});
-          if(factor) showMfaChallenge(factor);
-          else showMfaEnrollment();
-        }).catch(function(error){setStatus('mfa-status',error.message||'Could not reload MFA factors.','error');});
+    byId('mfa-retry').addEventListener('click',async function(){
+      if(pendingMfaMode==='enroll' && pendingMfaFactorId){
+        try{
+          var challenge=await supabaseClient.auth.mfa.challenge({factorId:pendingMfaFactorId});
+          if(challenge.error)throw challenge.error;
+          pendingMfaChallengeId=challenge.data.id;
+          setStatus('mfa-status','A fresh verification challenge is ready. Use the current six-digit code.','info');
+        }catch(error){setStatus('mfa-status',error.message||'Could not refresh the enrollment challenge.','error');}
+      }else if(pendingMfaMode==='enroll'){
+        showMfaEnrollment();
+      }else{
+        var factors=await supabaseClient.auth.mfa.listFactors();
+        if(factors.error){setStatus('mfa-status',factors.error.message,'error');return;}
+        var factor=(factors.data.totp||[]).find(function(item){return item.status==='verified';});
+        if(factor) await showMfaChallenge(factor);
+        else await showMfaEnrollment();
       }
     });
     byId('admin-password').addEventListener('keydown',function(event){
