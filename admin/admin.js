@@ -587,12 +587,55 @@
         flowType:'pkce',
         autoRefreshToken:true,
         persistSession:true,
-        detectSessionInUrl:true,
-        storage:window.sessionStorage
+        detectSessionInUrl:false,
+        // Gmail commonly opens sign-in links in a new tab. localStorage shares
+        // the PKCE verifier between tabs in the same browser.
+        storage:window.localStorage
       }
     });
     wireEvents();
-    supabaseClient.auth.onAuthStateChange(function (_event,session) {
+
+    // Handle the PKCE callback explicitly and sequentially. This avoids a race
+    // between automatic URL detection and getSession(), and surfaces expired
+    // or invalid links instead of silently leaving the login panel visible.
+    var callbackUrl = new URL(window.location.href);
+    var callbackError = callbackUrl.searchParams.get('error_description') ||
+      callbackUrl.searchParams.get('error');
+    if (callbackError) {
+      var friendlyError = callbackUrl.searchParams.get('error_description') ||
+        (callbackUrl.searchParams.get('error_code') || callbackError);
+      setStatus('login-status', decodeURIComponent(String(friendlyError).replace(/\+/g,' ')), 'error');
+      callbackUrl.searchParams.delete('error');
+      callbackUrl.searchParams.delete('error_code');
+      callbackUrl.searchParams.delete('error_description');
+      window.history.replaceState({}, document.title, callbackUrl.pathname + callbackUrl.search + callbackUrl.hash);
+    }
+
+    var authCode = callbackUrl.searchParams.get('code');
+    if (authCode) {
+      setStatus('login-status','Verifying secure sign-in link…','info');
+      var exchange = await supabaseClient.auth.exchangeCodeForSession(authCode);
+      callbackUrl.searchParams.delete('code');
+      window.history.replaceState({}, document.title, callbackUrl.pathname + callbackUrl.search + callbackUrl.hash);
+      if (exchange.error) {
+        setLoginVisible(true);
+        setStatus('login-status','Sign-in link could not be verified: ' + exchange.error.message + '. Request a fresh link and open it in this browser.','error');
+        return;
+      }
+    }
+
+    var result = await supabaseClient.auth.getSession();
+    if (result.error) {
+      setLoginVisible(true);
+      setStatus('login-status','Could not read the administrator session: ' + result.error.message,'error');
+      return;
+    }
+    await authorizeSession(result.data.session);
+
+    // Subscribe after callback processing so INITIAL_SESSION cannot race the
+    // explicit PKCE exchange above.
+    supabaseClient.auth.onAuthStateChange(function (event, session) {
+      if (event === 'INITIAL_SESSION') return;
       window.setTimeout(function () {
         authorizeSession(session).catch(function (error) {
           setLoginVisible(true);
@@ -600,12 +643,6 @@
         });
       },0);
     });
-    var result=await supabaseClient.auth.getSession();
-    if (result.error) {
-      setStatus('login-status',result.error.message,'error');
-      return;
-    }
-    await authorizeSession(result.data.session);
   }
 
   document.addEventListener('DOMContentLoaded',function () {
