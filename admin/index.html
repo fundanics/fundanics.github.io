@@ -8,9 +8,9 @@
   <meta name="theme-color" content="#090d14">
   <title>Research Administration — FUNDANICS</title>
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./admin.css?v=20261220-admin3">
+  <link rel="stylesheet" href="./admin.css?v=20261220-admin4">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
-  <script defer src="./admin.js?v=20261220-admin4"></script>
+  <script defer src="./admin.js?v=20261220-admin5"></script>
 </head>
 <body>
   <main class="admin-shell">
@@ -32,6 +32,27 @@
         <button id="send-link" class="secondary-button" type="button">Use one-time email link instead</button>
         <p id="login-status" class="status-line" role="status" aria-live="polite">Only the designated, confirmed mailbox is authorized.</p>
         <div class="login-foot"> <b>First-time setup</b><ol><li>In Supabase Dashboard, open Authentication → Users and invite <code>thefundanics@gmail.com</code>.</li><li>In Authentication → URL Configuration, set Site URL to <code>https://fundanics.pages.dev</code> and add <code>https://fundanics.pages.dev/admin/</code> to Redirect URLs.</li><li>Accept the invitation and use the one-time email link once. After the dashboard opens, choose Set password. Future sign-ins can use your password directly.</li></ol><small>Only this confirmed mailbox is authorized. Protected by Supabase Auth and PostgreSQL Row Level Security.</small></div>
+      </div>
+    </section>
+
+    <section id="mfa-view" class="login-wrap" hidden>
+      <div class="login-card mfa-card">
+        <p class="eyebrow">ACCOUNT SECURITY / 02</p>
+        <h1 id="mfa-heading">Verify <em>identity.</em></h1>
+        <p id="mfa-copy" class="login-copy">Complete the second authentication factor to access the research administration workspace.</p>
+        <div id="mfa-enroll-panel" hidden>
+          <img id="mfa-qr-image" class="mfa-qr" alt="FUNDANICS authenticator enrollment QR code" hidden>
+          <p class="mfa-instruction">Can't scan the QR code? Enter this setup key manually in your authenticator app:</p>
+          <code id="mfa-secret" class="mfa-secret"></code>
+        </div>
+        <div id="mfa-challenge-panel" hidden>
+          <label for="mfa-code">Six-digit authenticator code</label>
+          <input id="mfa-code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000">
+        </div>
+        <button id="mfa-verify" class="primary-button" type="button">Verify and continue</button>
+        <button id="mfa-retry" class="secondary-button" type="button">Retry setup / challenge</button>
+        <p id="mfa-status" class="status-line" role="status" aria-live="polite">MFA verification required.</p>
+        <small class="mfa-warning">Never share your QR code, setup key or authenticator codes. Keep a secure backup of your authenticator.</small>
       </div>
     </section>
 
