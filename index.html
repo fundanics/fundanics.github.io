@@ -809,7 +809,7 @@ function createScene(T){
  const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance',premultipliedAlpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.8));renderer.setSize(canvasWidth,canvasHeight,false);renderer.setClearColor(0x000000,0);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.17;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;sceneState.renderer=renderer;canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(sceneState.raf)cancelAnimationFrame(sceneState.raf);sceneState.raf=0;$('fallbackNote').style.display='block';},{passive:false});
  scene.add(new T.HemisphereLight(0xe6c9a9,0x24140e,1.55));scene.add(new T.AmbientLight(0xffffff,.32));
  const key=new T.DirectionalLight(0xffd3a6,2.7);key.position.set(-5,7,8);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.camera.left=-12;key.shadow.camera.right=12;key.shadow.camera.top=8;key.shadow.camera.bottom=-8;key.shadow.bias=-.00015;scene.add(key);
- const fill=new T.DirectionalLight(0xa7b5c6,.65);fill.position.set(7,2,6);scene.add(fill);
+ const fill=new T.DirectionalLight(0xc49a75,.22);fill.position.set(7,2,6);scene.add(fill);
  const mortarTex=noiseTexture('#7e6e61',37);const mortar=new T.MeshStandardMaterial({color:0x988778,map:mortarTex,bumpMap:mortarTex,bumpScale:.055,roughness:1});
  const wallShape=new T.Shape();wallShape.moveTo(-wallWidth/2,-wallHeight/2);wallShape.lineTo(wallWidth/2,-wallHeight/2);wallShape.lineTo(wallWidth/2,wallHeight/2);wallShape.lineTo(-wallWidth/2,wallHeight/2);wallShape.closePath();
  const wallHole=new T.Path();wallHole.moveTo(cx-rx,floorY);
