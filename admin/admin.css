@@ -111,3 +111,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .inline-add{display:inline-flex;align-items:center;gap:.35rem;margin-top:.4rem;padding:.28rem .45rem;border:1px solid rgba(151,179,214,.24);border-radius:5px;background:rgba(127,163,209,.08);color:#b8cbe3;font-size:.65rem}
 .inline-add:hover{background:rgba(127,163,209,.16)}
 .login-foot code{display:block;margin-top:.45rem;color:#b4c8e3;font:500 .62rem/1.6 var(--mono);overflow-wrap:anywhere}
+
+/* Direct password sign-in controls */
+.login-card .password-label{margin-top:1rem}
+.login-card #admin-password{margin-bottom:.1rem}
+.login-card .secondary-button{width:100%;margin-top:.6rem}
+.session-box{flex-wrap:wrap}
