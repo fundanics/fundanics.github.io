@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <a href="https://fundanics.github.io/">Research Website</a>
+  <a href="https://fundanics.pages.dev/">Research Website</a>
   &nbsp;·&nbsp;
   <a href="https://zenodo.org/records/24654528">Research Publication</a>
   &nbsp;·&nbsp;
@@ -101,7 +101,7 @@ For development and deployment instructions, see:
 
 - GitHub: [@ontologicalcipher](https://github.com/ontologicalcipher)
 - FUNDANICS: https://github.com/fundanics
-- Website: https://fundanics.github.io/
+- Website: https://fundanics.pages.dev/
 
 ---
 
