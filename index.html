@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#211813">
-<meta name="fundanics-build" content="remove-2d-loading-fallback-v5-20261220">
+<meta name="fundanics-build" content="reader-single-closed-cover-v6-20261220">
 <title>FUNDANICS — Knowledge is built brick by brick</title>
 <meta name="description" content="FUNDANICS is an independent scientific research archive for theories, hypotheses, investigations and evidence-led work.">
 <style>
@@ -415,7 +415,7 @@ function updateCount(){$('publishedCount').textContent=String(1+uploaded.length)
 updateCount();
 
 /* The reader is a separate Three.js scene. Paper is curved geometry and bends vertex-by-vertex during a turn. */
-const reader={renderer:null,scene:null,camera:null,group:null,left:null,right:null,turn:null,record:null,pages:null,cursor:0,anim:null,raf:0,clock:null,cover:null,spineLabel:null,resizeObserver:null,resizeListener:null,closing:false,fallbackCoverOpened:false,spreadCameraZ:4.8,coverCameraZ:3.8};
+const reader={renderer:null,scene:null,camera:null,group:null,left:null,right:null,turn:null,record:null,pages:null,cursor:0,anim:null,raf:0,clock:null,cover:null,spineLabel:null,resizeObserver:null,resizeListener:null,closing:false,fallbackCoverOpened:false,spreadCameraZ:4.8,coverCameraZ:3.8,coverCameraX:.79};
 let readerFallbackCursor=0;
 function disposeReaderSceneResources(){
  const geometries=new Set(),materials=new Set(),textures=new Set();
@@ -577,7 +577,10 @@ function createReaderScene(record,leatherColor){
  const leather=new THREE.MeshPhysicalMaterial({color:resolvedColor,roughness:.57,metalness:.025,clearcoat:.18,clearcoatRoughness:.62,side:THREE.DoubleSide});
  const paper=new THREE.MeshStandardMaterial({color:0xe7ddca,roughness:.96});
  const base=new THREE.Mesh(new THREE.BoxGeometry(3.22,2.32,.14),paper);base.position.set(0,0,-.085);base.castShadow=true;base.receiveShadow=true;base.visible=false;reader.baseBlock=base;group.add(base);
- const backCover=new THREE.Mesh(new THREE.BoxGeometry(3.34,2.44,.085),leather);backCover.position.set(0,0,-.205);backCover.castShadow=true;group.add(backCover);
+ // Closed book: one right-side paper block with both boards aligned over the same footprint.
+ // The rear board stays behind the page block; it is not a second full-width panel beside the front cover.
+ const closedPageBlock=new THREE.Mesh(new THREE.BoxGeometry(1.55,2.33,.30),paper);closedPageBlock.position.set(.79,0,0);closedPageBlock.castShadow=true;closedPageBlock.receiveShadow=true;closedPageBlock.visible=true;reader.closedPageBlock=closedPageBlock;group.add(closedPageBlock);
+ const backCover=new THREE.Mesh(new THREE.BoxGeometry(1.62,2.42,.085),leather);backCover.position.set(.79,0,-.205);backCover.castShadow=true;backCover.receiveShadow=true;reader.backCover=backCover;group.add(backCover);
  const spine=new THREE.Mesh(new THREE.CylinderGeometry(.028,.028,2.4,32),new THREE.MeshPhysicalMaterial({color:resolvedColor,roughness:.48,metalness:.018,clearcoat:.24,side:THREE.DoubleSide}));spine.position.set(0,0,-.075);spine.castShadow=true;group.add(spine);
  // A narrow raised leather gutter sits between the curved leaves and visually anchors them to the binding.
  const gutter=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,2.18,24),new THREE.MeshPhysicalMaterial({color:resolvedColor,roughness:.46,clearcoat:.2}));gutter.position.set(0,0,.045);gutter.castShadow=true;group.add(gutter);
@@ -621,8 +624,8 @@ function createReaderScene(record,leatherColor){
   reader.spreadCameraZ=Math.max(fitHeight,fitWidth)*padding+.04;
   const coverFitHeight=2.48/(2*tanHalf),coverFitWidth=1.78/(2*tanHalf*camera.aspect);
   reader.coverCameraZ=Math.max(coverFitHeight,coverFitWidth)*padding+.04;
-  camera.position.set(0,.07,reader.coverCameraZ);
-  camera.lookAt(0,0,0);camera.updateProjectionMatrix();
+  camera.position.set(reader.coverCameraX,.07,reader.coverCameraZ);
+  camera.lookAt(reader.coverCameraX,0,0);camera.updateProjectionMatrix();
  };
  reader.resize=resize;
  if(typeof ResizeObserver!=='undefined'){reader.resizeObserver=new ResizeObserver(resize);reader.resizeObserver.observe(canvas.parentElement);}
@@ -633,8 +636,10 @@ function createReaderScene(record,leatherColor){
   reader.raf=requestAnimationFrame(frame);const dt=Math.min(reader.clock.getDelta(),.035);
   const a=reader.anim,coverTarget=a.closing?0:(a.coverOpened?1:0);
   const cameraTargetZ=a.closing?reader.coverCameraZ:(a.coverOpened?reader.spreadCameraZ:reader.coverCameraZ);
+  const cameraTargetX=a.closing?reader.coverCameraX:(a.coverOpened?0:reader.coverCameraX);
   camera.position.z+=(cameraTargetZ-camera.position.z)*(1-Math.exp(-dt*4.8));
-  camera.lookAt(0,0,0);
+  camera.position.x+=(cameraTargetX-camera.position.x)*(1-Math.exp(-dt*4.8));
+  camera.lookAt(cameraTargetX,0,0);
   // Critically damped-style easing keeps the cover attached to its hinge without a linear snap.
   a.coverProgress+=(coverTarget-a.coverProgress)*(1-Math.exp(-dt*6.8));
   if(Math.abs(coverTarget-a.coverProgress)<.001)a.coverProgress=coverTarget;
@@ -644,6 +649,7 @@ function createReaderScene(record,leatherColor){
    reader.cover.rotation.y=-Math.PI*coverEase-softHinge;
    if(reader.left)reader.left.visible=coverEase>.48;
    if(reader.baseBlock)reader.baseBlock.visible=coverEase>.48;
+   if(reader.closedPageBlock)reader.closedPageBlock.visible=coverEase<=.48;
    if(a.coverOpened&&coverEase>.995&&!a.coverUiReady){a.coverUiReady=true;$('readerOpenCover').hidden=true;$('readerOpenCover').disabled=false;$('readerNext').textContent='Next →';refreshSpread();}
   }
   if(a.closing){
