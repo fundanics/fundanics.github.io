@@ -1,0 +1,78 @@
+name: FUNDANICS database and Storage backup
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Weekly Sunday 20:30 UTC (Monday 02:00 IST).
+    - cron: '30 20 * * 0'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fundanics-production-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      SUPABASE_URL: https://yxwvtwioyefnvopwbpfk.supabase.co
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Validate backup credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$SUPABASE_DB_URL" || {
+            echo "::error::Add the SUPABASE_DB_URL repository secret."
+            exit 1
+          }
+          test -n "$SUPABASE_SERVICE_ROLE_KEY" || {
+            echo "::error::Add the SUPABASE_SERVICE_ROLE_KEY repository secret."
+            exit 1
+          }
+          docker info >/dev/null
+
+      - name: Install Supabase CLI
+        run: npm install --global supabase
+
+      - name: Export application database
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p backup/database backup/storage
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f backup/database/roles.sql --role-only
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f backup/database/schema.sql
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f backup/database/data.sql --use-copy --data-only
+
+      - name: Export private research PDFs
+        run: node scripts/backup-storage.mjs backup/storage/research-papers
+
+      - name: Create checksums and archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd backup
+          find database storage -type f -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt
+          tar -czf "../fundanics-backup-${GITHUB_RUN_ID}.tar.gz" database storage SHA256SUMS.txt
+          cd ..
+
+      - name: Store backup artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: fundanics-backup-${{ github.run_id }}
+          path: fundanics-backup-${{ github.run_id }}.tar.gz
+          if-no-files-found: error
+          retention-days: 30
