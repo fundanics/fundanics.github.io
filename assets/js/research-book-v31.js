@@ -313,7 +313,7 @@
   function bookDate(value){
     if(!value)return 'Date not set';
     var parts=String(value).split('-');
-    if(parts.length!==3)return bookEscape(value);
+    if(parts.length!==3)return String(value);
     var date=new Date(Date.UTC(Number(parts[0]),Number(parts[1])-1,Number(parts[2])));
     return date.toLocaleDateString('en-GB',{day:'2-digit',month:'long',year:'numeric',timeZone:'UTC'});
   }
@@ -322,11 +322,11 @@
     var statusNode=document.getElementById('library-db-status');
     if(!record)throw new Error('FADH is not present in the public research catalogue');
 
-    var author=(record.authors||[]).map(function(item){
+    var authors=(record.authors||[]).map(function(item){
       return item.display_name||item.full_name;
-    }).filter(Boolean).join(', ')||'Author not listed';
-    var domainNames=(record.domains||[]).map(function(item){return item.name;}).filter(Boolean);
-    var domains=domainNames.join(' · ')||'Research domains not assigned';
+    }).filter(Boolean);
+    var author=authors.join(', ')||'Author not listed';
+    var domains=(record.domains||[]).map(function(item){return item.name;}).filter(Boolean).join(' · ')||'Research domains not assigned';
     var version=record.version_label||'Unversioned';
     var dateText=bookDate(record.record_date);
 
@@ -352,37 +352,42 @@
 
     if(pages[0]){
       var firstPage=pages[0].body;
-      firstPage=firstPage.replace(/<span class="paper-status">[\\s\\S]*?<\\/span>/,
-        '<span class="paper-status">'+bookEscape(record.scientific_status)+' · VERSION '+bookEscape(version)+'</span>');
-      var metadata='<div class="paper-metadata">'+
-        '<span><b>AUTHOR</b>'+bookEscape(author)+'</span>'+
-        '<span><b>IDENTIFIER</b>'+bookEscape(record.record_code)+'</span>'+
-        '<span><b>DATE</b>'+bookEscape(dateText)+'</span>'+
-        '<span><b>DOMAINS</b>'+bookEscape(domains)+'</span>'+
-        '</div>';
-      firstPage=firstPage.replace(/<div class="paper-metadata">[\\s\\S]*?<\\/div>/,metadata);
+      firstPage=firstPage.replace('HYPOTHESIS · VERSION 1.0',
+        bookEscape(record.scientific_status)+' · VERSION '+bookEscape(version));
+      var metadataStart=firstPage.indexOf('<div class="paper-metadata">');
+      var metadataEnd=metadataStart>=0?firstPage.indexOf('</div>',metadataStart):-1;
+      if(metadataStart>=0&&metadataEnd>=0){
+        var metadata='<div class="paper-metadata">'+
+          '<span><b>AUTHOR</b>'+bookEscape(author)+'</span>'+
+          '<span><b>IDENTIFIER</b>'+bookEscape(record.record_code)+'</span>'+
+          '<span><b>DATE</b>'+bookEscape(dateText)+'</span>'+
+          '<span><b>DOMAINS</b>'+bookEscape(domains)+'</span>'+
+          '</div>';
+        firstPage=firstPage.slice(0,metadataStart)+metadata+firstPage.slice(metadataEnd+6);
+      }
       pages[0].body=firstPage;
     }
 
     var publication=(record.publications||[])[0];
     var primaryPaper=(record.papers||[]).find(function(item){return item.is_primary;})||(record.papers||[])[0];
     if(pages.length>1&&publication){
+      var lastBody=pages[pages.length-1].body;
       var doi=publication.doi||'';
       var publicationUrl=publication.publication_url|| (doi?'https://doi.org/'+doi:'');
       var pdfPath=primaryPaper&&(primaryPaper.repository_path||primaryPaper.public_url);
-      if(doi&&/^10\\.[0-9]{4,9}\\/.+/.test(doi)){
-        pages[pages.length-1].body=pages[pages.length-1].body
-          .replace(/https:\\/\\/doi\\.org\\/[0-9.]+\\/[^"'< ]+/g,bookEscape('https://doi.org/'+doi))
-          .replace(/10\\.[0-9]{4,9}\\/[^<" ]+/g,bookEscape(doi));
+      if(doi&&/^10\.[0-9]{4,9}\/.+/.test(doi)){
+        lastBody=lastBody.replace('https://doi.org/10.5281/zenodo.24654528','https://doi.org/'+bookEscape(doi));
+        lastBody=lastBody.replace('10.5281/zenodo.24654528',bookEscape(doi));
       }
-      if(publicationUrl&&/^https:\\/\\//i.test(publicationUrl)){
-        pages[pages.length-1].body=pages[pages.length-1].body
-          .replace(/href="https:\\/\\/doi\\.org\\/[^"]+"/,'href="'+bookEscape(publicationUrl)+'"');
+      if(publicationUrl&&/^https:\/\//i.test(publicationUrl)){
+        lastBody=lastBody.replace('href="https://doi.org/10.5281/zenodo.24654528"',
+          'href="'+bookEscape(publicationUrl)+'"');
       }
-      if(pdfPath&&typeof pdfPath==='string'&&pdfPath.charAt(0)!=='/'&&!pdfPath.split('/').includes('..')){
-        pages[pages.length-1].body=pages[pages.length-1].body
-          .replace(/href="\\.\\/hypothesis\\/fadh\\/paper\\/[^"]+"/,'href="'+bookEscape('./'+pdfPath)+'"');
+      if(pdfPath&&typeof pdfPath==='string'&&pdfPath.charAt(0)!=='/'&&pdfPath.split('/').indexOf('..')===-1){
+        lastBody=lastBody.replace('href="./hypothesis/fadh/paper/FUNDANICS_FADH.pdf"',
+          'href="'+bookEscape(pdfPath.charAt(0)==='.'?pdfPath:'./'+pdfPath)+'"');
       }
+      pages[pages.length-1].body=lastBody;
     }
 
     if(statusNode){
@@ -404,6 +409,5 @@
     var statusNode=document.getElementById('library-db-status');
     if(statusNode)statusNode.textContent='PRE-RENDERED RESEARCH VOLUME · DATABASE CLIENT UNAVAILABLE';
   }
-
   render();
 })();
