@@ -5,7 +5,7 @@
   if(!document.querySelector('link[data-fundanics-book-styles]')){
     var bookStyles=document.createElement('link');
     bookStyles.rel='stylesheet';
-    bookStyles.href='./assets/css/research-book.css?v=fundanics-library-shelf-v31-20261220';
+    bookStyles.href='./assets/css/research-book.css?v=fundanics-library-shelf-v32-20261220';
     bookStyles.setAttribute('data-fundanics-book-styles','1');
     document.head.appendChild(bookStyles);
   }
