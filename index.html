@@ -525,10 +525,12 @@ function curvedPageGeometry(side,bothFaces=false){
   const v=iy/rows;
   for(let ix=0;ix<=cols;ix++){
    const u=ix/cols,x=(side==='right'?1:-1)*u*w;
+   // Geometry y increases with v; CanvasTexture flipY already maps its top row to UV v=1.
+   // Use v directly so printed page text remains upright on both leaves and the turning sheet.
    // Slightly crowned paper with a lifted gutter and softly eased fore-edge.
    const z=.045+.09*Math.sin(Math.PI*u)+.018*Math.sin(Math.PI*v);
    const y=(v-.5)*h*(1-.018*u);
-   positions.push(x,y,z);uv.push(side==='left'?1-u:u,1-v);
+   positions.push(x,y,z);uv.push(side==='left'?1-u:u,v);
   }
  }
  const frontIndices=[];
