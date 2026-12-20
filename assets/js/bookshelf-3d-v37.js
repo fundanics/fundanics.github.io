@@ -311,7 +311,7 @@
     ];
     function addBooks(records){
       // Rebuild only the book groups; the wooden structure remains a single static scene.
-      bookGroups.forEach(function(g){scene.remove(g);g.traverse(function(o){if(o.isMesh){o.geometry.dispose();if(o.material&&o.material.map)o.material.map.dispose();}});});
+      bookGroups.forEach(function(g){scene.remove(g);});
       bookGroups=[];hitMeshes=[];
       recordList=records||[];
       recordList.forEach(function(record,index){
