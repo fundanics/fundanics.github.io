@@ -902,3 +902,28 @@ body:has(.dark-home) .orbital-stage{display:none!important}
   body:has(.dark-home) .hero-visual:before,body:has(.dark-home) .hero-visual:after{animation:none!important}
 }
 
+/* Clean text-only hero after removing the abstract field illustration. */
+body:has(.dark-home) .dark-grid{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  min-height:clamp(370px,52svh,540px)!important;
+  align-items:center!important;
+  justify-items:start!important;
+  gap:0!important;
+}
+body:has(.dark-home) .dark-copy{
+  grid-column:1!important;
+  grid-row:1!important;
+  width:100%!important;
+  max-width:820px!important;
+  margin:0 auto!important;
+}
+body:has(.dark-home) .hero-visual{display:none!important}
+@media(max-width:720px){
+  body:has(.dark-home) .dark-grid{
+    min-height:0!important;
+    padding:1.6rem 0 1.4rem!important;
+  }
+  body:has(.dark-home) .dark-copy{max-width:100%!important}
+}
+
