@@ -823,7 +823,7 @@ function createScene(T){
  sceneState.slots=[];
  for(let row=0;row<shelfLevels.length;row++){
   const rowWidth=shelfWidths[row];
-  for(let col=0;col<8;col++){const reserved=row===3&&[2,3,4,5].includes(col);sceneState.slots.push({row,col,x:cx-rowWidth*.42+col*(rowWidth*.84/7),y:shelfLevels[row],used:reserved,reserved,recordId:null});}
+  for(let col=0;col<8;col++){const reserved=row===3&&col===4;sceneState.slots.push({row,col,x:cx-rowWidth*.42+col*(rowWidth*.84/7),y:shelfLevels[row],used:reserved,reserved,recordId:null});}
  }
  const flatShelfGeoByRow=shelfWidths.map(width=>flatBoardGeometry(width,.25,shelfDepth,.075));
  shelfLevels.forEach((y,index)=>{
@@ -875,20 +875,20 @@ function createScene(T){
  }
  // Decorative volumes are inert display props; only real records open research pages.
  const propTitles=['FIELD NOTES','ARCHIVE','METHODS','STUDIES','LAB JOURNAL','THEORY','NOTES','RECORD'];let propIndex=0;
- const displayColumns=[0,1,2,5,6,7];
+ const displayColumns=[0,1,2,3,4,5,6,7];
  shelfLevels.forEach((y,row)=>{
   displayColumns.forEach(col=>{
-   // Leave column 2 open on the second and third shelf rows for submitted volumes.
-   if((row===1||row===2)&&col===2)return;
-   if(row===3&&[2,3,4,5].includes(col))return;
+   if(col===4&&(row===1||row===3))return;
    const slot=sceneState.slots[row*8+col];slot.used=true;
    const prop={title:propTitles[propIndex%propTitles.length],id:'ARCHIVE PROP',kind:'prop',_height:row===0?.62+rnd()*.12:.62+rnd()*.32,_thickness:.18+rnd()*.07,_color:[0x263b42,0x4e3027,0x304333,0x4b3a2b,0x3a3d48,0x65422d][propIndex%6]};
    makeShelfBook(prop,slot.x,y,propIndex++,slot);
   });
  });
- // The middle volume shelf carries FADH. The bottom centre remains reserved for the lectern.
+ // Keep one FADH volume on the second shelf and the INDEX volume on the final shelf.
  const fadhSlot=sceneState.slots[1*8+4];fadhSlot.used=true;fadhSlot.recordId=FADH.id;
  const fadhBook=makeShelfBook(FADH,fadhSlot.x,fadhSlot.y,90,fadhSlot);fadhBook.userData.record=FADH;
+ const indexSlot=sceneState.slots[3*8+4];indexSlot.used=true;indexSlot.recordId=INDEX_VOLUME.id;
+ makeShelfBook(INDEX_VOLUME,indexSlot.x,indexSlot.y,99,indexSlot);
  uploaded.forEach((record,index)=>{
   if(!record.bindingColor)record.bindingColor=[0x20394a,0x54382d,0x344436,0x593b2e,0x41404b,0x765239][index%6];
   const slot=sceneState.slots.find(s=>!s.used);
@@ -917,60 +917,13 @@ function createScene(T){
   if(sceneState.camera&&sceneState.homeCameraPosition){sceneState.camera.position.copy(sceneState.homeCameraPosition);sceneState.camera.lookAt(sceneState.homeCameraLook);sceneState.parallax.x=0;sceneState.parallax.y=0;}
   return true;
  };
- // Compact open lectern volume: a 1.60 x 0.75 spread, supported by a slanted oak cradle.
- const bottomY=shelfLevels[3];
- const lectern=new T.Group();
- const lecternBase=new T.Mesh(new T.BoxGeometry(1.82,.09,.82),woodDark);lecternBase.position.set(0,.10,0);lectern.add(lecternBase);
- const restBoard=new T.Mesh(new T.BoxGeometry(1.74,.80,.06),woodMat);restBoard.position.set(0,.39,.01);restBoard.rotation.x=-.65;restBoard.castShadow=true;restBoard.receiveShadow=true;lectern.add(restBoard);
- const lecternRestLip=new T.Mesh(new T.BoxGeometry(1.64,.055,.10),woodDark);lecternRestLip.position.set(0,.10,.30);lecternRestLip.castShadow=true;lectern.add(lecternRestLip);
- [-.52,.52].forEach(x=>{const leg=new T.Mesh(new T.BoxGeometry(.09,.075,.11),woodMat);leg.position.set(x,.1025,-.08);leg.rotation.z=x<0?-.23:.23;leg.castShadow=true;lectern.add(leg);});
- lectern.position.set(cx,bottomY+.06,-.86);scene.add(lectern);
- function makeLecternPageTexture(page,index,side){
-  const c=document.createElement('canvas');c.width=512;c.height=768;const ctx=c.getContext('2d');
-  const grd=ctx.createLinearGradient(0,0,512,768);grd.addColorStop(0,'#fbf6ea');grd.addColorStop(1,'#e8dcc7');ctx.fillStyle=grd;ctx.fillRect(0,0,512,768);
-  let seed=index*131+29;for(let i=0;i<1800;i++){seed=(seed*1664525+1013904223)>>>0;ctx.fillStyle=(seed&1)?'rgba(93,67,43,.035)':'rgba(255,255,255,.12)';ctx.fillRect(seed%512,(seed>>>9)%768,1,1);}
-  ctx.fillStyle='#8f7253';ctx.font='bold 12px monospace';ctx.textAlign='left';ctx.fillText('FUNDANICS · RESEARCH ARCHIVE',38,42);
-  ctx.strokeStyle='rgba(100,76,52,.28)';ctx.beginPath();ctx.moveTo(38,58);ctx.lineTo(474,58);ctx.stroke();
-  ctx.fillStyle='#30271e';ctx.font='bold 25px Georgia';ctx.fillText(String(page.title||'Research notes').slice(0,28),38,105);
-  ctx.fillStyle='#4d4031';ctx.font='15px Georgia';const lines=String(page.body||'').replace(/\s+/g,' ').match(/.{1,54}(?:\s|$)/g)||[];let y=147;
-  lines.slice(0,25).forEach(line=>{ctx.fillText(line.trim(),38,y);y+=23;});
-  ctx.fillStyle='#927a5e';ctx.font='11px monospace';ctx.fillText('PAGE '+String(index+1).padStart(2,'0'),38,735);
-  const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;return tex;
- }
- function makeLecternPage(side,pageIndex){
-  const cols=22,rows=18,w=.8,h=.75,positions=[],uv=[],indices=[];
-  const page=FADH.pages[pageIndex]||{title:'Research notes',body:FADH.abstract};
-  for(let iy=0;iy<=rows;iy++){
-   const v=iy/rows;
-   for(let ix=0;ix<=cols;ix++){
-    const u=ix/cols,x=(side==='left'?-1:1)*u*w;
-    const y=(v-.5)*h;
-    const z=.025+.055*Math.sin(Math.PI*u)+.012*Math.sin(Math.PI*v)*Math.sin(Math.PI*u);
-    positions.push(x,y,z);uv.push(side==='left'?1-u:u,1-v);
-   }
-  }
-  for(let iy=0;iy<rows;iy++)for(let ix=0;ix<cols;ix++){
-   const a=iy*(cols+1)+ix,b=a+1,c=a+cols+1,d=c+1;
-   if(side==='right')indices.push(a,b,d,a,d,c);else indices.push(a,d,b,a,c,d);
-  }
-  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(indices);geo.computeVertexNormals();
-  geo.userData.uvRange={min:Math.min(...uv),max:Math.max(...uv)};
-  const mat=new THREE.MeshStandardMaterial({map:makeLecternPageTexture(page,pageIndex,side),roughness:.96,side:THREE.DoubleSide});
-  const mesh=new THREE.Mesh(geo,mat);mesh.castShadow=true;mesh.receiveShadow=true;return mesh;
- }
- const openBook=new THREE.Group();openBook.add(makeLecternPage('left',0),makeLecternPage('right',1));
- const lecternBookSpine=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.76,12),woodDark);lecternBookSpine.position.set(0,0,0.0);openBook.add(lecternBookSpine);
- openBook.position.set(cx,bottomY+.45,-.80);openBook.rotation.x=-.65;openBook.rotation.z=-.025;scene.add(openBook);
- openBook.userData.record=FADH;openBook.userData.baseY=openBook.position.y;openBook.userData.originalPosition=openBook.position.clone();openBook.userData.originalScale=openBook.scale.clone();openBook.userData.hover=0;
- openBook.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.userData.bookGroup=openBook;sceneState.interactive.push(o);}});
- sceneState.books.push(openBook);
  // Add a soft lower bounce and warm recess lighting.
  const recessLight=new T.PointLight(0xb87546,3.2,4.8,2);recessLight.position.set(cx,cy,-1.42);scene.add(recessLight);
  sceneState.raycaster=new T.Raycaster();sceneState.clock=new T.Clock();sceneState.targetCamera={position:camera.position.clone(),look:new T.Vector3(mobileLayout?cx:cx*.25,mobileLayout?.85:0,0)};sceneState.homeCameraPosition=camera.position.clone();sceneState.homeCameraLook=sceneState.targetCamera.look.clone();
  const handleResize=()=>{const rect=canvas.getBoundingClientRect(),w=Math.max(1,rect.width),h=Math.max(1,rect.height);renderer.setSize(w,h,false);camera.aspect=w/h;sceneState.mobile=w<=700;if(sceneState.mobile){camera.position.set(cx,.95,14.5);sceneState.targetCamera.position.copy(camera.position);sceneState.targetCamera.look.set(cx,.85,0);}else{camera.position.set(.15,.1,16.8);sceneState.targetCamera.position.copy(camera.position);sceneState.targetCamera.look.set(cx*.25,0,0);}camera.updateProjectionMatrix();sceneState.homeCameraPosition=camera.position.clone();sceneState.homeCameraLook=sceneState.targetCamera.look.clone();};if(sceneState.resizeObserver)sceneState.resizeObserver.disconnect();if(typeof ResizeObserver!=='undefined'){sceneState.resizeObserver=new ResizeObserver(handleResize);sceneState.resizeObserver.observe(canvas.parentElement);}else{sceneState.resizeListener=handleResize;window.addEventListener('resize',handleResize,{passive:true});}handleResize();
  const pointer=new T.Vector2(),hoverScaleTarget=new T.Vector3(1,1,1);let hovered=null;canvas.addEventListener('pointermove',e=>{const rect=canvas.getBoundingClientRect();pointer.x=(e.clientX-rect.left)/rect.width*2-1;pointer.y=-((e.clientY-rect.top)/rect.height*2-1);sceneState.parallax.x=pointer.x;sceneState.parallax.y=pointer.y;sceneState.raycaster.setFromCamera(pointer,camera);const hit=sceneState.raycaster.intersectObjects(sceneState.interactive,false)[0];const book=hit&&(hit.object.userData.bookGroup||hit.object.parent); if(book!==hovered){if(hovered)hovered.userData.hover=0;hovered=book;if(hovered)hovered.userData.hover=1;canvas.style.cursor=book?'pointer':'grab';}}, {passive:true});
  canvas.addEventListener('pointerleave',()=>{sceneState.parallax.x=0;sceneState.parallax.y=0;if(hovered)hovered.userData.hover=0;hovered=null;canvas.style.cursor='default';});
- canvas.addEventListener('click',e=>{const rect=canvas.getBoundingClientRect();const p=new T.Vector2((e.clientX-rect.left)/rect.width*2-1,-((e.clientY-rect.top)/rect.height*2-1));sceneState.raycaster.setFromCamera(p,camera);const hit=sceneState.raycaster.intersectObjects(sceneState.interactive,false)[0];if(!hit)return;const book=hit.object.userData.bookGroup||hit.object.parent;const record=book.userData.record||hit.object.userData.record;if(!record||record.kind==='prop'){showToast('An archival volume. Add a hypothesis to publish a new research record.');return;}pullAndOpen(book,record);});
+ canvas.addEventListener('click',e=>{const rect=canvas.getBoundingClientRect();const p=new T.Vector2((e.clientX-rect.left)/rect.width*2-1,-((e.clientY-rect.top)/rect.height*2-1));sceneState.raycaster.setFromCamera(p,camera);const hit=sceneState.raycaster.intersectObjects(sceneState.interactive,false)[0];if(!hit)return;const book=hit.object.userData.bookGroup||hit.object.parent;const record=book.userData.record||hit.object.userData.record;if(record&&record.kind==='index'){window.location.href='./research/';return;}if(!record||record.kind==='prop'){showToast('An archival volume.');return;}pullAndOpen(book,record);});
  function pullAndOpen(book,record){if(sceneState.pullState||sceneState.activePulledBook)return;sceneState.pullState={book,record,start:performance.now(),from:book.position.clone(),to:new T.Vector3(cx,.25,5.2),cameraTo:new T.Vector3(cx,.15,14.2),originalPosition:book.userData.originalPosition.clone(),originalScale:book.userData.originalScale.clone(),scale:book.scale.clone(),cam:camera.position.clone()};}
  function animate(now){if(document.hidden||!sceneState.visible){sceneState.raf=0;return;}sceneState.raf=requestAnimationFrame(animate);now=now||performance.now();if(now-sceneState.lastFrame<33)return;sceneState.lastFrame=now;const t=sceneState.clock.getElapsedTime();if(sceneState.pullState){const pull=sceneState.pullState;const q=Math.min(1,(performance.now()-pull.start)/780);const e=q*q*(3-2*q);pull.book.position.lerpVectors(pull.from,pull.to,e);pull.book.scale.setScalar(pull.scale.x*(1+e*.55));camera.position.lerpVectors(pull.cam,pull.cameraTo,e*.45);camera.lookAt(cx,.1,0);if(q>=1){sceneState.activePulledBook={book:pull.book,position:pull.originalPosition.clone(),scale:pull.originalScale.clone()};const r=pull.record;sceneState.pullState=null;openReader(r);}}
   else if(sceneState.returnState){const ret=sceneState.returnState;const q=Math.min(1,(performance.now()-ret.start)/620),e=q*q*(3-2*q);ret.book.position.lerpVectors(ret.fromPosition,ret.position,e);ret.book.scale.lerpVectors(ret.fromScale,ret.scale,e);camera.position.lerpVectors(ret.fromCamera,sceneState.homeCameraPosition,e);camera.lookAt(sceneState.homeCameraLook);if(q>=1){ret.book.position.copy(ret.position);ret.book.scale.copy(ret.scale);sceneState.returnState=null;sceneState.activePulledBook=null;}}
