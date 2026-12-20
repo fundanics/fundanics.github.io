@@ -10,7 +10,7 @@
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./admin.css?v=20261220-admin2">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
-  <script defer src="./admin.js?v=20261220-admin3"></script>
+  <script defer src="./admin.js?v=20261220-admin4"></script>
 </head>
 <body>
   <main class="admin-shell">
@@ -23,12 +23,15 @@
       <div class="login-card">
         <p class="eyebrow">RESTRICTED AREA / 01</p>
         <h1>Research<br><em>control room.</em></h1>
-        <p class="login-copy">Sign in with the invited, email-confirmed FUNDANICS administrator account. A one-time sign-in link will be sent to that mailbox.</p>
+        <p class="login-copy">Sign in to the restricted research administration workspace. Use your administrator password for direct access.</p>
         <label for="admin-email">Administrator email</label>
         <input id="admin-email" type="email" value="thefundanics@gmail.com" readonly autocomplete="username">
-        <button id="send-link" class="primary-button" type="button">Send secure sign-in link <span>↗</span></button>
-        <p id="login-status" class="status-line" role="status" aria-live="polite">Only the designated mailbox is authorized.</p>
-        <div class="login-foot"> <b>First-time setup</b><ol><li>In Supabase Dashboard, open Authentication → Users and invite <code>thefundanics@gmail.com</code>.</li><li>In Authentication → URL Configuration, set Site URL to <code>https://fundanics.pages.dev</code> and add <code>https://fundanics.pages.dev/admin/</code> to Redirect URLs.</li><li>Accept the invitation, then return here and request a sign-in link.</li></ol><small>Only this confirmed mailbox is authorized. Protected by Supabase Auth and PostgreSQL Row Level Security.</small></div>
+        <label for="admin-password" class="password-label">Administrator password</label>
+        <input id="admin-password" type="password" autocomplete="current-password" minlength="12" placeholder="Enter your admin password">
+        <button id="password-login" class="primary-button" type="button">Sign in securely <span>↗</span></button>
+        <button id="send-link" class="secondary-button" type="button">Use one-time email link instead</button>
+        <p id="login-status" class="status-line" role="status" aria-live="polite">Only the designated, confirmed mailbox is authorized.</p>
+        <div class="login-foot"> <b>First-time setup</b><ol><li>In Supabase Dashboard, open Authentication → Users and invite <code>thefundanics@gmail.com</code>.</li><li>In Authentication → URL Configuration, set Site URL to <code>https://fundanics.pages.dev</code> and add <code>https://fundanics.pages.dev/admin/</code> to Redirect URLs.</li><li>Accept the invitation and use the one-time email link once. After the dashboard opens, choose Set password. Future sign-ins can use your password directly.</li></ol><small>Only this confirmed mailbox is authorized. Protected by Supabase Auth and PostgreSQL Row Level Security.</small></div>
       </div>
     </section>
 
@@ -42,7 +45,7 @@
         <div class="session-box">
           <span class="secure-dot"></span>
           <div><b id="signed-in-email">Verified administrator</b><small>Authenticated session</small></div>
-          <button id="sign-out" class="quiet-button" type="button">Sign out</button>
+          <button id="set-password" class="quiet-button" type="button">Set password</button><button id="sign-out" class="quiet-button" type="button">Sign out</button>
         </div>
       </div>
 
