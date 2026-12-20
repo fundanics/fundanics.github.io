@@ -1,18 +1,110 @@
-/* Renders the index from data/research.json. The page ships a pre-rendered copy (works without JS or from file://);
-   when the JSON can be fetched, the list is rebuilt from it so editing the JSON alone updates the site. */
-(function(){
-  var app=document.getElementById('research-app');if(!app||!window.fetch)return;
-  var root=app.getAttribute('data-root')||'';
-  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
-  function entry(e){
-    var p=e.publication,hasPub=p&&p.platform;
-    var doc=e.document?'<a class="go" href="'+root+esc(e.document.path)+'">'+esc(e.document.label)+' →</a>':'<span class="muted">Research document: to be added.</span>';
-    var pub=hasPub?'Publication: '+esc(p.platform)+(p.date?' · '+esc(p.date):''):'Publication: To be updated.';
-    var doi=p&&p.doi?'DOI: <a href="https://doi.org/'+esc(p.doi)+'">'+esc(p.doi)+'</a>':'DOI: To be assigned.';
-    return '<article class="entry" id="'+esc(e.slug)+'"><h2><span class="no">'+esc(e.index)+'</span> — <a href="'+root+esc(e.page)+'">'+esc(e.title)+'</a></h2><p class="desc">'+esc(e.description)+'</p><p class="doc">'+doc+'</p><p class="pubmeta'+(hasPub?'':' muted')+'">'+pub+'<br>'+doi+'</p></article>';
+/* Research Repository: live Supabase catalogue with static JSON fallback.
+   Public reads use the project publishable key; RLS controls row visibility. */
+(function () {
+  'use strict';
+  var app = document.getElementById('research-app');
+  if (!app || !window.fetch) return;
+  var root = app.getAttribute('data-root') || '';
+  var entriesNode = document.getElementById('entries');
+  var statusNode = document.getElementById('research-db-status');
+
+  function esc(value) {
+    return String(value == null ? '' : value)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
-  fetch(root+'data/research.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){
-    var list=(j.entries||[]).filter(function(e){return e.document&&e.document.path;}).slice().sort(function(a,b){return String(a.index).localeCompare(String(b.index));});
-    document.getElementById('entries').innerHTML=list.length?list.map(entry).join(''):'<p class="empty">No research papers have been added yet.</p>';
-  }).catch(function(){});
+
+  function safeLocalPath(path) {
+    if (typeof path !== 'string' || !path || path.charAt(0) === '/' ||
+        path.split('/').some(function (part) { return part === '..'; }) ||
+        /[<>"'\\\\]/.test(path)) return root;
+    return root + path.split('/').map(encodeURIComponent).join('/');
+  }
+
+  function fromDatabase(record, index) {
+    var paper = (record.papers || []).find(function (item) { return item.is_primary; }) ||
+      (record.papers || []).find(function (item) { return item.repository_path || item.public_url; });
+    var publication = (record.publications || [])[0] || null;
+    var authors = (record.authors || []).map(function (author) {
+      return author.display_name || author.full_name;
+    }).filter(Boolean).join(', ');
+    return {
+      index: String(index + 1).padStart(2, '0'),
+      slug: record.slug,
+      identifier: record.record_code,
+      title: record.title,
+      full_title: record.full_title || record.title,
+      description: record.summary,
+      author: authors,
+      page: record.page_path,
+      document: paper ? {
+        label: 'Read Research Paper',
+        path: paper.repository_path || paper.public_url
+      } : null,
+      publication: publication ? {
+        platform: publication.platform,
+        doi: publication.doi,
+        date: publication.publication_date,
+        url: publication.publication_url,
+        citation: publication.citation_text
+      } : null
+    };
+  }
+
+  function render(entries, source) {
+    var papers = (entries || []).filter(function (entry) {
+      return entry.document && entry.document.path;
+    });
+    papers.sort(function (a, b) {
+      return String(a.index).localeCompare(String(b.index));
+    });
+    entriesNode.innerHTML = papers.length ? papers.map(function (entry) {
+      var publication = entry.publication;
+      var hasPublication = publication && publication.platform;
+      var docPath = safeLocalPath(entry.document.path);
+      var pagePath = safeLocalPath(entry.page);
+      var doc = '<a class="go" href="' + docPath + '">' +
+        esc(entry.document.label || 'Read Research Paper') + ' →</a>';
+      var pub = hasPublication
+        ? 'Publication: ' + esc(publication.platform) +
+          (publication.date ? ' · ' + esc(publication.date) : '')
+        : 'Publication: To be updated.';
+      var doi = publication && publication.doi
+        ? 'DOI: <a href="https://doi.org/' + esc(publication.doi) + '">' +
+          esc(publication.doi) + '</a>'
+        : 'DOI: To be assigned.';
+      return '<article class="entry" id="' + esc(entry.slug) + '"><h2><span class="no">' +
+        esc(entry.index) + '</span> — <a href="' + pagePath + '">' + esc(entry.title) +
+        '</a></h2><p class="desc">' + esc(entry.description) +
+        '</p><p class="doc">' + doc + '</p><p class="pubmeta' +
+        (hasPublication ? '' : ' muted') + '">' + pub + '<br>' + doi + '</p></article>';
+    }).join('') : '<p class="empty">No research papers have been added yet.</p>';
+
+    if (statusNode) {
+      statusNode.textContent = source === 'database'
+        ? 'Live catalogue connected · Supabase'
+        : 'Static research snapshot · database temporarily unavailable';
+      statusNode.setAttribute('data-db-state', source);
+    }
+  }
+
+  function loadStaticFallback() {
+    return fetch(root + 'data/research.json', { cache: 'no-cache' })
+      .then(function (response) {
+        if (!response.ok) throw new Error('Static research index unavailable');
+        return response.json();
+      }).then(function (json) {
+        render(json.entries || [], 'fallback');
+      }).catch(function () {
+        if (statusNode) statusNode.textContent = 'Research index is temporarily unavailable.';
+      });
+  }
+
+  if (window.FUNDANICS_DB && typeof window.FUNDANICS_DB.loadCatalogue === 'function') {
+    window.FUNDANICS_DB.loadCatalogue().then(function (records) {
+      render(records.map(fromDatabase), 'database');
+    }).catch(loadStaticFallback);
+  } else {
+    loadStaticFallback();
+  }
 })();
