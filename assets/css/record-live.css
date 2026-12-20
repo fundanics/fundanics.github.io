@@ -40,3 +40,28 @@
 .record-loading,.record-error{padding:1.2rem 1.3rem;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink-2)}
 .record-error{border-color:rgba(180,70,70,.3);color:#a33}
 @media(max-width:650px){.live-record-main{padding:1.4rem 0 3.4rem}.live-crumbs{margin-bottom:1.5rem}.live-summary{font-size:.97rem}.live-section{padding:.9rem}.live-abstract{padding:1rem}.live-meta{gap:.4rem}.live-record-footer{flex-direction:column}}
+
+
+
+/* Live research record inherits the FUNDANICS brick / parchment theme. */
+.live-record-main{background:transparent!important}
+.live-crumbs,.live-code,.live-record-footer{color:#a8927f!important}
+.live-crumbs a,.live-related a{color:#e0bd98!important}
+.live-state{border-color:rgba(211,176,139,.35)!important;color:#e3bd70!important;background:rgba(141,73,52,.13)}
+#record-title{color:#f2e7d8!important}
+.live-summary,.live-meta span,.live-section-body,.live-related p{color:#d2c1af!important}
+.live-meta{border-color:rgba(211,176,139,.2)!important}
+.live-meta span{border-color:rgba(211,176,139,.2)!important;background:rgba(199,167,122,.06)}
+.live-abstract,.live-section,.live-related,.record-loading{
+  background:linear-gradient(145deg,rgba(57,38,27,.92),rgba(35,25,19,.96))!important;
+  border:1px solid rgba(211,176,139,.2)!important;border-radius:8px!important;color:#d2c1af!important;
+}
+.live-abstract{border-left:3px solid #a65d42!important}
+.live-section h2,.live-publication h3{color:#f2e7d8!important}
+.live-section-body p,.live-section-body li,.live-references li{color:#d2c1af!important}
+.live-section-body pre{background:rgba(18,13,10,.72)!important;color:#eadbc9!important}
+.live-section-body th,.live-section-body td{border-color:rgba(211,176,139,.2)!important;color:#d2c1af!important}
+.live-link{border-color:rgba(211,176,139,.25)!important;background:rgba(199,167,122,.06);color:#e0bd98!important}
+.live-link:hover{background:rgba(141,73,52,.22)}
+.record-loading{color:#d2c1af!important}
+.record-error{background:rgba(80,25,20,.45)!important;border-color:rgba(227,154,142,.35)!important;color:#f1b1a7!important}
