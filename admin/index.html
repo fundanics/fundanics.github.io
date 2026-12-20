@@ -8,9 +8,9 @@
   <meta name="theme-color" content="#090d14">
   <title>Research Administration — FUNDANICS</title>
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./admin.css?v=20261220-admin5">
+  <link rel="stylesheet" href="./admin.css?v=20261220-admin6">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
-  <script defer src="./admin.js?v=20261220-admin9"></script>
+  <script defer src="./admin.js?v=20261220-admin10"></script>
 </head>
 <body>
   <main class="admin-shell">
@@ -77,6 +77,32 @@
         <div class="metric"><span>Draft records</span><b id="metric-drafts">—</b></div>
         <div class="metric"><span>Domains</span><b id="metric-domains">—</b></div>
       </div>
+
+      <section class="operations-grid" aria-label="Operations and security">
+        <article class="ops-card">
+          <div class="ops-card-head">
+            <div><p class="eyebrow">SYSTEM CHECKS</p><h2>Operational health</h2></div>
+            <button id="refresh-ops" class="quiet-button" type="button">Refresh</button>
+          </div>
+          <div id="ops-checks" class="ops-checks"><p class="ops-empty">Running checks…</p></div>
+        </article>
+        <article class="ops-card">
+          <div class="ops-card-head">
+            <div><p class="eyebrow">CHANGE HISTORY</p><h2>Administrator activity</h2></div>
+            <small id="ops-audit-state">Connecting…</small>
+          </div>
+          <div id="ops-audit" class="ops-audit"><p class="ops-empty">Loading audit events…</p></div>
+        </article>
+        <article class="ops-card backup-card">
+          <p class="eyebrow">DISASTER RECOVERY</p>
+          <h2>Backup workflow</h2>
+          <p>Weekly database and private-PDF backup workflow is in the repository. It stays inactive until both repository secrets are configured.</p>
+          <code>SUPABASE_DB_URL</code>
+          <code>SUPABASE_SERVICE_ROLE_KEY</code>
+          <a href="https://github.com/fundanics/fundanics.github.io/actions/workflows/supabase-backup.yml" target="_blank" rel="noopener noreferrer">Open backup workflow ↗</a>
+          <small>Artifacts retained for 30 days. Download important backups to a separate secure location.</small>
+        </article>
+      </section>
 
       <div class="workspace">
         <aside class="record-sidebar">
