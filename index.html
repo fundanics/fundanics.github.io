@@ -211,7 +211,6 @@ main,.site-footer{position:relative;z-index:2}
   <button class="nav-toggle" id="navToggle" aria-label="Open navigation" aria-expanded="false">☰</button>
   <nav class="nav" id="siteNav" aria-label="Main navigation">
     <a href="#home" class="active">Home</a><a href="#research">Research</a><a href="#investigations">Investigations</a><a href="#publications">Publications</a><a href="#about">About</a><a href="#contact">Contact</a>
-    <a href="#addHypothesis" class="add-link" id="navAdd">+ Add hypothesis</a>
   </nav>
 </header>
 <main>
@@ -223,7 +222,7 @@ main,.site-footer{position:relative;z-index:2}
     <h1>Knowledge is built <em>brick by brick.</em></h1>
     <p class="hero-lead">An independent research archive for questions worth examining, hypotheses worth formulating, and claims worth testing.</p>
     <div class="hero-meta"><span>THEORETICAL EXPLORATION</span><span>MATHEMATICAL FORMULATION</span><span>EVIDENCE-LED INQUIRY</span></div>
-    <div class="hero-actions"><a class="action-primary" href="#research">Explore the archive <span aria-hidden="true">↗</span></a><button class="action-quiet" id="heroAdd">+ Place a hypothesis on the shelf</button></div>
+    <div class="hero-actions"><a class="action-primary" href="#research">Explore the archive <span aria-hidden="true">↗</span></a></div>
     <p class="hero-footnote">Each idea is a unit. Each source is a foundation. Each conclusion must be supported by what has been built beneath it.</p>
   </div>
   <p class="scene-hint">A research archive carved into the wall.<br>Hover to explore · Select a volume to read.</p>
@@ -233,7 +232,7 @@ main,.site-footer{position:relative;z-index:2}
   <div class="section-inner">
     <div class="section-head"><div><div class="section-kicker">01 / The archive</div><h2>Research with a foundation.</h2></div><p class="section-intro">Published work, developing hypotheses and research records. Every volume is identified by its status, version and evidence class.</p></div>
     <div class="research-list">
-      <article class="research-entry"><div class="entry-code">FND-2026-002 · HYPOTHESIS</div><h3>FADH</h3><p>FUNDANICS Atomic Decoupling Hypothesis. Floquet-engineered coupling modulation and an experimental verification roadmap.</p><button class="action-quiet" id="openFadhResearch">Read the volume ↗</button></article>
+      <article class="research-entry"><div class="entry-code">FND-2026-002 · HYPOTHESIS</div><h3>FADH</h3><p>FUNDANICS Atomic Decoupling Hypothesis. Floquet-engineered coupling modulation and an experimental verification roadmap.</p><a class="entry-link" href="./hypothesis/fadh/">Open research record ↗</a></article>
       <article class="research-entry"><div class="entry-code">RESEARCH DIRECTORY</div><h3>Research index</h3><p>Browse the catalogue, research domains, questions and source material. New entries appear as hypotheses are added to the archive.</p><a class="entry-link" href="https://fundanics.github.io/research/" target="_blank" rel="noopener">Open public catalogue ↗</a></article>
       <article class="research-entry"><div class="entry-code">OPEN QUESTIONS</div><h3>Investigations</h3><p>Questions under examination, model assumptions, proposed methods and testable predictions.</p><a class="entry-link" href="#investigations">Explore investigations ↗</a></article>
     </div>
@@ -252,9 +251,9 @@ main,.site-footer{position:relative;z-index:2}
 <section class="section" id="publications">
   <div class="section-inner">
     <div class="section-head"><div><div class="section-kicker">03 / Publications</div><h2>One volume. Clearly recorded.</h2></div><p class="section-intro">The archive distinguishes genuine research records from decorative books and unverified proposals.</p></div>
-    <article class="publication-feature">
-      <div class="publication-cover" aria-label="FADH research volume cover"><span class="cover-kicker">FUNDANICS · RESEARCH ARCHIVE</span><span class="cover-sigil">◉</span><b class="cover-name">FADH</b><span class="cover-sub">ATOMIC DECOUPLING HYPOTHESIS<br><br>VOLUME 001 · 2026</span></div>
-      <div class="publication-copy"><div class="meta">FND-2026-002 · VERSION 1.0 · 29 NOVEMBER 2026</div><h3>FUNDANICS Atomic Decoupling Hypothesis</h3><p>Theoretical foundations, Floquet-engineered coupling modulation, and an experimental verification roadmap. The Floquet baseline is established physics; the proposed extension remains an unverified hypothesis.</p><div class="meta">EVIDENCE STATUS · ESTABLISHED BASELINE / UNVERIFIED EXTENSION</div><div class="publication-actions"><button class="action-primary" id="publicationRead">Read volume ↗</button><a href="https://doi.org/10.5281/zenodo.24654528" target="_blank" rel="noopener">Open DOI ↗</a><a href="https://fundanics.github.io/hypothesis/fadh/paper/FUNDANICS_FADH.pdf" target="_blank" rel="noopener">Original PDF ↗</a></div></div>
+    <article class="publication-feature publication-index-feature">
+      <div class="publication-index-mark" aria-hidden="true">INDEX</div>
+      <div class="publication-copy"><div class="meta">FUNDANICS / RESEARCH DIRECTORY</div><h3>Explore the research archive.</h3><p>Browse the complete catalogue, formal publications and investigations. Each record keeps its status, assumptions, sources and evidence trail visible.</p><div class="publication-actions"><a class="action-primary" href="./research/">Open research index ↗</a><a href="./publications/">Publications ↗</a><a href="./investigations/">Investigations ↗</a></div></div>
     </article>
   </div>
 </section>
@@ -266,27 +265,8 @@ main,.site-footer{position:relative;z-index:2}
 </section>
 </main>
 <footer class="site-footer"><span>© 2026 FUNDANICS · Independent research</span><span>Ideas are built. Claims are tested.</span><span>Knowledge is built brick by brick.</span></footer>
-<button class="add-hypothesis-fab" id="addHypothesis" type="button"><span class="fab-mark">＋</span><span>Add hypothesis</span></button>
-
-<div class="dialog-scrim" id="uploadDialog" aria-hidden="true">
-  <section class="parchment-dialog" role="dialog" aria-modal="true" aria-labelledby="uploadTitle">
-    <button class="dialog-close" type="button" data-close-upload aria-label="Close upload form">×</button>
-    <div class="dialog-eyebrow">FUNDANICS · ARCHIVE INTAKE</div><h2 id="uploadTitle">Add a hypothesis.</h2><p class="dialog-intro">Record the core details, add the abstract and provide the body or upload a text, Markdown or PDF manuscript. The new volume is stored in this browser and placed on the shelf.</p>
-    <form class="hypothesis-form" id="hypothesisForm">
-      <div class="field wide"><label for="hypTitle">Hypothesis title</label><input id="hypTitle" name="title" required maxlength="120" placeholder="A clear, descriptive title"></div>
-      <div class="field"><label for="hypAuthor">Author</label><input id="hypAuthor" name="author" required maxlength="100" placeholder="Author or research group"></div>
-      <div class="field"><label for="hypDate">Date</label><input id="hypDate" name="date" type="date" required></div>
-      <div class="field wide"><label for="hypCategory">Research category</label><select id="hypCategory" name="category" required><option value="">Choose a category</option><option>Physics</option><option>Mathematics</option><option>Materials Science</option><option>Computer Science</option><option>Engineering</option><option>Interdisciplinary</option><option>Other</option></select></div>
-      <div class="field wide"><label for="hypAbstract">Abstract</label><textarea id="hypAbstract" name="abstract" required maxlength="5000" placeholder="What question does this hypothesis examine? What is proposed, and what remains uncertain?"></textarea></div>
-      <div class="field wide"><label for="hypBody">Research body · equations and sections supported</label><textarea id="hypBody" name="body" placeholder="Paste the body text here. Separate sections with blank lines. Equations can be included as plain text."></textarea><span class="field-help">You can paste text here or upload a manuscript below. Content is divided into reader pages automatically.</span></div>
-      <div class="field wide"><label for="hypFile">Or upload a manuscript (.txt, .md, .pdf)</label><div class="file-pick"><input id="hypFile" name="file" type="file" accept=".txt,.md,.markdown,.pdf,text/plain,text/markdown,application/pdf"><span class="field-help" id="fileHelp">Maximum file size: 8 MB.</span></div></div>
-      <div class="form-actions"><button class="form-submit" type="submit">Bind and place volume ↗</button><span class="form-status" id="formStatus" role="status" aria-live="polite">Stored locally in this browser. Not uploaded to a server.</span></div>
-    </form>
-  </section>
-</div>
-
 <div class="reader-overlay" id="readerOverlay" aria-hidden="true">
-  <div class="reader-topbar"><span id="readerVolumeName">FUNDANICS / VOLUME 001</span><span id="readerPageTop">FRONT COVER</span><button id="readerOpenCover" type="button">Open cover ↗</button><button id="readerRemove" type="button" hidden>Remove from shelf</button><button id="readerClose" type="button">Close volume ×</button></div>
+  <div class="reader-topbar"><span id="readerVolumeName">FUNDANICS / VOLUME 001</span><span id="readerPageTop">FRONT COVER</span><button id="readerOpenCover" type="button">Open cover ↗</button><button id="readerClose" type="button">Close volume ×</button></div>
   <div class="reader-stage"><canvas id="readerCanvas" aria-label="Three-dimensional book cover and open research book. Drag or use arrow keys to turn pages."></canvas><div class="reader-fallback-cover" id="readerFallbackCover" hidden><div class="reader-fallback-hardback"><div class="reader-fallback-pages"></div><div class="reader-fallback-front"><small>FUNDANICS · RESEARCH ARCHIVE</small><span class="reader-fallback-sigil">◉</span><strong id="readerFallbackCoverTitle">FADH</strong><span>INDEPENDENT SCIENTIFIC RESEARCH</span><span id="readerFallbackCoverId">FND-2026-002 · VOLUME 001</span></div></div><p>OPEN THE COVER TO READ THE VOLUME</p></div><div class="reader-text-fallback" id="readerTextFallback" hidden><article class="reader-text-page"><small id="fallbackPageLabelA"></small><h2 id="fallbackPageTitleA"></h2><p id="fallbackPageBodyA"></p></article><article class="reader-text-page" id="fallbackPageB"><small id="fallbackPageLabelB"></small><h2 id="fallbackPageTitleB"></h2><p id="fallbackPageBodyB"></p></article></div></div>
   <div class="reader-bottom"><button id="readerPrevious" type="button">← Previous</button><span class="reader-status" id="readerStatus">PAGES 01–02 / 12</span><button id="readerNext" type="button">Next →</button><span class="reader-instruction">DRAG THE PAGE · TAP THE EDGES · USE ← / → KEYS</span></div>
 </div>
