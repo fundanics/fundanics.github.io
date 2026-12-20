@@ -60,7 +60,7 @@ The GitHub Pages URL is retained only as a fallback until the production domain 
 
 The private administration console is available at **https://fundanics.pages.dev/admin/**.
 
-- Sign-in uses a one-time Supabase email link sent to the designated administrator mailbox.
+- Sign-in uses a one-time Supabase email link sent to the invited and email-confirmed administrator account. Invite `thefundanics@gmail.com` from Supabase Dashboard → Authentication → Users before first login; the console does not permit public sign-up.
 - In Supabase Dashboard → Authentication → URL Configuration, set the Site URL to `https://fundanics.pages.dev` and add `https://fundanics.pages.dev/admin/` to the Redirect URLs allow-list.
 - The database function `public.is_fundanics_admin()` authorizes only the signed-in `thefundanics@gmail.com` email claim. The check is performed again by PostgreSQL RLS on all nine research tables.
 - Anonymous users remain read-only. The browser uses only the Supabase publishable key; never add a service-role or secret key to this repository.
