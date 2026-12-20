@@ -1,0 +1,563 @@
+/* FUNDANICS administrator console.
+   Browser code uses only the publishable key. Database writes are protected by
+   the signed Auth email claim and PostgreSQL Row Level Security. */
+(function () {
+  'use strict';
+
+  var SUPABASE_URL = 'https://yxwvtwioyefnvopwbpfk.supabase.co';
+  var SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_Do2JGEPIuguOniR6CA3twg_CFuBIgUT';
+  var ADMIN_EMAIL = 'thefundanics@gmail.com';
+  var supabaseClient;
+  var currentUser = null;
+  var records = [];
+  var authors = [];
+  var domains = [];
+  var selectedRecordId = null;
+  var loading = false;
+
+  function byId(id) { return document.getElementById(id); }
+  function value(id) { return byId(id).value.trim(); }
+  function checked(id) { return byId(id).checked; }
+  function esc(input) {
+    return String(input == null ? '' : input)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function setStatus(id, message, kind) {
+    var node = byId(id);
+    if (!node) return;
+    node.textContent = message || '';
+    node.dataset.kind = kind || 'info';
+  }
+  function setLoginVisible(visible) {
+    byId('login-view').hidden = !visible;
+    byId('dashboard-view').hidden = visible;
+  }
+  function setEditorEnabled(enabled) {
+    ['save-draft','publish-record','save-bottom','publish-bottom'].forEach(function (id) {
+      byId(id).disabled = !enabled;
+    });
+  }
+  function selectedValues(selectId) {
+    return Array.from(byId(selectId).selectedOptions).map(function (option) { return option.value; });
+  }
+  function setSelected(selectId, ids) {
+    var selected = new Set((ids || []).map(String));
+    Array.from(byId(selectId).options).forEach(function (option) {
+      option.selected = selected.has(option.value);
+    });
+  }
+  function parseJsonField(id, fallback, label) {
+    var raw = value(id);
+    if (!raw) return fallback;
+    try { return JSON.parse(raw); }
+    catch (error) { throw new Error(label + ' must contain valid JSON: ' + error.message); }
+  }
+  function slugify(text) {
+    return String(text || '').toLowerCase().normalize('NFKD')
+      .replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '').slice(0, 90);
+  }
+  function today() {
+    var now = new Date();
+    return [now.getFullYear(), String(now.getMonth()+1).padStart(2,'0'), String(now.getDate()).padStart(2,'0')].join('-');
+  }
+  function showScreenMessage(message) {
+    setStatus('editor-status', message, 'error');
+    setStatus('login-status', message, 'error');
+  }
+
+  async function authorizeSession(session) {
+    if (!session || !session.user) {
+      currentUser = null;
+      setLoginVisible(true);
+      setEditorEnabled(false);
+      return;
+    }
+    var email = String(session.user.email || '').toLowerCase();
+    if (email !== ADMIN_EMAIL) {
+      await supabaseClient.auth.signOut();
+      currentUser = null;
+      setLoginVisible(true);
+      setStatus('login-status', 'This account is not authorized for FUNDANICS administration.', 'error');
+      return;
+    }
+
+    var probe = await supabaseClient.rpc('is_fundanics_admin');
+    if (probe.error || probe.data !== true) {
+      await supabaseClient.auth.signOut();
+      currentUser = null;
+      setLoginVisible(true);
+      setStatus('login-status', 'The database did not authorize this account. No admin session was opened.', 'error');
+      return;
+    }
+
+    currentUser = session.user;
+    byId('signed-in-email').textContent = email;
+    setLoginVisible(false);
+    await loadDashboard();
+  }
+
+  async function sendMagicLink() {
+    var button = byId('send-link');
+    button.disabled = true;
+    button.textContent = 'Sending secure link…';
+    setStatus('login-status', 'Requesting a one-time sign-in link…', 'info');
+    try {
+      var redirectTo = window.location.origin + '/admin/';
+      var result = await supabaseClient.auth.signInWithOtp({
+        email: ADMIN_EMAIL,
+        options: {
+          shouldCreateUser: true,
+          emailRedirectTo: redirectTo
+        }
+      });
+      if (result.error) throw result.error;
+      setStatus('login-status', 'Sign-in link requested. Check the FUNDANICS mailbox and open the link on this device.', 'success');
+    } catch (error) {
+      setStatus('login-status', error.message || 'Could not send the sign-in link.', 'error');
+    } finally {
+      button.disabled = false;
+      button.innerHTML = 'Send secure sign-in link <span>↗</span>';
+    }
+  }
+
+  async function loadDashboard() {
+    if (loading) return;
+    loading = true;
+    setStatus('editor-status', 'Loading research records…', 'info');
+    try {
+      var results = await Promise.all([
+        supabaseClient.from('research_records').select('*').order('record_code', {ascending:true}),
+        supabaseClient.from('authors').select('*').order('full_name', {ascending:true}),
+        supabaseClient.from('domains').select('*').order('name', {ascending:true})
+      ]);
+      results.forEach(function (result) { if (result.error) throw result.error; });
+      records = results[0].data || [];
+      authors = results[1].data || [];
+      domains = results[2].data || [];
+      renderMetrics();
+      renderRecordList();
+      renderSelectOptions();
+      byId('catalogue-state').textContent = 'Connected · Supabase';
+      if (selectedRecordId && records.some(function (item) { return item.id === selectedRecordId; })) {
+        await selectRecord(selectedRecordId);
+      } else {
+        selectedRecordId = null;
+        resetEditor();
+      }
+    } catch (error) {
+      setStatus('editor-status', 'Could not load the catalogue: ' + (error.message || error), 'error');
+      byId('catalogue-state').textContent = 'Database error';
+    } finally {
+      loading = false;
+    }
+  }
+
+  function renderMetrics() {
+    byId('metric-total').textContent = records.length;
+    byId('metric-public').textContent = records.filter(function (record) { return record.is_public; }).length;
+    byId('metric-drafts').textContent = records.filter(function (record) { return !record.is_public; }).length;
+    byId('metric-domains').textContent = domains.length;
+  }
+
+  function renderRecordList() {
+    var filter = value('record-search').toLowerCase();
+    var visible = records.filter(function (record) {
+      return [record.record_code, record.slug, record.title, record.full_title, record.scientific_status]
+        .join(' ').toLowerCase().includes(filter);
+    });
+    var node = byId('record-list');
+    if (!visible.length) {
+      node.innerHTML = '<p class="muted">No matching research records.</p>';
+      return;
+    }
+    node.innerHTML = visible.map(function (record) {
+      var active = record.id === selectedRecordId;
+      return '<button class="record-item" type="button" data-record-id="' + esc(record.id) +
+        '" aria-current="' + (active ? 'true' : 'false') + '">' +
+        '<span class="record-code">' + esc(record.record_code) +
+        '<span class="state-pill ' + (record.is_public ? 'public' : 'draft') + '">' +
+        (record.is_public ? 'PUBLIC' : 'DRAFT') + '</span></span>' +
+        '<span class="record-title">' + esc(record.title) + '</span>' +
+        '<span class="record-meta">' + esc(record.slug) + ' · ' + esc(record.scientific_status) +
+        '</span></button>';
+    }).join('');
+  }
+
+  function renderSelectOptions() {
+    byId('record-authors').innerHTML = authors.map(function (author) {
+      return '<option value="' + esc(author.id) + '">' + esc(author.display_name || author.full_name) + '</option>';
+    }).join('');
+    byId('record-domains').innerHTML = domains.map(function (domain) {
+      return '<option value="' + esc(domain.id) + '">' + esc(domain.name) + '</option>';
+    }).join('');
+  }
+
+  function resetEditor() {
+    byId('record-form').hidden = true;
+    byId('empty-editor').hidden = false;
+    byId('editor-heading').textContent = 'Select a record';
+    byId('record-form').reset();
+    setEditorEnabled(false);
+    setStatus('editor-status', 'Choose a record from the left or create a new one.', 'info');
+    byId('last-saved').textContent = 'Unsaved changes';
+    renderRecordList();
+  }
+
+  function newRecord() {
+    selectedRecordId = null;
+    renderRecordList();
+    byId('record-form').reset();
+    byId('record-form').hidden = false;
+    byId('empty-editor').hidden = true;
+    byId('editor-heading').textContent = 'New research record';
+    byId('record-code').value = nextRecordCode();
+    byId('record-date').value = today();
+    byId('record-status').value = 'HYPOTHESIS';
+    byId('record-evidence').value = 'Independent theoretical work';
+    byId('record-version').value = '0.1';
+    byId('record-public').checked = false;
+    byId('record-page').value = '';
+    byId('record-sections').value = '{}';
+    byId('record-references').value = '[]';
+    byId('paper-mime').value = 'application/pdf';
+    setEditorEnabled(true);
+    setStatus('editor-status', 'New draft. Save it to create a database record.', 'info');
+    byId('last-saved').textContent = 'Not saved yet';
+    byId('record-title').focus();
+  }
+
+  function nextRecordCode() {
+    var year = new Date().getFullYear();
+    var max = records.reduce(function (highest, record) {
+      var match = String(record.record_code || '').match(/^FND-\d{4}-(\d+)$/);
+      return match ? Math.max(highest, Number(match[1])) : highest;
+    }, 0);
+    return 'FND-' + year + '-' + String(max + 1).padStart(3, '0');
+  }
+
+  async function selectRecord(id) {
+    selectedRecordId = id;
+    renderRecordList();
+    setEditorEnabled(false);
+    byId('record-form').hidden = true;
+    byId('empty-editor').hidden = false;
+    setStatus('editor-status', 'Loading selected record…', 'info');
+    try {
+      var record = records.find(function (item) { return item.id === id; });
+      if (!record) throw new Error('Record not found in the loaded catalogue.');
+      var relations = await Promise.all([
+        supabaseClient.from('record_authors').select('author_id,author_order').eq('record_id', id).order('author_order'),
+        supabaseClient.from('record_domains').select('domain_id').eq('record_id', id),
+        supabaseClient.from('papers').select('*').eq('record_id', id).order('created_at'),
+        supabaseClient.from('publications').select('*').eq('record_id', id).order('created_at'),
+        supabaseClient.from('research_references').select('*').eq('record_id', id).order('reference_number'),
+        supabaseClient.from('record_versions').select('version_label,change_summary,created_at').eq('record_id', id).order('created_at', {ascending:false}).limit(12)
+      ]);
+      relations.forEach(function (result) { if (result.error) throw result.error; });
+      fillForm(record, relations);
+      byId('record-form').hidden = false;
+      byId('empty-editor').hidden = true;
+      byId('editor-heading').textContent = record.record_code + ' · ' + record.title;
+      setEditorEnabled(true);
+      setStatus('editor-status', record.is_public ? 'This record is public. Edits save to the live catalogue.' : 'This record is a private draft.', 'info');
+      renderRecordList();
+    } catch (error) {
+      setStatus('editor-status', 'Could not load this record: ' + (error.message || error), 'error');
+    }
+  }
+
+  function fillForm(record, relations) {
+    byId('record-form').reset();
+    byId('record-code').value = record.record_code || '';
+    byId('record-slug').value = record.slug || '';
+    byId('record-title').value = record.title || '';
+    byId('record-full-title').value = record.full_title || '';
+    byId('record-summary').value = record.summary || '';
+    byId('record-abstract').value = record.abstract || '';
+    byId('record-question').value = record.research_question || '';
+    byId('record-status').value = record.scientific_status || 'HYPOTHESIS';
+    byId('record-evidence').value = record.evidence_class || '';
+    byId('record-version').value = record.version_label || '';
+    byId('record-date').value = record.record_date || '';
+    byId('record-page').value = record.page_path || '';
+    byId('record-keywords').value = (record.keywords || []).join(', ');
+    byId('record-open-questions').value = record.open_questions || '';
+    byId('record-public').checked = Boolean(record.is_public);
+    byId('record-sections').value = JSON.stringify(record.sections || {}, null, 2);
+    var authorIds = (relations[0].data || []).map(function (row) { return row.author_id; });
+    var domainIds = (relations[1].data || []).map(function (row) { return row.domain_id; });
+    setSelected('record-authors', authorIds);
+    setSelected('record-domains', domainIds);
+
+    var papers = relations[2].data || [];
+    var paper = papers.find(function (item) { return item.is_primary; }) || papers[0] || {};
+    byId('paper-title').value = paper.title || '';
+    byId('paper-version').value = paper.version_label || '';
+    byId('paper-filename').value = paper.file_name || '';
+    byId('paper-path').value = paper.repository_path || '';
+    byId('paper-url').value = paper.public_url || '';
+    byId('paper-mime').value = paper.mime_type || 'application/pdf';
+
+    var publication = (relations[3].data || [])[0] || {};
+    byId('publication-platform').value = publication.platform || '';
+    byId('publication-doi').value = publication.doi || '';
+    byId('publication-url').value = publication.publication_url || '';
+    byId('publication-date').value = publication.publication_date || '';
+    byId('publication-citation').value = publication.citation_text || '';
+
+    byId('record-references').value = JSON.stringify((relations[4].data || []).map(function (item) {
+      return {reference_number:item.reference_number,citation_text:item.citation_text,doi:item.doi,source_url:item.source_url};
+    }), null, 2);
+
+    var versions = relations[5].data || [];
+    byId('last-saved').textContent = versions.length
+      ? 'Version history: ' + versions.map(function (v) { return v.version_label; }).join(' · ')
+      : 'No version snapshots yet';
+  }
+
+  function buildRecordPayload() {
+    var sections = parseJsonField('record-sections', {}, 'Sections');
+    var references = parseJsonField('record-references', [], 'References');
+    if (!sections || Array.isArray(sections) || typeof sections !== 'object') {
+      throw new Error('Sections must be a JSON object.');
+    }
+    if (!Array.isArray(references)) throw new Error('References must be a JSON array.');
+    references.forEach(function (item, index) {
+      if (!item || typeof item.citation_text !== 'string' || !item.citation_text.trim()) {
+        throw new Error('Reference ' + (index + 1) + ' needs citation_text.');
+      }
+    });
+    var title = value('record-title');
+    var slug = value('record-slug') || slugify(title);
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) throw new Error('Slug must contain lowercase letters, numbers and hyphens only.');
+    var keywords = value('record-keywords').split(',').map(function (item) { return item.trim(); }).filter(Boolean);
+    var pagePath = value('record-page') || ('record.html?slug=' + encodeURIComponent(slug));
+    return {
+      record_code:value('record-code'),
+      slug:slug,
+      title:title,
+      full_title:value('record-full-title') || null,
+      summary:value('record-summary'),
+      abstract:value('record-abstract') || null,
+      research_question:value('record-question') || null,
+      scientific_status:value('record-status'),
+      evidence_class:value('record-evidence') || 'Independent theoretical work',
+      version_label:value('record-version') || '0.1',
+      record_date:value('record-date') || null,
+      page_path:pagePath,
+      keywords:keywords,
+      sections:sections,
+      open_questions:value('record-open-questions') || null,
+      is_public:checked('record-public'),
+      updated_at:new Date().toISOString()
+    };
+  }
+
+  function hasPaperData() {
+    return ['paper-title','paper-filename','paper-path','paper-url'].some(function (id) { return value(id); });
+  }
+
+  async function saveRecord(makePublic) {
+    if (!currentUser) throw new Error('Administrator session is missing. Sign in again.');
+    var saveButtons = ['save-draft','publish-record','save-bottom','publish-bottom'];
+    saveButtons.forEach(function (id) { byId(id).disabled = true; });
+    setStatus('editor-status', 'Saving record and metadata…', 'info');
+    try {
+      if (makePublic === true) byId('record-public').checked = true;
+      var payload = buildRecordPayload();
+      if (!payload.record_code || !payload.title || !payload.summary) {
+        throw new Error('Record code, title and public summary are required.');
+      }
+      var row = Object.assign({}, payload);
+      if (selectedRecordId) row.id = selectedRecordId;
+      var savedResult = await supabaseClient.from('research_records')
+        .upsert(row, {onConflict:'id'}).select('*').single();
+      if (savedResult.error) throw savedResult.error;
+      var saved = savedResult.data;
+
+      var authorIds = selectedValues('record-authors');
+      var domainIds = selectedValues('record-domains');
+      await replaceRelation('record_authors', saved.id, authorIds.map(function (id, index) {
+        return {record_id:saved.id,author_id:id,author_order:index+1,contribution:null};
+      }));
+      await replaceRelation('record_domains', saved.id, domainIds.map(function (id) {
+        return {record_id:saved.id,domain_id:id};
+      }));
+
+      await savePaper(saved.id);
+      await savePublication(saved.id);
+      var references = parseJsonField('record-references', [], 'References');
+      await replaceRelation('research_references', saved.id, references.map(function (item, index) {
+        return {
+          record_id:saved.id,
+          reference_number:Number(item.reference_number) || index+1,
+          citation_text:String(item.citation_text).trim(),
+          doi:item.doi ? String(item.doi).trim() : null,
+          source_url:item.source_url ? String(item.source_url).trim() : null
+        };
+      }));
+
+      var versionRow = {
+        record_id:saved.id,
+        version_label:saved.version_label,
+        change_summary:value('change-summary') || 'Record saved from the administration console.',
+        snapshot:{
+          record_code:saved.record_code,slug:saved.slug,title:saved.title,full_title:saved.full_title,
+          summary:saved.summary,abstract:saved.abstract,research_question:saved.research_question,
+          scientific_status:saved.scientific_status,evidence_class:saved.evidence_class,
+          version_label:saved.version_label,record_date:saved.record_date,page_path:saved.page_path,
+          keywords:saved.keywords,sections:saved.sections,open_questions:saved.open_questions,is_public:saved.is_public,
+          authors:authorIds,domains:domainIds
+        },
+        created_by:currentUser.id
+      };
+      var versionResult = await supabaseClient.from('record_versions')
+        .upsert(versionRow, {onConflict:'record_id,version_label'});
+      if (versionResult.error) throw versionResult.error;
+
+      selectedRecordId = saved.id;
+      byId('change-summary').value = '';
+      setStatus('editor-status', saved.is_public
+        ? 'Published to the live research catalogue. Static page fallbacks remain available.'
+        : 'Draft saved privately. It is not included in the public catalogue.', 'success');
+      byId('last-saved').textContent = 'Saved ' + new Date().toLocaleString();
+      await loadDashboard();
+    } catch (error) {
+      setStatus('editor-status', 'Save failed: ' + (error.message || error), 'error');
+      throw error;
+    } finally {
+      saveButtons.forEach(function (id) { byId(id).disabled = false; });
+    }
+  }
+
+  async function replaceRelation(table, recordId, rows) {
+    var deleted = await supabaseClient.from(table).delete().eq('record_id', recordId);
+    if (deleted.error) throw new Error('Could not update ' + table + ': ' + deleted.error.message);
+    if (rows.length) {
+      var inserted = await supabaseClient.from(table).insert(rows);
+      if (inserted.error) throw new Error('Could not insert ' + table + ': ' + inserted.error.message);
+    }
+  }
+
+  async function savePaper(recordId) {
+    var existing = await supabaseClient.from('papers').select('id,is_primary').eq('record_id', recordId);
+    if (existing.error) throw existing.error;
+    var primary = (existing.data || []).find(function (item) { return item.is_primary; });
+    if (!hasPaperData()) {
+      if (primary) {
+        var removed = await supabaseClient.from('papers').delete().eq('id', primary.id);
+        if (removed.error) throw removed.error;
+      }
+      return;
+    }
+    var paper = {
+      record_id:recordId,
+      title:value('paper-title') || value('record-full-title') || value('record-title'),
+      version_label:value('paper-version') || value('record-version'),
+      file_name:value('paper-filename') || 'research-document.pdf',
+      repository_path:value('paper-path') || null,
+      public_url:value('paper-url') || null,
+      mime_type:value('paper-mime') || 'application/pdf',
+      is_primary:true
+    };
+    if (primary) paper.id = primary.id;
+    var saved = await supabaseClient.from('papers').upsert(paper,{onConflict:'id'});
+    if (saved.error) throw saved.error;
+  }
+
+  async function savePublication(recordId) {
+    var platform = value('publication-platform');
+    var existing = await supabaseClient.from('publications').select('id').eq('record_id',recordId).limit(1).maybeSingle();
+    if (existing.error) throw existing.error;
+    if (!platform) {
+      var removed = await supabaseClient.from('publications').delete().eq('record_id',recordId);
+      if (removed.error) throw removed.error;
+      return;
+    }
+    var publication = {
+      record_id:recordId,
+      platform:platform,
+      doi:value('publication-doi') || null,
+      publication_url:value('publication-url') || null,
+      citation_text:value('publication-citation') || null,
+      publication_date:value('publication-date') || null
+    };
+    if (existing.data) publication.id = existing.data.id;
+    var saved = await supabaseClient.from('publications').upsert(publication,{onConflict:'id'});
+    if (saved.error) throw saved.error;
+  }
+
+  async function saveAndReport(makePublic) {
+    try { await saveRecord(makePublic); }
+    catch (_) { /* Detailed error is already shown in the editor. */ }
+  }
+
+  function wireEvents() {
+    byId('send-link').addEventListener('click',sendMagicLink);
+    byId('sign-out').addEventListener('click',async function () {
+      await supabaseClient.auth.signOut();
+      currentUser=null;
+      setLoginVisible(true);
+      setStatus('login-status','Signed out.','success');
+      resetEditor();
+    });
+    byId('new-record').addEventListener('click',newRecord);
+    byId('record-search').addEventListener('input',renderRecordList);
+    byId('record-list').addEventListener('click',function (event) {
+      var button=event.target.closest('[data-record-id]');
+      if (button) selectRecord(button.getAttribute('data-record-id'));
+    });
+    byId('record-title').addEventListener('input',function () {
+      if (!selectedRecordId && !value('record-slug')) byId('record-slug').value=slugify(value('record-title'));
+    });
+    byId('record-slug').addEventListener('blur',function () {
+      if (!value('record-page') || value('record-page').indexOf('record.html?slug=')===0) {
+        byId('record-page').value='record.html?slug='+encodeURIComponent(value('record-slug'));
+      }
+    });
+    byId('save-draft').addEventListener('click',function () { saveAndReport(false); });
+    byId('save-bottom').addEventListener('click',function () { saveAndReport(false); });
+    byId('publish-record').addEventListener('click',function () { saveAndReport(true); });
+    byId('publish-bottom').addEventListener('click',function () { saveAndReport(true); });
+    byId('record-form').addEventListener('submit',function(event){event.preventDefault();});
+  }
+
+  async function init() {
+    if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+      setStatus('login-status','Supabase client library did not load. Refresh the page and try again.','error');
+      return;
+    }
+    supabaseClient = window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{
+      auth:{
+        flowType:'pkce',
+        autoRefreshToken:true,
+        persistSession:true,
+        detectSessionInUrl:true,
+        storage:window.sessionStorage
+      }
+    });
+    wireEvents();
+    supabaseClient.auth.onAuthStateChange(function (_event,session) {
+      window.setTimeout(function () {
+        authorizeSession(session).catch(function (error) {
+          setLoginVisible(true);
+          setStatus('login-status',error.message || 'Could not verify administrator session.','error');
+        });
+      },0);
+    });
+    var result=await supabaseClient.auth.getSession();
+    if (result.error) {
+      setStatus('login-status',result.error.message,'error');
+      return;
+    }
+    await authorizeSession(result.data.session);
+  }
+
+  document.addEventListener('DOMContentLoaded',function () {
+    init().catch(function (error) {
+      setStatus('login-status',error.message || 'Admin initialization failed.','error');
+    });
+  });
+})();
