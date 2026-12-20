@@ -22,18 +22,66 @@
 <section class="dark-home">
   <div class="wrap dark-hero">
     <p class="dark-kicker">SCIENTIFIC RESEARCH PLATFORM <span>EST. 2026</span></p>
-    <div class="dark-grid">
-      <div class="dark-copy">
-        <p class="dark-index">FUNDANICS / INDEPENDENT RESEARCH</p>
-        <h1>Exploring<br>Fundamental<br><em>Possibilities.</em></h1>
-        <p class="dark-lead">An independent platform for investigating physics, matter, time, fields and emergent phenomena.</p>
-        <div class="dark-actions">
-          <a class="dark-button" href="./research/">Explore Research <span>↗</span></a>
-          <a class="dark-outline" href="./about/">Our Approach</a>
-        </div>
+    <section class="research-book-section" aria-labelledby="research-book-heading">
+      <div class="research-book-heading">
+        <p class="book-eyebrow">FUNDANICS / RESEARCH ARCHIVE · DIGITAL EDITION 01</p>
+        <h1 id="research-book-heading">A book of research.</h1>
+        <p>Turn through the research record. Open the volume, explore its pages, or close it when you are done.</p>
       </div>
 
-    </div>
+      <div class="research-book" id="research-book" data-mode="open" role="region" aria-label="Interactive FUNDANICS research book">
+        <div class="book-meta"><span>RESEARCH VOLUME 001</span><span>FADH · VERSION 1.0</span><span>2026</span></div>
+        <div class="book-stage">
+          <div class="book-open-view">
+            <div class="book-spread" id="book-spread">
+              <article class="book-page book-left" id="book-left" aria-label="Left book page">
+                <div class="paper-inner" id="book-left-content"></div>
+              </article>
+              <article class="book-page book-right" id="book-right" aria-label="Right book page">
+                <div class="paper-inner" id="book-right-content"></div>
+              </article>
+              <div class="book-turn" id="book-turn" aria-hidden="true" hidden>
+                <div class="book-turn-face turn-front" id="book-turn-front"></div>
+                <div class="book-turn-face turn-back" id="book-turn-back"></div>
+              </div>
+              <div class="book-spine" aria-hidden="true"></div>
+            </div>
+          </div>
+
+          <div class="book-closed-view" aria-label="Closed research book">
+            <div class="closed-book-object">
+              <div class="closed-book-pages" aria-hidden="true"></div>
+              <div class="closed-book-spine" aria-hidden="true"></div>
+              <button class="book-cover" id="book-reopen" type="button" aria-label="Open the FUNDANICS research book">
+                <span class="cover-kicker">FUNDANICS · RESEARCH ARCHIVE</span>
+                <span class="cover-emblem" aria-hidden="true">
+                  <svg viewBox="0 0 180 180">
+                    <circle cx="90" cy="90" r="52"></circle>
+                    <ellipse cx="90" cy="90" rx="78" ry="27" transform="rotate(-32 90 90)"></ellipse>
+                    <ellipse cx="90" cy="90" rx="78" ry="27" transform="rotate(32 90 90)"></ellipse>
+                    <path d="M90 23V157M23 90H157"></path>
+                    <circle cx="90" cy="90" r="5"></circle>
+                  </svg>
+                </span>
+                <span class="cover-title">FUNDANICS</span>
+                <span class="cover-subtitle">THEORETICAL RESEARCH<br>AND SCIENTIFIC EXPLORATION</span>
+                <span class="cover-edition">VOLUME 001 <i></i> 2026</span>
+                <span class="cover-open-hint">OPEN THE BOOK <b>↗</b></span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="book-controls" id="book-controls">
+          <button class="book-control" id="book-previous" type="button" disabled aria-label="Turn to previous page">← <span>Previous</span></button>
+          <span class="book-page-status" id="book-page-status" aria-live="polite">PAGES 01–02 / 16</span>
+          <button class="book-control book-next" id="book-next" type="button" aria-label="Turn to next page"><span>Next</span> →</button>
+          <button class="book-control book-close" id="book-close" type="button" aria-label="Close the research book"><span>Close book</span> <b>×</b></button>
+        </div>
+        <p class="book-reader-hint">USE THE ARROWS OR SWIPE THE PAGE TO TURN · SELECT “CLOSE BOOK” TO RETURN TO THE COVER</p>
+      </div>
+    </section>
+
     <div class="dark-bottom">
       <a href="./research/"><span class="dark-symbol">⌘</span><span><b>Research</b><small>Indexed papers and records</small></span></a>
       <a href="./investigations/"><span class="dark-symbol">∿</span><span><b>Investigations</b><small>Questions under examination</small></span></a>
