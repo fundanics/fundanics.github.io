@@ -2,137 +2,1017 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>FUNDANICS — Independent Scientific Research &amp; Theoretical Exploration</title>
-<meta name="description" content="FUNDANICS is an independent research platform dedicated to scientific investigation, theoretical development, mathematical exploration, and the documentation of original research.">
-<link rel="canonical" href="https://fundanics.pages.dev/">
-<meta property="og:type" content="website"><meta property="og:site_name" content="FUNDANICS"><meta property="og:title" content="FUNDANICS — Independent Scientific Research &amp; Theoretical Exploration"><meta property="og:description" content="FUNDANICS is an independent research platform dedicated to scientific investigation, theoretical development, mathematical exploration, and the documentation of original research."><meta property="og:url" content="https://fundanics.pages.dev/">
-<meta name="theme-color" content="#080a0e">
-<link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./assets/css/style.css?v=fundanics-shelf-31-final">
-<link rel="stylesheet" href="./assets/css/research-bookshelf-v36.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"ResearchOrganization","name":"FUNDANICS","url":"https://fundanics.pages.dev/","founder":{"@type":"Person","name":"Kratik Sharma"},"sameAs":["https://github.com/fundanics","https://github.com/ontologicalcipher","https://ontologicalcipher.github.io/"]}</script>
-<link rel="stylesheet" href="./assets/css/bookshelf-3d-v37.css">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#211813">
+<title>FUNDANICS — Knowledge is built brick by brick</title>
+<meta name="description" content="FUNDANICS is an independent scientific research archive for theories, hypotheses, investigations and evidence-led work.">
+<style>
+:root{
+  --brick:#8d4934;--brick-deep:#603a2f;--mortar:#b9a99a;--espresso:#1c1714;--espresso-2:#211b17;
+  --paper:#f6f0e6;--paper-2:#efe6d8;--brass:#c7a77a;--muted:#c6b9a8;
+  --serif:Georgia,'Times New Roman',serif;--sans:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;background:var(--espresso);scroll-padding-top:86px;width:100%;max-width:100%;overflow-x:clip!important}
+body{
+  margin:0;min-height:100vh;width:100%;max-width:100%;overflow-x:clip!important;color:var(--paper);font-family:var(--sans);
+  background-color:#241a15;
+  background-image:
+    radial-gradient(ellipse at 52% 0%,rgba(167,91,58,.2),transparent 58%),
+    repeating-linear-gradient(0deg,transparent 0 20px,rgba(18,12,9,.42) 20px 22px,transparent 22px 24px),
+    repeating-linear-gradient(90deg,transparent 0 43px,rgba(18,12,9,.34) 43px 45px,transparent 45px 90px),
+    repeating-linear-gradient(90deg,transparent 0 43px,rgba(18,12,9,.32) 43px 45px,transparent 45px 90px);
+  background-size:100% 100%,90px 48px,90px 48px,90px 48px;
+  background-position:0 0,0 0,0 0,45px 24px;
+}
+body.modal-open{overflow:hidden}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit}
+button{color:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--brass);outline-offset:4px}
+::selection{background:rgba(199,167,122,.3);color:#fff6e9}
+#worldCanvas{
+  position:absolute;inset:0;width:100%;height:100%;z-index:0;display:block;
+  background:transparent;touch-action:pan-y;pointer-events:auto;cursor:grab;
+  -webkit-mask-image:radial-gradient(ellipse 112% 112% at 68% 48%,#000 48%,rgba(0,0,0,.92) 72%,transparent 106%);
+  mask-image:radial-gradient(ellipse 112% 112% at 68% 48%,#000 48%,rgba(0,0,0,.92) 72%,transparent 106%);
+}
+.world-fallback{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:
+  radial-gradient(ellipse at 72% 43%,rgba(0,0,0,.15),transparent 39%),
+  repeating-linear-gradient(0deg,transparent 0 17px,rgba(17,11,8,.56) 17px 20px,transparent 20px 22px),
+  repeating-linear-gradient(90deg,#653827 0 38px,#34231c 38px 41px,#78422e 41px 79px,#34231c 79px 82px);
+  background-size:100% 100%,82px 44px,82px 44px;background-position:0 0,0 0,41px 22px;
+}
+.world-fallback:after{content:none}
+.world-fallback[hidden]{display:none}.world-fallback canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;-webkit-mask-image:radial-gradient(ellipse 112% 108% at 53% 48%,#000 60%,transparent 108%);mask-image:radial-gradient(ellipse 112% 108% at 53% 48%,#000 60%,transparent 108%)}
+.site-header{position:fixed;z-index:30;inset:0 0 auto;width:100%;max-width:100%;display:flex;align-items:center;justify-content:space-between;gap:28px;padding:18px clamp(20px,5vw,76px);background:linear-gradient(180deg,rgba(22,15,11,.58),rgba(22,15,11,.08));transition:background .35s,backdrop-filter .35s,box-shadow .35s}
+.site-header.scrolled{background:rgba(28,20,15,.62);backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px);box-shadow:0 12px 32px rgba(0,0,0,.15)}
+.brand{display:flex;align-items:center;gap:12px;white-space:nowrap;font:600 14px/1 var(--sans);letter-spacing:.28em;text-transform:uppercase}
+.brand-seal{display:grid;place-items:center;width:29px;height:29px;color:#e3c7a4;font:italic 18px/1 var(--serif);transform:rotate(-8deg);text-shadow:0 2px 8px #090604}
+.nav{display:flex;align-items:center;gap:clamp(14px,2.65vw,38px);color:#d1c2b2;font-size:12px;letter-spacing:.045em}
+.nav a{position:relative;padding:8px 0;transition:color .2s,text-shadow .2s}
+.nav a:hover,.nav a.active{color:#fff1dc;text-shadow:0 0 16px rgba(225,182,137,.5)}
+.nav a:after{content:none}.nav a:hover,.nav a.active{ text-shadow:0 0 18px rgba(225,182,137,.5)}
+.nav .add-link{padding:10px 15px;color:#f0d7b5;background:radial-gradient(ellipse,rgba(158,91,54,.55),rgba(82,47,31,.22) 70%,transparent 100%);font:600 10px/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.nav-toggle{display:none;border:0;background:none;color:var(--paper);font-size:24px;cursor:pointer}
+main,.site-footer{position:relative;z-index:2}
+.hero{position:relative;min-height:100svh;display:flex;align-items:center;padding:120px clamp(24px,7vw,104px) 72px;isolation:isolate;overflow:hidden}
+.hero-copy{position:relative;z-index:3;pointer-events:none}.hero-copy a,.hero-copy button{pointer-events:auto}.hero-copy :focus-visible{pointer-events:auto}
+.scene-hint{z-index:3}
+.hero:before{content:"";position:absolute;z-index:-1;inset:0 44% 0 0;background:radial-gradient(ellipse at 25% 48%,rgba(24,16,12,.74),rgba(24,16,12,.48) 42%,transparent 83%);pointer-events:none}
+.hero-copy{width:min(44%,610px);min-width:360px;margin-top:14px;text-shadow:0 3px 18px rgba(0,0,0,.38)}
+.eyebrow,.section-kicker{display:flex;align-items:center;gap:12px;color:#d0a67d;font:600 10px/1.6 var(--mono);letter-spacing:.2em;text-transform:uppercase}
+.eyebrow:before{content:"";width:27px;height:1px;background:#ba815d;box-shadow:0 0 12px #ad7250}
+.hero h1{margin:28px 0 22px;font:400 clamp(55px,7.4vw,104px)/.91 var(--serif);letter-spacing:-.065em;color:#f5ecdf;text-wrap:balance}
+.hero h1 em{color:#d3a47d;font-weight:400}
+.hero-lead{max-width:48ch;color:#d1c0ae;font:400 clamp(15px,1.3vw,18px)/1.85 var(--sans)}
+.hero-meta{display:flex;gap:20px;flex-wrap:wrap;margin:27px 0 0;color:#ad9580;font:500 9px/1.6 var(--mono);letter-spacing:.12em;text-transform:uppercase}
+.hero-actions{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin-top:32px}
+.action-primary{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;background:linear-gradient(145deg,#b97b53,#81482f);color:#fff1df;border:0;border-radius:3px 15px 5px 12px;box-shadow:0 8px 22px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.2);font-size:12px;letter-spacing:.035em;cursor:pointer;transition:transform .25s,filter .25s}
+.action-primary:hover{transform:translateY(-3px) rotate(-.4deg);filter:brightness(1.12)}
+.action-quiet{color:#e4cfb6;font:500 11px/1.6 var(--mono);letter-spacing:.08em;text-transform:uppercase;cursor:pointer;background:none;border:0;padding:10px 0}
+.action-quiet:hover{color:#fff1de}
+.hero-footnote{margin-top:36px;max-width:44ch;color:#927e6b;font:500 9px/1.8 var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.scene-hint{position:absolute;right:7%;bottom:8%;max-width:260px;color:rgba(235,213,188,.72);font:500 9px/1.8 var(--mono);letter-spacing:.12em;text-align:right;text-transform:uppercase;text-shadow:0 2px 10px #080503;pointer-events:none}
+.section{position:relative;min-height:72vh;padding:clamp(90px,12vw,150px) clamp(22px,8vw,120px);scroll-margin-top:65px;isolation:isolate}
+.section:before{content:"";position:absolute;z-index:-1;inset:7% 2% 5%;background:radial-gradient(ellipse at 50% 48%,rgba(24,15,11,.74),rgba(27,18,13,.48) 55%,transparent 82%);filter:blur(5px);pointer-events:none}
+.section-inner{width:min(1120px,100%);margin:0 auto}
+.section-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,.78fr);gap:clamp(25px,7vw,100px);align-items:end;margin-bottom:clamp(36px,6vw,76px)}
+.section-kicker{color:#c39169;font-size:9px}
+.section h2{margin:14px 0 0;color:#f2e7d8;font:400 clamp(36px,5.6vw,70px)/1.02 var(--serif);letter-spacing:-.045em;text-wrap:balance}
+.section-intro{max-width:46ch;margin:0;color:#c5b5a5;font-size:14px;line-height:1.85}
+.research-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(22px,4vw,56px)}
+.research-entry{position:relative;min-height:210px;padding:10px 0 4px 2px;background:radial-gradient(ellipse at 44% 55%,rgba(37,23,16,.52),transparent 78%);transition:transform .25s}
+.research-entry:hover{transform:translateY(-4px)}
+.entry-code{color:#c29168;font:500 9px/1.6 var(--mono);letter-spacing:.12em;text-transform:uppercase}
+.research-entry h3{margin:18px 0 10px;color:#f0e5d7;font:400 clamp(25px,3vw,38px)/1.06 var(--serif)}
+.research-entry p{max-width:38ch;color:#c1b09e;font-size:13px;line-height:1.8}
+.entry-link{display:inline-block;margin-top:12px;color:#d2ad85;font:600 9px/1.6 var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.entry-link:hover{color:#fff0d9}
+.method-flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(26px,5vw,70px);margin-top:20px}
+.method-step{position:relative;padding:18px 0 4px 2px;background:radial-gradient(ellipse at 48% 40%,rgba(30,19,13,.58),transparent 78%)}
+.method-no{color:#c99a71;font:500 10px/1.4 var(--mono);letter-spacing:.15em}
+.method-step h3{margin:14px 0 10px;color:#f1e4d3;font:400 clamp(24px,2.6vw,33px)/1.05 var(--serif)}
+.method-step p{max-width:37ch;margin:0;color:#c2b1a0;font-size:13px;line-height:1.85}
+.publication-feature{display:grid;grid-template-columns:minmax(190px,.6fr) minmax(0,1.4fr);gap:clamp(28px,6vw,90px);align-items:center;max-width:930px;margin:0 auto;padding:clamp(20px,4vw,48px) 0;background:radial-gradient(ellipse at 25% 50%,rgba(22,14,10,.72),transparent 80%)}
+.publication-cover{position:relative;justify-self:center;display:flex;flex-direction:column;align-items:center;justify-content:space-between;width:clamp(145px,18vw,220px);aspect-ratio:.69;padding:18px 14px 16px;background:linear-gradient(110deg,#071522 0%,#24435c 18%,#15324c 67%,#081a2b 100%);color:#e8ddc8;box-shadow:18px 22px 28px rgba(0,0,0,.46),inset 4px 0 7px rgba(255,255,255,.12),inset -5px 0 8px rgba(0,0,0,.28);transform:perspective(700px) rotateY(-12deg) rotateZ(-1.5deg)}
+.publication-cover:before{content:"";position:absolute;inset:7px;background:radial-gradient(ellipse,rgba(220,195,153,.08),transparent 72%);pointer-events:none}
+.cover-kicker{font:500 7px/1.6 var(--mono);letter-spacing:.15em;color:#d4c2a3;text-align:center}
+.cover-sigil{font:400 38px/1 var(--serif);color:#d5c09d;text-shadow:0 2px 8px #07101b}
+.cover-name{font:500 25px/1 var(--sans);letter-spacing:.22em;margin-left:.22em}
+.cover-sub{font:500 7px/1.8 var(--mono);letter-spacing:.1em;text-align:center;color:#c3b69f}
+.publication-copy .meta{color:#c0916c;font:500 9px/1.8 var(--mono);letter-spacing:.1em}
+.publication-copy h3{margin:14px 0;color:#f4eade;font:400 clamp(27px,3.8vw,46px)/1.05 var(--serif)}
+.publication-copy p{max-width:58ch;color:#c8b8a7;font-size:14px;line-height:1.9}
+.publication-actions{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin-top:20px}
+.publication-actions a{color:#e0c39f;font:600 9px/1.6 var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.about-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(220px,.65fr);gap:clamp(32px,8vw,110px);align-items:center}
+.about-copy p{max-width:65ch;color:#c8b8a7;font-size:14px;line-height:1.95}
+.about-stats{display:grid;grid-template-columns:1fr 1fr;gap:20px 28px;padding:18px 0;background:radial-gradient(ellipse,rgba(25,16,11,.58),transparent 78%)}
+.stat strong{display:block;color:#e1bb92;font:400 clamp(26px,3vw,38px)/1 var(--serif)}
+.stat span{display:block;margin-top:7px;color:#a99784;font:500 9px/1.6 var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.contact-row{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;padding:20px 0;background:radial-gradient(ellipse at 38% 50%,rgba(24,15,10,.7),transparent 82%)}
+.contact-row h2{max-width:17ch;margin:0;font-size:clamp(32px,5vw,58px)}
+.contact-row p{max-width:46ch;color:#c5b4a2;line-height:1.8}
+.site-footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:35px clamp(22px,6vw,90px) 40px;color:#9e8875;font:500 9px/1.8 var(--mono);letter-spacing:.08em;text-transform:uppercase;background:linear-gradient(180deg,transparent,rgba(13,9,7,.48))}
+.add-hypothesis-fab{position:fixed;z-index:29;right:clamp(17px,3vw,42px);bottom:clamp(17px,3vw,36px);display:flex;align-items:center;gap:11px;padding:13px 18px 13px 15px;border:0;border-radius:3px 17px 5px 16px;background:linear-gradient(145deg,rgba(226,204,172,.98),rgba(190,156,116,.96));color:#2d1d14;box-shadow:0 9px 30px rgba(0,0,0,.34),inset 0 1px rgba(255,255,255,.5);font:700 9px/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:transform .25s,filter .25s}
+.add-hypothesis-fab:hover{transform:translateY(-4px) rotate(-.5deg);filter:brightness(1.07)}
+.fab-mark{font:400 20px/1 var(--serif)}
+/* parchment surfaces deliberately have no rectangular border */
+.dialog-scrim{position:fixed;z-index:100;inset:0;width:100%;max-width:100%;display:grid;place-items:center;padding:20px;background:rgba(14,9,7,.78);backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px);opacity:0;visibility:hidden;transition:opacity .32s,visibility .32s}
+.dialog-scrim.open{opacity:1;visibility:visible}
+.parchment-dialog{position:relative;width:min(720px,100%);max-height:min(90svh,900px);overflow:auto;padding:clamp(24px,5vw,48px);color:#2b241e;background:radial-gradient(ellipse at 18% 8%,rgba(255,255,255,.8),transparent 48%),linear-gradient(135deg,#f6f0e6,#e9decc);box-shadow:0 35px 90px rgba(0,0,0,.56),inset 0 0 48px rgba(129,94,59,.13);clip-path:polygon(1.2% .5%,98.7% 0,99.4% 3%,99% 96%,97.8% 99.5%,2% 99%,.4% 96%,0 3%)}
+.dialog-close{position:absolute;right:19px;top:17px;width:38px;height:38px;display:grid;place-items:center;border:0;background:rgba(72,48,32,.08);color:#39271d;font-size:23px;cursor:pointer;border-radius:50%}
+.dialog-eyebrow{color:#986448;font:700 9px/1.6 var(--mono);letter-spacing:.16em;text-transform:uppercase}
+.parchment-dialog h2{margin:10px 38px 12px 0;color:#2c211a;font:400 clamp(32px,5vw,48px)/1 var(--serif);letter-spacing:-.035em}
+.dialog-intro{margin:0 0 24px;color:#625244;font-size:13px;line-height:1.7}
+.hypothesis-form{display:grid;grid-template-columns:1fr 1fr;gap:15px 20px}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field.wide{grid-column:1/-1}
+.field label{color:#77563f;font:700 9px/1.5 var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.field input,.field select,.field textarea{width:100%;border:0;border-radius:3px;background:rgba(111,79,49,.085);padding:11px 12px;color:#2d251f;font:400 13px/1.5 var(--sans);box-shadow:inset 0 1px 3px rgba(59,40,24,.08)}
+.field input::placeholder,.field textarea::placeholder{color:#9a8874}
+.field textarea{min-height:145px;resize:vertical}
+.field .field-help{color:#927d67;font-size:10px;line-height:1.5}
+.file-pick{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 11px;background:rgba(111,79,49,.085);color:#63452f;font-size:12px;border-radius:3px}
+.file-pick input{max-width:100%;padding:0;background:transparent;box-shadow:none}
+.form-actions{grid-column:1/-1;display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:8px}
+.form-submit{min-height:44px;padding:0 18px;border:0;border-radius:2px 12px 3px 10px;background:#8d4934;color:#fff2df;font:700 10px/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase;cursor:pointer;box-shadow:0 7px 17px rgba(77,42,25,.2)}
+.form-status{color:#72553c;font-size:11px;line-height:1.5}
+/* 3D research reader */
+.reader-overlay{position:fixed;z-index:120;inset:0;width:100%;max-width:100%;display:grid;grid-template-rows:auto 1fr auto;gap:10px;padding:clamp(13px,2.5vw,30px);background:radial-gradient(ellipse at 50% 47%,rgba(101,65,40,.32),rgba(16,10,7,.91) 74%),rgba(15,10,7,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s}
+.reader-overlay.open{opacity:1;visibility:visible}
+.reader-topbar,.reader-bottom{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;max-width:1100px;width:100%;margin:0 auto;color:#cfbda6;font:500 9px/1.6 var(--mono);letter-spacing:.12em;text-transform:uppercase}
+.reader-topbar button,.reader-bottom button{border:0;background:rgba(204,175,139,.12);border-radius:2px 10px 3px 9px;padding:10px 14px;color:#f0ddc5;font:600 9px/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+.reader-topbar button:hover,.reader-bottom button:hover{background:rgba(204,175,139,.25)}
+#readerRemove[hidden]{display:none!important}
+#readerRemove{color:#e4c6a5;background:rgba(133,73,48,.18)}
+.reader-stage{position:relative;min-height:0;width:100%;height:100%;overflow:hidden;display:grid;place-items:center}
+#readerCanvas{width:min(1380px,100%);height:100%;min-height:350px;display:block;touch-action:pan-y}
+.reader-bottom{justify-content:center}
+.reader-instruction{color:#9d8b77;text-align:center}
+.reader-status{min-width:115px;text-align:center}
+.toast{position:fixed;z-index:150;left:50%;bottom:28px;transform:translate(-50%,18px);padding:12px 18px;background:rgba(31,22,16,.94);color:#ead9c5;box-shadow:0 12px 35px rgba(0,0,0,.36);font-size:12px;line-height:1.5;opacity:0;visibility:hidden;transition:.25s;pointer-events:none;max-width:min(92vw,520px);text-align:center}
+.toast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.reader-text-fallback{width:min(1050px,100%);height:min(70vh,720px);display:grid;grid-template-columns:1fr 1fr;align-items:stretch;gap:0;perspective:1400px;filter:drop-shadow(0 25px 28px rgba(0,0,0,.48))}
+.reader-text-fallback[hidden]{display:none!important}
+.reader-text-page{min-width:0;overflow:hidden;padding:clamp(22px,4vw,46px);color:#33271e;background:linear-gradient(105deg,#e5d8c4,#f7f0e4 12%,#f3ebdd 88%,#dfd0ba);box-shadow:inset -12px 0 22px -20px rgba(45,26,12,.45)}
+.reader-text-page:first-child{border-radius:5px 0 0 4px;background:linear-gradient(90deg,#e6d8c2,#f8f1e5 14%,#eee4d4)}
+.reader-text-page:last-child{border-radius:0 5px 4px 0;background:linear-gradient(90deg,#e9dfd0,#fbf5e9 12%,#eee4d4)}
+.reader-text-page small{display:block;color:#8f7355;font:600 9px/1.6 var(--mono);letter-spacing:.12em;text-transform:uppercase}
+.reader-text-page h2{margin:30px 0 20px;color:#2b2119;font:400 clamp(24px,3.1vw,38px)/1.05 var(--serif)}
+.reader-text-page p{white-space:pre-wrap;overflow:auto;max-height:75%;color:#504235;font:400 clamp(12px,1.05vw,14px)/1.8 var(--serif)}
+@media(max-width:700px){.reader-text-fallback{height:70svh;grid-template-columns:1fr}.reader-text-page{padding:20px 22px}.reader-text-page:last-child{display:none}.reader-text-page p{font-size:13px;max-height:72%}}
+.webgl-fallback-note{position:absolute;z-index:9;right:18px;bottom:16px;max-width:340px;padding:8px 10px;color:rgba(240,224,202,.78);font:500 9px/1.5 var(--mono);background:rgba(25,17,12,.42);border-radius:2px 9px 3px 7px;display:none;pointer-events:none}
+@media(max-width:900px){
+  .hero{padding-left:5vw;padding-right:5vw}.hero-copy{width:47%;min-width:310px}.hero h1{font-size:clamp(52px,8vw,82px)}
+  .section{padding-left:6vw;padding-right:6vw}.publication-feature{gap:34px}
+}
+@media(max-width:700px){
+  #worldCanvas{-webkit-mask-image:radial-gradient(ellipse 112% 106% at 50% 54%,#000 52%,rgba(0,0,0,.9) 76%,transparent 108%);mask-image:radial-gradient(ellipse 112% 106% at 50% 54%,#000 52%,rgba(0,0,0,.9) 76%,transparent 108%)}
+  .hero-footnote,.scene-hint{display:none}
+  .site-header{padding:14px 18px}.brand{font-size:12px;letter-spacing:.2em}.brand-seal{width:25px;height:25px}
+  .nav-toggle{display:block}.nav{position:absolute;top:100%;left:0;right:0;display:none;align-items:flex-start;flex-direction:column;gap:3px;padding:14px 22px 20px;background:rgba(27,19,14,.92);backdrop-filter:blur(14px);box-shadow:0 14px 25px rgba(0,0,0,.22)}
+  .nav.open{display:flex}.nav a{padding:10px 0}.nav .add-link{padding:12px 14px}
+  .hero{min-height:122svh;align-items:flex-start;padding:105px 22px 52svh}.hero:before{inset:0 0 38%;background:radial-gradient(ellipse at 28% 17%,rgba(25,16,11,.84),rgba(25,16,11,.56) 53%,transparent 95%)}
+  .hero-copy{width:100%;min-width:0;max-width:620px;margin:0}.hero h1{font-size:clamp(51px,13vw,78px);margin:22px 0 16px;max-width:9ch}.hero-lead{max-width:39ch;font-size:14px;line-height:1.7}.hero-meta{gap:12px;margin-top:18px;font-size:8px}.hero-actions{gap:17px;margin-top:23px}.hero-footnote{margin-top:20px;font-size:8px;max-width:37ch}
+  .scene-hint{right:5%;bottom:5%;font-size:8px;max-width:180px}
+  .section{min-height:auto;padding:85px 23px 88px}.section:before{inset:4% -4% 4%;background:radial-gradient(ellipse,rgba(22,14,10,.82),rgba(22,14,10,.56) 60%,transparent 88%)}
+  .section-head{grid-template-columns:1fr;gap:15px;margin-bottom:34px}.section h2{font-size:clamp(37px,10vw,55px)}.section-intro{font-size:13px}
+  .research-list,.method-flow{grid-template-columns:1fr;gap:24px}.research-entry{min-height:0;padding:5px 0 13px}.research-entry h3{margin:10px 0 6px}.research-entry p{margin:5px 0}.method-step{padding:8px 0 7px}.method-step h3{margin:9px 0 7px}
+  .publication-feature{grid-template-columns:1fr;gap:30px}.publication-cover{width:155px}.publication-copy{text-align:center}.publication-actions{justify-content:center}
+  .about-layout{grid-template-columns:1fr;gap:24px}.about-stats{max-width:460px}.contact-row{align-items:flex-start;flex-direction:column}
+  .site-footer{padding:28px 23px 38px;gap:7px;flex-direction:column}
+  .add-hypothesis-fab{right:14px;bottom:14px;padding:12px 14px;font-size:8px}.dialog-scrim{padding:10px}.parchment-dialog{max-height:94svh;padding:24px 19px}.hypothesis-form{grid-template-columns:1fr}.field.wide{grid-column:auto}.form-actions{grid-column:auto}
+  .reader-overlay{padding:10px;gap:6px}.reader-topbar{font-size:8px}.reader-stage{min-height:340px}#readerCanvas{min-height:340px}.reader-bottom{gap:7px}.reader-instruction{width:100%;order:3;font-size:8px}
+}
+@media(max-width:380px){.hero h1{font-size:49px}.hero{padding-left:18px;padding-right:18px}.hero-lead{font-size:13px}.section{padding-left:19px;padding-right:19px}.reader-topbar{font-size:7px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
+</style>
 </head>
-<body data-fundanics-build="2026-12-20-v38-webgl-spines">
-<a class="skip" href="#main">Skip to main content</a>
-<header class="site-header"><div class="wrap hbar">
-<a class="brand" href="./">FUNDANICS</a>
-<button class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="site-nav">Menu</button>
-<nav class="nav" id="site-nav" aria-label="Primary"><a href="./" aria-current="page">Home</a><a href="./research/">Research</a><a href="./about/">About</a><a href="./contact/">Contact</a></nav></div></header>
-<main id="main">
-<section class="dark-home">
-  <div class="wrap dark-hero">
-    <p class="dark-kicker">SCIENTIFIC RESEARCH PLATFORM <span>EST. 2026</span></p>
-    <section class="research-library" id="research-library" aria-label="FUNDANICS research library">
-      <div class="library-grid">
-        <div class="library-intro">
-          <p class="book-eyebrow">FUNDANICS / PRIVATE RESEARCH ARCHIVE</p>
-          <h1>Research, <em>bound.</em></h1>
-          <p class="library-lead">A living collection of theoretical work, scientific questions and research records. Select a volume from the shelf to open its pages.</p>
-          <div class="library-volume-index">
-            <span class="library-index-number">01</span>
-            <div><b>FADH</b><small>FUNDANICS Atomic Decoupling Hypothesis</small></div>
-            <span class="library-index-status">VOLUME 001 · 2026</span>
-          </div>
-          <p class="library-interaction-note">SELECT A BOOK TO READ. TAP THE OPEN BOOK TO ENLARGE IT; SCROLL DOWN TO RESTORE ITS NORMAL SIZE.</p>
-          <p class="library-interaction-note" id="library-db-status" role="status" aria-live="polite">RESEARCH CATALOGUE · CONNECTING</p>
-        </div>
-
-        <div class="book-shelf" id="book-shelf" aria-label="Interactive three-dimensional FUNDANICS research library">
-          <div class="shelf-heading">
-            <span>THE RESEARCH LIBRARY</span>
-            <span id="bookshelf-volume-count">PUBLIC RESEARCH VOLUMES</span>
-          </div>
-          <div class="bookshelf3d-stage" id="bookshelf3d-stage">
-            <canvas id="bookshelf-3d-canvas" aria-label="Three-dimensional walnut research bookshelf. Select a book spine to open its research."></canvas>
-            <div class="bookshelf3d-loading" id="bookshelf3d-loading">BUILDING THE RESEARCH LIBRARY…</div>
-            <div class="bookshelf3d-fallback" id="bookshelf3d-fallback" hidden>
-              <p>THE 3D LIBRARY COULD NOT START IN THIS BROWSER.</p>
-              <button type="button" id="bookshelf-fallback-open">OPEN FADH RESEARCH</button>
-            </div>
-          </div>
-          <button type="button" id="book-select" class="book-select-accessible">Open FADH — FUNDANICS Atomic Decoupling Hypothesis</button>
-          <a id="research-index-select" class="book-select-accessible" href="./research/">Open the research catalogue</a>
-          <p class="shelf-caption">SELECT A BOOK SPINE TO OPEN THAT RESEARCH VOLUME.</p>
-        </div>
-      </div>
-
-      <div class="book-reader-overlay" id="book-reader-overlay" data-reader-state="hidden" aria-hidden="true">
-        <div class="reader-backdrop" id="book-reader-backdrop"></div>
-        <div class="reader-shell" role="dialog" aria-modal="true" aria-label="FADH research volume reader">
-          <div class="reader-topbar">
-            <span>FUNDANICS / VOLUME 001 / FADH</span>
-            <span id="book-page-status" aria-live="polite">PAGES 01–02 / 16</span>
-            <button class="reader-close" id="book-close" type="button" aria-label="Close the entire book and return to the shelf">CLOSE VOLUME <b>×</b></button>
-          </div>
-          <div class="book-stage" id="book-stage">
-            <div class="reader-closed-book" id="reader-closed-book" aria-hidden="true">
-              <div class="reader-closed-pages"></div>
-              <div class="reader-closed-spine"></div>
-              <div class="reader-closed-cover">
-                <span>FUNDANICS · RESEARCH ARCHIVE</span>
-                <svg viewBox="0 0 180 180" aria-hidden="true"><circle cx="90" cy="90" r="52"></circle><ellipse cx="90" cy="90" rx="78" ry="27" transform="rotate(-32 90 90)"></ellipse><ellipse cx="90" cy="90" rx="78" ry="27" transform="rotate(32 90 90)"></ellipse><path d="M90 23V157M23 90H157"></path><circle cx="90" cy="90" r="5"></circle></svg>
-                <b>FADH</b>
-                <small>ATOMIC DECOUPLING HYPOTHESIS</small>
-                <i>VOLUME 001 · 2026</i>
-              </div>
-            </div>
-            <div class="book-open-view">
-              <div class="book-spread" id="book-spread">
-                <div class="book-hardcover book-back-cover" aria-hidden="true"></div>
-                <article class="book-page book-left" id="book-left" aria-label="Left book page"><div class="paper-inner" id="book-left-content"></div></article>
-                <article class="book-page book-right" id="book-right" aria-label="Right book page"><div class="paper-inner" id="book-right-content"></div></article>
-                <div class="book-turn" id="book-turn" aria-hidden="true" hidden>
-                  <div class="book-turn-face turn-front" id="book-turn-front"></div>
-                  <div class="book-turn-face turn-back" id="book-turn-back"></div>
-                </div>
-                <div class="book-spine" aria-hidden="true"></div>
-                <div class="book-hardcover book-front-cover" aria-hidden="true"></div>
-                <button class="book-edge book-edge-previous" id="book-previous" type="button" aria-label="Turn to previous page">‹</button>
-                <button class="book-edge book-edge-next" id="book-next" type="button" aria-label="Turn to next page">›</button>
-              </div>
-            </div>
-          </div>
-          <p class="reader-bottom-hint">TAP THE PAGE CENTRE TO ENLARGE · SCROLL DOWN TO RESTORE · TAP A PAGE EDGE OR SWIPE TO TURN</p>
-        </div>
-      </div>
-    </section>
-
-    <div class="dark-bottom">
-      <a href="./research/"><span class="dark-symbol">⌘</span><span><b>Research</b><small>Indexed papers and records</small></span></a>
-      <a href="./investigations/"><span class="dark-symbol">∿</span><span><b>Investigations</b><small>Questions under examination</small></span></a>
-      <a href="./publications/"><span class="dark-symbol">⌑</span><span><b>Publications</b><small>Manuscripts and releases</small></span></a>
-      <a href="./laboratory/"><span class="dark-symbol">△</span><span><b>Laboratory</b><small>Models and research tools</small></span></a>
-    </div>
-    <div class="dark-lower">
-      <div><p class="dark-kicker">01 / THE INITIATIVE</p><h2>Curiosity is the beginning.<br><em>Evidence is the discipline.</em></h2></div>
-      <div><p>FUNDANICS develops scientific questions through literature review, conceptual analysis and mathematical modelling. We distinguish established results from hypotheses, state assumptions, and document what remains unverified.</p><a class="dark-text-link" href="./about/">Discover our approach <span>↗</span></a></div>
-    </div>
-    <div class="dark-links">
-      <span>FUNDANICS / ONLINE PRESENCE</span>
-      <div>
-        <a href="https://github.com/fundanics" target="_blank" rel="noopener noreferrer">GitHub <small>github.com/fundanics</small></a>
-        <a href="https://github.com/ontologicalcipher" target="_blank" rel="noopener noreferrer">Researcher <small>github.com/ontologicalcipher</small></a>
-        <a href="https://zenodo.org/records/24654528" target="_blank" rel="noopener noreferrer">Zenodo <small>Research record</small></a>
-        <a href="https://ontologicalcipher.github.io/" target="_blank" rel="noopener noreferrer">Ontological Cipher <small>Independent platform</small></a>
-      </div>
+<body>
+<header class="site-header" id="siteHeader">
+  <a class="brand" href="#home" aria-label="FUNDANICS home"><span class="brand-seal">F</span><span>FUNDANICS</span></a>
+  <button class="nav-toggle" id="navToggle" aria-label="Open navigation" aria-expanded="false">☰</button>
+  <nav class="nav" id="siteNav" aria-label="Main navigation">
+    <a href="#home" class="active">Home</a><a href="#research">Research</a><a href="#investigations">Investigations</a><a href="#publications">Publications</a><a href="#about">About</a><a href="#contact">Contact</a>
+    <a href="#addHypothesis" class="add-link" id="navAdd">+ Add hypothesis</a>
+  </nav>
+</header>
+<main>
+<section class="hero" id="home">
+  <div class="world-fallback" id="worldFallback" aria-hidden="true"><canvas id="fallback2dCanvas"></canvas></div>
+  <canvas id="worldCanvas" aria-label="Three-dimensional broken brick arch with recessed oak shelves and research volumes"></canvas>
+  <div class="hero-copy">
+    <div class="eyebrow">Independent scientific research · Est. 2026</div>
+    <h1>Knowledge is built <em>brick by brick.</em></h1>
+    <p class="hero-lead">An independent research archive for questions worth examining, hypotheses worth formulating, and claims worth testing.</p>
+    <div class="hero-meta"><span>THEORETICAL EXPLORATION</span><span>MATHEMATICAL FORMULATION</span><span>EVIDENCE-LED INQUIRY</span></div>
+    <div class="hero-actions"><a class="action-primary" href="#research">Explore the archive <span aria-hidden="true">↗</span></a><button class="action-quiet" id="heroAdd">+ Place a hypothesis on the shelf</button></div>
+    <p class="hero-footnote">Each idea is a unit. Each source is a foundation. Each conclusion must be supported by what has been built beneath it.</p>
+  </div>
+  <p class="scene-hint">A research archive carved into the wall.<br>Hover to explore · Select a volume to read.</p>
+  <div class="webgl-fallback-note" id="fallbackNote">3D graphics are unavailable in this browser. The archive content remains accessible.</div>
+</section>
+<section class="section" id="research">
+  <div class="section-inner">
+    <div class="section-head"><div><div class="section-kicker">01 / The archive</div><h2>Research with a foundation.</h2></div><p class="section-intro">Published work, developing hypotheses and research records. Every volume is identified by its status, version and evidence class.</p></div>
+    <div class="research-list">
+      <article class="research-entry"><div class="entry-code">FND-2026-002 · HYPOTHESIS</div><h3>FADH</h3><p>FUNDANICS Atomic Decoupling Hypothesis. Floquet-engineered coupling modulation and an experimental verification roadmap.</p><button class="action-quiet" id="openFadhResearch">Read the volume ↗</button></article>
+      <article class="research-entry"><div class="entry-code">RESEARCH DIRECTORY</div><h3>Research index</h3><p>Browse the catalogue, research domains, questions and source material. New entries appear as hypotheses are added to the archive.</p><a class="entry-link" href="https://fundanics.github.io/research/" target="_blank" rel="noopener">Open public catalogue ↗</a></article>
+      <article class="research-entry"><div class="entry-code">OPEN QUESTIONS</div><h3>Investigations</h3><p>Questions under examination, model assumptions, proposed methods and testable predictions.</p><a class="entry-link" href="#investigations">Explore investigations ↗</a></article>
     </div>
   </div>
 </section>
+<section class="section" id="investigations">
+  <div class="section-inner">
+    <div class="section-head"><div><div class="section-kicker">02 / The workshop</div><h2>Ideas become testable.</h2></div><p class="section-intro">A disciplined process keeps established results separate from new hypotheses and unresolved questions.</p></div>
+    <div class="method-flow">
+      <article class="method-step"><div class="method-no">01 — FORMULATE</div><h3>Define the question.</h3><p>State the proposed mechanism, define the system, make assumptions visible and identify the mathematical structure that could support or contradict the idea.</p></article>
+      <article class="method-step"><div class="method-no">02 — EXAMINE</div><h3>Build the model.</h3><p>Compare the proposal with established theory, derive consequences, test limiting cases and look for contradictions before making a broader claim.</p></article>
+      <article class="method-step"><div class="method-no">03 — VERIFY</div><h3>Follow the evidence.</h3><p>Specify measurable predictions, examine alternative explanations and state what observation would support or falsify the hypothesis.</p></article>
+    </div>
+  </div>
+</section>
+<section class="section" id="publications">
+  <div class="section-inner">
+    <div class="section-head"><div><div class="section-kicker">03 / Publications</div><h2>One volume. Clearly recorded.</h2></div><p class="section-intro">The archive distinguishes genuine research records from decorative books and unverified proposals.</p></div>
+    <article class="publication-feature">
+      <div class="publication-cover" aria-label="FADH research volume cover"><span class="cover-kicker">FUNDANICS · RESEARCH ARCHIVE</span><span class="cover-sigil">◉</span><b class="cover-name">FADH</b><span class="cover-sub">ATOMIC DECOUPLING HYPOTHESIS<br><br>VOLUME 001 · 2026</span></div>
+      <div class="publication-copy"><div class="meta">FND-2026-002 · VERSION 1.0 · 29 NOVEMBER 2026</div><h3>FUNDANICS Atomic Decoupling Hypothesis</h3><p>Theoretical foundations, Floquet-engineered coupling modulation, and an experimental verification roadmap. The Floquet baseline is established physics; the proposed extension remains an unverified hypothesis.</p><div class="meta">EVIDENCE STATUS · ESTABLISHED BASELINE / UNVERIFIED EXTENSION</div><div class="publication-actions"><button class="action-primary" id="publicationRead">Read volume ↗</button><a href="https://doi.org/10.5281/zenodo.24654528" target="_blank" rel="noopener">Open DOI ↗</a><a href="https://fundanics.github.io/hypothesis/fadh/paper/FUNDANICS_FADH.pdf" target="_blank" rel="noopener">Original PDF ↗</a></div></div>
+    </article>
+  </div>
+</section>
+<section class="section" id="about">
+  <div class="section-inner about-layout"><div class="about-copy"><div class="section-kicker">04 / About FUNDANICS</div><h2>Build carefully.<br>Question deeply.</h2><p>FUNDANICS is an independent scientific research initiative focused on theoretical exploration, mathematical formulation and evidence-led investigation. Its archive is designed to make the evolution of each idea visible—from its initial question to its assumptions, limitations and verification pathway.</p><p>The brick motif represents the method: each claim is a unit, each source a foundation, and each conclusion must be supported by what has been built beneath it.</p></div><div class="about-stats"><div class="stat"><strong id="publishedCount">01</strong><span>Published research volume</span></div><div class="stat"><strong>2026</strong><span>Established</span></div><div class="stat"><strong>Open</strong><span>Research questions</span></div><div class="stat"><strong>Evidence</strong><span>Guiding standard</span></div></div></div>
+</section>
+<section class="section" id="contact">
+  <div class="section-inner contact-row"><div><div class="section-kicker">05 / Correspondence</div><h2>Have a research question?</h2><p>Share a scientific question, collaboration idea or technical critique with FUNDANICS.</p></div><a class="action-primary" href="mailto:thefundanics@gmail.com">Contact FUNDANICS ↗</a></div>
+</section>
 </main>
-<footer class="site-footer"><div class="wrap">
-<div class="fgrid">
-<div><h2>FUNDANICS</h2><p>Independent Scientific Research &amp; Theoretical Exploration</p></div>
-<div><h2>Site</h2><ul><li><a href="./">Home</a></li><li><a href="./research/">Research</a></li><li><a href="./about/">About</a></li><li><a href="./contact/">Contact</a></li></ul></div>
-<div><h2>Also</h2><ul><li><a href="./investigations/">Investigations</a></li><li><a href="./domains/">Domains</a></li><li><a href="./publications/">Publications</a></li><li><a href="./laboratory/">Laboratory</a></li></ul></div>
-</div>
-<p class="legal">FUNDANICS is an independent research initiative. It holds no institutional accreditation and claims none. Content is research in progress unless a page states otherwise. Licence: see the <a class="ext" href="https://github.com/fundanics/fundanics.github.io/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">repository licence<span class="sr"> (external site, opens in a new tab)</span></a>.</p>
-</div></footer>
-<script src="./assets/js/fundanics-db.js?v=20261220-db4" defer></script>
-<script src="./assets/js/nav.js?v=fundanics-research-book-v30-20261220" defer></script>
+<footer class="site-footer"><span>© 2026 FUNDANICS · Independent research</span><span>Ideas are built. Claims are tested.</span><span>Knowledge is built brick by brick.</span></footer>
+<button class="add-hypothesis-fab" id="addHypothesis" type="button"><span class="fab-mark">＋</span><span>Add hypothesis</span></button>
 
-<script src="./assets/js/research-bookshelf-v36.js" defer></script>
-<script src="./assets/js/bookshelf-3d-v38.js" defer></script>
+<div class="dialog-scrim" id="uploadDialog" aria-hidden="true">
+  <section class="parchment-dialog" role="dialog" aria-modal="true" aria-labelledby="uploadTitle">
+    <button class="dialog-close" type="button" data-close-upload aria-label="Close upload form">×</button>
+    <div class="dialog-eyebrow">FUNDANICS · ARCHIVE INTAKE</div><h2 id="uploadTitle">Add a hypothesis.</h2><p class="dialog-intro">Record the core details, add the abstract and provide the body or upload a text, Markdown or PDF manuscript. The new volume is stored in this browser and placed on the shelf.</p>
+    <form class="hypothesis-form" id="hypothesisForm">
+      <div class="field wide"><label for="hypTitle">Hypothesis title</label><input id="hypTitle" name="title" required maxlength="120" placeholder="A clear, descriptive title"></div>
+      <div class="field"><label for="hypAuthor">Author</label><input id="hypAuthor" name="author" required maxlength="100" placeholder="Author or research group"></div>
+      <div class="field"><label for="hypDate">Date</label><input id="hypDate" name="date" type="date" required></div>
+      <div class="field wide"><label for="hypCategory">Research category</label><select id="hypCategory" name="category" required><option value="">Choose a category</option><option>Physics</option><option>Mathematics</option><option>Materials Science</option><option>Computer Science</option><option>Engineering</option><option>Interdisciplinary</option><option>Other</option></select></div>
+      <div class="field wide"><label for="hypAbstract">Abstract</label><textarea id="hypAbstract" name="abstract" required maxlength="5000" placeholder="What question does this hypothesis examine? What is proposed, and what remains uncertain?"></textarea></div>
+      <div class="field wide"><label for="hypBody">Research body · equations and sections supported</label><textarea id="hypBody" name="body" placeholder="Paste the body text here. Separate sections with blank lines. Equations can be included as plain text."></textarea><span class="field-help">You can paste text here or upload a manuscript below. Content is divided into reader pages automatically.</span></div>
+      <div class="field wide"><label for="hypFile">Or upload a manuscript (.txt, .md, .pdf)</label><div class="file-pick"><input id="hypFile" name="file" type="file" accept=".txt,.md,.markdown,.pdf,text/plain,text/markdown,application/pdf"><span class="field-help" id="fileHelp">Maximum file size: 8 MB.</span></div></div>
+      <div class="form-actions"><button class="form-submit" type="submit">Bind and place volume ↗</button><span class="form-status" id="formStatus" role="status" aria-live="polite">Stored locally in this browser. Not uploaded to a server.</span></div>
+    </form>
+  </section>
+</div>
+
+<div class="reader-overlay" id="readerOverlay" aria-hidden="true">
+  <div class="reader-topbar"><span id="readerVolumeName">FUNDANICS / VOLUME 001</span><span id="readerPageTop">PAGES 01–02</span><button id="readerRemove" type="button" hidden>Remove from shelf</button><button id="readerClose" type="button">Close volume ×</button></div>
+  <div class="reader-stage"><canvas id="readerCanvas" aria-label="Three-dimensional open research book. Drag or use arrow keys to turn pages."></canvas><div class="reader-text-fallback" id="readerTextFallback" hidden><article class="reader-text-page"><small id="fallbackPageLabelA"></small><h2 id="fallbackPageTitleA"></h2><p id="fallbackPageBodyA"></p></article><article class="reader-text-page" id="fallbackPageB"><small id="fallbackPageLabelB"></small><h2 id="fallbackPageTitleB"></h2><p id="fallbackPageBodyB"></p></article></div></div>
+  <div class="reader-bottom"><button id="readerPrevious" type="button">← Previous</button><span class="reader-status" id="readerStatus">PAGES 01–02 / 12</span><button id="readerNext" type="button">Next →</button><span class="reader-instruction">DRAG THE PAGE · TAP THE EDGES · USE ← / → KEYS</span></div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const STORAGE_KEY='fundanics_hypotheses_v1';
+function drawFallbackLibrary(){
+ const canvas=$('fallback2dCanvas');if(!canvas)return;const dpr=Math.min(devicePixelRatio||1,1.5),w=innerWidth,h=innerHeight;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);const c=canvas.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
+ const wall=c.createLinearGradient(0,0,w,h);wall.addColorStop(0,'#74422f');wall.addColorStop(.46,'#4d3024');wall.addColorStop(1,'#291c17');c.fillStyle=wall;c.fillRect(0,0,w,h);
+ const rand=(n)=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);};
+ const bw=w<700?34:46,bh=w<700?15:19,gap=3;
+ for(let row=-1;row<h/bh+2;row++){
+  const y=row*bh;
+  for(let col=-1;col<w/(bw+gap)+2;col++){
+   const x=col*(bw+gap)+(row%2)*(bw+gap)*.5,seed=row*91+col*17+99;
+   const g=c.createLinearGradient(x,y,x+bw,y+bh);g.addColorStop(0,'#a35c42');g.addColorStop(.18,'#824530');g.addColorStop(.56,rand(seed)>.5?'#713b2d':'#945139');g.addColorStop(1,'#492b21');
+   c.fillStyle='rgba(12,8,6,.42)';c.fillRect(x+1,y+2,bw,bh);
+   c.fillStyle=g;c.fillRect(x,y,bw,bh);
+   c.fillStyle='rgba(231,175,128,.13)';c.fillRect(x+1,y+1,bw-3,1);
+   for(let k=0;k<8;k++){const px=x+rand(seed+k)*bw,py=y+rand(seed+k+8)*bh;c.fillStyle=rand(seed+k+20)>.5?'rgba(31,15,9,.12)':'rgba(241,190,142,.09)';c.fillRect(px,py,1+rand(seed+k+30)*3,1);}
+  }
+ }
+ const mobile=w<700,cx=(w<700?w*.5:w*.72),cy=h*.51,rx=mobile?w*.43:Math.min(w*.255,360),spring=cy-h*.04,rise=mobile?h*.19:Math.min(h*.22,190),floor=cy+(mobile?h*.25:h*.28);
+ function roofX(x){const u=Math.max(-1,Math.min(1,(x-cx)/rx));return spring-rise*Math.sqrt(Math.max(0,1-u*u));}
+ function archPath(){c.beginPath();c.moveTo(cx-rx,floor);c.lineTo(cx+rx,floor);c.lineTo(cx+rx,spring);for(let i=0;i<=80;i++){const u=1-2*i/80,x=cx+rx*u,y=spring-rise*Math.sqrt(Math.max(0,1-u*u))+(rand(i+801)-.5)*3;if(i===0)c.lineTo(x,y);else c.lineTo(x,y);}c.lineTo(cx-rx,floor);c.closePath();}
+ c.save();c.shadowColor='rgba(0,0,0,.88)';c.shadowBlur=38;c.fillStyle='#100b08';archPath();c.fill();c.restore();
+ c.save();archPath();c.clip();
+ const cavity=c.createLinearGradient(cx,spring-rise,cx,floor);cavity.addColorStop(0,'#130d09');cavity.addColorStop(.5,'#21150f');cavity.addColorStop(1,'#100b08');c.fillStyle=cavity;c.fillRect(cx-rx-10,spring-rise-10,rx*2+20,floor-spring+rise+30);
+ for(let row=0;row<Math.ceil((floor-(spring-rise))/(bh+3));row++){const y=spring-rise+row*(bh+3);for(let col=0;col<Math.ceil(rx*2/(bw+3));col++){const x=cx-rx+col*(bw+3)+(row%2)*bw*.5;if(y<roofX(x)||y>floor||Math.abs(x-cx)>rx)continue;const g=c.createLinearGradient(x,y,x+bw,y+bh);g.addColorStop(0,'#653a2a');g.addColorStop(.55,'#43271e');g.addColorStop(1,'#291a14');c.fillStyle=g;c.fillRect(x,y,bw-2,bh-2);}}
+ const levels=[spring-rise*.22,spring+rise*.18,spring+rise*.57,floor-18];
+ levels.forEach((y,idx)=>{const glow=c.createRadialGradient(cx,y+14,1,cx,y+14,rx*.75);glow.addColorStop(0,'rgba(255,178,100,.22)');glow.addColorStop(1,'rgba(255,178,100,0)');c.fillStyle=glow;c.fillRect(cx-rx,y-65,rx*2,145);});
+ // Four flat oak planks, with visible front fascia and a separate dark underside.
+ levels.forEach((y,idx)=>{const half=rx*.91,depth=mobile?12:17;c.save();c.shadowColor='rgba(0,0,0,.78)';c.shadowBlur=15;c.shadowOffsetY=9;const wood=c.createLinearGradient(0,y,0,y+depth);wood.addColorStop(0,'#d0a075');wood.addColorStop(.15,'#a86f4a');wood.addColorStop(.62,'#74452e');wood.addColorStop(1,'#382118');c.fillStyle=wood;c.fillRect(cx-half,y,half*2,depth);c.fillStyle='rgba(235,190,143,.44)';c.fillRect(cx-half,y,half*2,2);c.fillStyle='rgba(28,15,9,.54)';c.fillRect(cx-half,y+depth-3,half*2,3);c.restore();});
+ function book(x,base,height,width,color,title){const top=base-height;c.save();c.shadowColor='rgba(0,0,0,.7)';c.shadowBlur=7;c.shadowOffsetX=4;c.shadowOffsetY=5;const g=c.createLinearGradient(x-width/2,0,x+width/2,0);g.addColorStop(0,'#100e0d');g.addColorStop(.18,color);g.addColorStop(.75,color);g.addColorStop(1,'#17100d');c.fillStyle=g;c.fillRect(x-width/2,top,width,height);c.restore();c.fillStyle='rgba(245,219,177,.27)';c.fillRect(x-width/2+2,top+2,1,height-4);c.fillStyle='#d3b487';c.fillRect(x-width/2+3,top+height*.1,width-6,2);c.fillRect(x-width/2+3,top+height*.88,width-6,2);if(title){c.save();c.translate(x,base-height*.5);c.rotate(-Math.PI/2);c.fillStyle='rgba(246,228,196,.92)';c.textAlign='center';c.font='600 '+Math.max(6,width*.33)+'px Georgia';c.fillText(title.slice(0,18),0,2);c.restore();}}
+ const palettes=['#2b6070','#864633','#425d43','#8a5939','#4f536b','#ad6644','#36566a','#765341'];
+ levels.forEach((y,ri)=>{const base=y-2;const total=mobile?7:9;for(let i=0;i<total;i++){if(ri===2&&i===Math.floor(total/2))continue;if(ri===3&&i>=Math.floor(total/2)-2&&i<=Math.floor(total/2)+1)continue;const x=cx-rx*.75+i*(rx*1.5/(total-1));const ww=mobile?10+rand(i+ri*13)*8:14+rand(i+ri*13)*8;const hh=(mobile?36:58)+rand(i*3+ri)*(mobile?28:45);book(x,base,hh,ww,palettes[(i+ri*2)%palettes.length],null);}});
+ const fadhX=cx,fadhBase=levels[2]-2;book(fadhX,fadhBase,mobile?78:122,mobile?29:40,'#183a55','FADH');
+ // Small open research volume on a low, angled stand.
+ const ox=cx,oy=levels[3]-5;c.save();c.translate(ox,oy);c.rotate(-.05);c.fillStyle='#4b2d1e';c.beginPath();c.moveTo(-rx*.23,-10);c.lineTo(0,-3);c.lineTo(rx*.23,-10);c.lineTo(0,4);c.closePath();c.fill();c.shadowColor='rgba(0,0,0,.65)';c.shadowBlur=7;c.beginPath();c.moveTo(-rx*.25,-28);c.quadraticCurveTo(-rx*.12,-35,0,-23);c.quadraticCurveTo(rx*.12,-35,rx*.25,-28);c.lineTo(rx*.25,-3);c.quadraticCurveTo(rx*.12,-8,0,0);c.quadraticCurveTo(-rx*.12,-8,-rx*.25,-3);c.closePath();const paper=c.createLinearGradient(0,-35,0,0);paper.addColorStop(0,'#f8edd8');paper.addColorStop(1,'#cdbb9e');c.fillStyle=paper;c.fill();c.strokeStyle='rgba(75,52,33,.25)';for(let yy=-23;yy<-7;yy+=5){c.beginPath();c.moveTo(-rx*.2,yy);c.lineTo(-3,yy+4);c.moveTo(3,yy+4);c.lineTo(rx*.2,yy);c.stroke();}c.restore();
+ c.restore();
+ // torn plaster chips layered on the brick edge
+ for(let i=0;i<95;i++){let x,y;if(i<62){const a=Math.PI*rand(i+333);const rr=1.01+rand(i+991)*.12;x=cx+Math.cos(a)*rx*rr;y=spring-Math.sin(a)*rise*rr;}else{const side=i%2?1:-1;x=cx+side*(rx+2+rand(i+991)*8);y=spring+rand(i+333)*(floor-spring);}const size=2+rand(i+44)*(mobile?5:9);c.save();c.translate(x,y);c.rotate(rand(i+4)*Math.PI);c.fillStyle=['#b9a99a','#d0c2b1','#80614d','#a47a60'][i%4];c.shadowColor='rgba(0,0,0,.38)';c.shadowBlur=4;c.beginPath();c.moveTo(-size,-size*.6);c.lineTo(size*.7,-size);c.lineTo(size,size*.15);c.lineTo(-size*.2,size*.8);c.closePath();c.fill();c.restore();}
+ c.restore();
+ const vignette=c.createRadialGradient(w*.5,h*.45,Math.min(w,h)*.2,w*.5,h*.45,Math.max(w,h)*.72);vignette.addColorStop(0,'rgba(0,0,0,0)');vignette.addColorStop(1,'rgba(6,4,3,.5)');c.fillStyle=vignette;c.fillRect(0,0,w,h);
+}
+drawFallbackLibrary();window.addEventListener('resize',drawFallbackLibrary,{passive:true});
+const MAX_FILE=8*1024*1024;
+const FADH={
+ id:'FND-2026-002',title:'FADH',bindingColor:0x18334b,fullTitle:'FUNDANICS Atomic Decoupling Hypothesis',author:'Kratik Sharma (Ontological Cipher)',date:'2026-11-29',category:'Physics',version:'1.0',status:'Published hypothesis',
+ abstract:'Theoretical foundations, Floquet-engineered coupling modulation, and an experimental verification roadmap. The Floquet baseline is established physics; the proposed extension remains an unverified hypothesis.',
+ pages:[
+  {title:'FADH',body:'FUNDANICS ATOMIC DECOUPLING HYPOTHESIS\n\nTheoretical foundations, Floquet-engineered coupling modulation, and an experimental verification roadmap.\n\nResearch record: FND-2026-002\nAuthor: Kratik Sharma (Ontological Cipher)\nVersion: 1.0 · 29 November 2026\n\nStatus: hypothesis. The established Floquet baseline is distinguished from the unverified extension proposed in this manuscript.'},
+  {title:'Abstract',body:'FADH asks whether a controlled external time-periodic stimulus can temporarily modify effective interactions between selected components of an atomic system, enabling controlled and reversible changes in quantum dynamics.\n\nFor a periodically driven one-dimensional tight-binding model, the effective tunnelling amplitude is J_eff = J · J₀(K / ħω). At zeros of the zeroth-order Bessel function, effective tunnelling can vanish in the idealized high-frequency model.\n\nThe proposed extension asks whether analogous protocols could selectively suppress targeted channels in multi-channel systems and recover the original dynamics after a slow ramp-down.'},
+  {title:'Original question',body:'Can a precisely controlled external time-periodic stimulus temporarily modify effective interactions between selected components of an atomic system, enabling controlled and reversible changes in quantum dynamics?\n\nThe question concerns effective dynamics of a driven system—not switching off fundamental forces. The manuscript separates established Floquet results, the open FADH extension, and the experimental work still required.'},
+  {title:'Scientific foundation',body:'Time-periodic driving and Floquet theory provide the framework for describing systems with periodic Hamiltonians. Prior work has examined dynamic localization, coherent destruction of tunnelling, Bessel-function renormalization of tunnelling in shaken optical lattices, effective Hamiltonians, micromotion and prethermal regimes.\n\nThese are established foundations used by the manuscript, not original experimental discoveries claimed by FUNDANICS.'},
+  {title:'Proposed mechanism',body:'The baseline derivation transforms a driven lattice Hamiltonian into a rotating frame, expands the time-dependent phase using the Jacobi–Anger identity and time-averages in the high-frequency regime.\n\nJ_eff = J · J₀(K / ħω)\n\nFADH extension: analogous protocols might selectively suppress targeted channels in multi-channel systems. A slow ramp-down is proposed as a way to test whether baseline dynamics can be recovered. This extension is a hypothesis, not a demonstrated result.'},
+  {title:'Mathematical model',body:'H(t) = −J Σⱼ (c†ⱼ₊₁cⱼ + c†ⱼcⱼ₊₁) + K cos(ωt) Σⱼ j n̂ⱼ\n\nJ_eff = J · J₀(K / ħω)\n\nThe first zeros of J₀ are approximately 2.4048, 5.5201 and 8.6537. At a zero, the idealized effective tunnelling vanishes in the high-frequency stroboscopic baseline model.\n\nThe proposed recovery benchmark V_rec / V_init > 0.85 is an operational threshold in the manuscript, not a physical constant.'},
+  {title:'Assumptions',body:'The baseline is restricted to non-interacting particles, a uniform single-band one-dimensional lattice, the high-frequency regime ħω ≫ J, an isolated system and an exactly periodic sinusoidal drive. Heating and micromotion are neglected in the baseline derivation.\n\nExtending the result to more complex interacting or multi-channel systems requires additional modelling; the idealized derivation alone does not establish the broader hypothesis.'},
+  {title:'Physical constraints',body:'Inter-band resonances constrain the usable frequency window. Many-body heating limits the duration of prethermal dynamics. Micromotion can affect observables within each drive cycle.\n\nControlling effective tunnelling in a lattice does not imply control over ordinary chemical binding, nuclear forces or fundamental interactions. These limits define the scope of the model.'},
+  {title:'Limitations',body:'The manuscript does not claim to turn off nuclear forces or fundamental electromagnetic forces, eliminate fundamental nuclear interactions, acoustically separate atoms, break ordinary chemical bonds without energy, or establish a new physical law.\n\nA mathematical result in a restricted model is not evidence that every wider physical interpretation is true.'},
+  {title:'Testable predictions',body:'Baseline benchmark: within the prethermal window, |J_eff/J| should follow |J₀(x)| with x = K/ħω, with minima near 2.405 and 5.520.\n\nProposed selective-modulation test: in a specified two-channel system, one targeted coupling should be strongly reduced while non-targeted internal states remain largely unexcited.\n\nProposed recovery test: after the hold and ramp-down, baseline coherence and transport should return. Suppression caused only by loss or heating would not support the hypothesis.'},
+  {title:'Experimental roadmap',body:'The proposed route uses ultracold atoms in a sinusoidally shaken optical lattice. An experimental programme would establish the Bessel-zero response, measure heating, identify a prethermal window, test selective modulation in a specified multi-channel model, ramp the drive down and rule out loss or uncontrolled excitation.\n\nFUNDANICS does not claim to have performed this experiment; the roadmap is a proposal for suitably equipped experimental groups.'},
+  {title:'Evidence and conclusion',body:'Established: the Floquet baseline and idealized tunnelling-suppression result are established physics, supported by prior theoretical and experimental work.\n\nUnverified: selective, reversible modification of broader atomic interaction channels has no original experimental evidence from FUNDANICS.\n\nConclusion: a specific multi-channel model, quantitative heating bounds, controlled measurements and recovery tests are required before the wider FADH extension can be evaluated.'},
+  {title:'References and record',body:'Floquet (1883); Shirley (1965); Sambe (1973); Dunlap & Kenkre (1986); Grossmann et al. (1991); Grifoni & Hänggi (1998); Eckardt et al. (2005); Lignier et al. (2007); Zenesini et al. (2009); Goldman & Dalibard (2014); D’Alessio & Rigol (2014); Bukov et al. (2015); Eckardt (2017); Abanin et al. (2017); Oka & Kitamura (2019).\n\nOriginal manuscript: https://doi.org/10.5281/zenodo.24654528\n\nFUNDANICS · Version 1.0 · 29 November 2026\nCuriosity is the beginning. Evidence is the discipline.'}
+ ]
+};
+if(FADH.pages.length%2!==0){FADH.pages.push({title:'References · continuation',body:'This final page completes the volume layout. Refer to the original manuscript for the complete bibliography and publication record.\n\nFUNDANICS · FND-2026-002'});}
+let uploaded=[];
+try{const raw=localStorage.getItem(STORAGE_KEY);if(raw){const data=JSON.parse(raw);if(Array.isArray(data))uploaded=data.filter(validRecord).slice(0,7);}}catch(e){console.warn('Local archive could not be read',e);}
+function validRecord(r){return !!(r&&typeof r.id==='string'&&typeof r.title==='string'&&Array.isArray(r.pages));}
+function showToast(message){const node=$('toast');node.textContent=message;node.classList.add('show');clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>node.classList.remove('show'),3600);}
+function setModal(node,open){node.classList.toggle('open',open);node.setAttribute('aria-hidden',String(!open));document.body.classList.toggle('modal-open',open||$('readerOverlay').classList.contains('open'));}
+const uploadDialog=$('uploadDialog');
+function openUpload(){if(!$('hypDate').value){const now=new Date();const local=new Date(now.getTime()-now.getTimezoneOffset()*60000);$('hypDate').value=local.toISOString().slice(0,10);}setModal(uploadDialog,true);$('hypTitle').focus();}
+function closeUpload(){setModal(uploadDialog,false);}
+$('addHypothesis').addEventListener('click',openUpload);$('heroAdd').addEventListener('click',openUpload);$('navAdd').addEventListener('click',e=>{e.preventDefault();openUpload();});
+document.querySelector('[data-close-upload]').addEventListener('click',closeUpload);
+uploadDialog.addEventListener('click',e=>{if(e.target===uploadDialog)closeUpload();});
+$('navToggle').addEventListener('click',()=>{const open=$('siteNav').classList.toggle('open');$('navToggle').setAttribute('aria-expanded',String(open));});
+$('siteNav').querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{$('siteNav').classList.remove('open');$('navToggle').setAttribute('aria-expanded','false');}));
+window.addEventListener('scroll',()=>{$('siteHeader').classList.toggle('scrolled',window.scrollY>25);},{passive:true});
+const navSectionLinks=Array.from(document.querySelectorAll('.nav a[href^="#"]')).filter(a=>{const id=a.getAttribute('href').slice(1);return !!document.getElementById(id);});
+if('IntersectionObserver' in window){
+ const navObserver=new IntersectionObserver(entries=>{
+  const visible=entries.filter(entry=>entry.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];
+  if(!visible)return;
+  navSectionLinks.forEach(link=>link.classList.toggle('active',link.getAttribute('href')==='#'+visible.target.id));
+ },{root:null,rootMargin:'-28% 0px -58% 0px',threshold:[0,.1,.25,.5,.75]});
+ document.querySelectorAll('main section[id]').forEach(section=>navObserver.observe(section));
+}
+$('openFadhResearch').addEventListener('click',()=>openReader(FADH));$('publicationRead').addEventListener('click',()=>openReader(FADH));
+
+function splitIntoPages(text,maxChars=750){
+ const clean=String(text||'').replace(/\r/g,'').trim();if(!clean)return [];
+ const limit=Math.max(250,Math.floor(Number(maxChars)||750));
+ const paragraphs=clean.split(/\n\s*\n/g);const chunks=[];let current='';
+ paragraphs.forEach(raw=>{
+  let part=raw.trim();if(!part)return;
+  while(part.length>limit){
+   let cut=part.lastIndexOf(' ',limit);if(cut<Math.floor(limit*.58))cut=limit;
+   const piece=part.slice(0,cut).trim();
+   if(current){chunks.push(current);current='';}
+   if(piece)chunks.push(piece);
+   part=part.slice(cut).trim();
+  }
+  if(!part)return;
+  if(current&&current.length+2+part.length>limit){chunks.push(current);current=part;}
+  else current=current?current+'\n\n'+part:part;
+ });
+ if(current)chunks.push(current);
+ return chunks.map((body,i)=>({title:'Research notes · '+String(i+1).padStart(2,'0'),body}));
+}
+async function extractPdf(file){
+ if(!window.pdfjsLib){await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=resolve;s.onerror=reject;document.head.appendChild(s);});}
+ if(!window.pdfjsLib)throw new Error('PDF reader could not be loaded. Try a TXT or Markdown file instead.');
+ window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+ const doc=await window.pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;const pages=[];
+ for(let n=1;n<=doc.numPages;n++){const page=await doc.getPage(n);const content=await page.getTextContent();const text=content.items.map(x=>x.str).join(' ').replace(/\s+/g,' ').trim();const parts=splitIntoPages(text||'[No selectable text on this PDF page.]',750);parts.forEach((part,i)=>pages.push({title:'Manuscript page · '+String(n).padStart(2,'0')+(parts.length>1?' · continuation '+String(i+1).padStart(2,'0'):''),body:part.body}));}
+ return pages;
+}
+$('hypFile').addEventListener('change',()=>{const f=$('hypFile').files[0];$('fileHelp').textContent=f?f.name+' · '+(f.size/1024).toFixed(0)+' KB':'Maximum file size: 8 MB.';});
+$('hypothesisForm').addEventListener('submit',async e=>{
+ e.preventDefault();const status=$('formStatus');const form=e.currentTarget;const f=$('hypFile').files[0];const submit=form.querySelector('[type=submit]');
+ try{
+  const data=new FormData(form);const title=String(data.get('title')||'').trim(),author=String(data.get('author')||'').trim(),date=String(data.get('date')||''),category=String(data.get('category')||''),abstract=String(data.get('abstract')||'').trim();
+  if(!title||!author||!date||!category||!abstract)throw new Error('Complete the title, author, date, category and abstract.');
+  if(f&&f.size>MAX_FILE)throw new Error('The selected file exceeds the 8 MB limit.');
+  submit.disabled=true;status.textContent='Preparing pages and binding the volume…';
+  let pages=[];let sourceName='Pasted research body';
+  if(f){sourceName=f.name;if(f.type==='application/pdf'||/\.pdf$/i.test(f.name))pages=await extractPdf(f);else{const text=await f.text();pages=splitIntoPages(text);}}
+  else pages=splitIntoPages(String(data.get('body')||''));
+  const abstractPages=abstract.length>600?splitIntoPages(abstract,600).map((part,i)=>({title:i===0?'Abstract':'Abstract · continuation',body:part.body})):[{title:'Abstract',body:abstract}];
+  pages.unshift(...abstractPages);
+  if(pages.length===1)pages.push({title:'Research outline',body:'No body text was supplied. This volume currently contains the abstract and bibliographic record. You can add a fuller manuscript by creating another version.'});
+  if(pages.length%2!==0)pages.push({title:'Research notes · continuation',body:'This page completes the final reader spread. Add further material in a later version if needed.'});
+  const bindingPalette=[0x20394a,0x54382d,0x344436,0x593b2e,0x41404b,0x765239,0x704a38];const record={id:'USR-'+Date.now().toString(36).toUpperCase(),title,fullTitle:title,author,date,category,abstract,version:'1.0',status:'User-submitted hypothesis',sourceName,createdAt:new Date().toISOString(),bindingColor:bindingPalette[Math.floor(Math.random()*bindingPalette.length)],pages};
+  const next=[record].concat(uploaded);if(next.length>7)throw new Error('The physical bookshelf has 7 user-volume slots. Remove an older local volume before adding another.');const json=JSON.stringify(next);
+  if(json.length>4_500_000)throw new Error('The local archive is near its storage limit. Remove an older entry or use a smaller manuscript.');
+  localStorage.setItem(STORAGE_KEY,json);uploaded=next;
+  if(window.FUNDANICS3D&&window.FUNDANICS3D.addBook)window.FUNDANICS3D.addBook(record,true);
+  updateCount();status.textContent='Volume added to this browser’s shelf.';form.reset();$('fileHelp').textContent='Maximum file size: 8 MB.';
+  setTimeout(()=>{closeUpload();openReader(record);showToast('“'+title+'” has been placed on the shelf.');},450);
+ }catch(err){status.textContent=err.message||'The volume could not be saved.';}
+ finally{submit.disabled=false;}
+});
+function updateCount(){$('publishedCount').textContent=String(1+uploaded.length).padStart(2,'0');}
+updateCount();
+
+/* The reader is a separate Three.js scene. Paper is curved geometry and bends vertex-by-vertex during a turn. */
+const reader={renderer:null,scene:null,camera:null,group:null,left:null,right:null,turn:null,record:null,cursor:0,anim:null,raf:0,clock:null,cover:null,resizeObserver:null,resizeListener:null,closing:false};
+let readerFallbackCursor=0;
+function disposeReaderSceneResources(){
+ const geometries=new Set(),materials=new Set(),textures=new Set();
+ if(reader.scene)reader.scene.traverse(o=>{
+  if(!o.isMesh)return;
+  if(o.geometry)geometries.add(o.geometry);
+  const mats=Array.isArray(o.material)?o.material:[o.material];
+  mats.forEach(m=>{if(!m)return;materials.add(m);if(m.map)textures.add(m.map);});
+ });
+ textures.forEach(t=>t.dispose());geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());
+ if(reader.renderer){reader.renderer.dispose();reader.renderer=null;}
+}
+function makePageTexture(record,index,side){
+ const c=document.createElement('canvas');c.width=900;c.height=1180;const x=c.getContext('2d');
+ const g=x.createLinearGradient(0,0,900,1180);g.addColorStop(0,'#faf5eb');g.addColorStop(1,'#eee4d4');x.fillStyle=g;x.fillRect(0,0,900,1180);
+ let seed=index*191+71;for(let i=0;i<5200;i++){seed=(seed*1664525+1013904223)>>>0;const px=seed%900;seed=(seed*1664525+1013904223)>>>0;const py=seed%1180;x.fillStyle=(seed&1)?'rgba(116,83,49,.035)':'rgba(255,255,255,.12)';x.fillRect(px,py,1+(seed%3),1);}
+ x.fillStyle='#8e6d4e';x.font='600 18px monospace';x.textAlign='left';x.fillText('FUNDANICS  /  RESEARCH ARCHIVE',70,67);x.textAlign='right';x.fillText(String(index+1).padStart(2,'0'),830,67);
+ x.strokeStyle='rgba(108,78,53,.3)';x.lineWidth=1;x.beginPath();x.moveTo(70,91);x.lineTo(830,91);x.stroke();
+ const page=record.pages[index]||{title:'End of volume',body:'End of the research record.'};
+ x.textAlign='left';x.fillStyle='#241c16';x.font='50px Georgia';wrapCanvasText(x,page.title||record.title,70,165,760,58,2);
+ x.fillStyle='#65503c';x.font='19px monospace';x.fillText((record.id||'FUNDANICS').toUpperCase()+'  ·  '+(record.category||'RESEARCH').toUpperCase(),70,275);
+ x.fillStyle='#30271f';x.font='28px Georgia';const plain=String(page.body||'').replace(/[\t ]+/g,' ');const bodyEndY=wrapCanvasText(x,plain,70,340,760,43,17);
+ if(index===0&&bodyEndY<910){x.fillStyle='rgba(143,103,68,.12)';x.fillRect(70,920,760,1);x.fillStyle='#98734f';x.font='italic 20px Georgia';x.fillText('Knowledge is built brick by brick.',70,968);} 
+ x.fillStyle='#927b61';x.font='15px monospace';x.textAlign=side==='left'?'left':'right';x.fillText('FUNDANICS  ·  '+String(record.version||'1.0'),side==='left'?70:830,1110);
+ const texture=new THREE.CanvasTexture(c);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=reader.renderer?reader.renderer.capabilities.getMaxAnisotropy():4;return texture;
+}
+function wrapCanvasText(ctx,text,x,y,maxWidth,lineHeight,maxLines){
+ const lines=[];
+ String(text).split(/\n/g).forEach(par=>{
+  if(!par.trim()){lines.push('');return;}
+  const words=par.split(/\s+/);let line='';
+  words.forEach(word=>{
+   if(ctx.measureText(word).width>maxWidth){
+    if(line){lines.push(line);line='';}
+    let fragment='';
+    for(const ch of word){const test=fragment+ch;if(fragment&&ctx.measureText(test).width>maxWidth){lines.push(fragment);fragment=ch;}else fragment=test;}
+    line=fragment;return;
+   }
+   const test=line?line+' '+word:word;
+   if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word;}else line=test;
+  });
+  if(line)lines.push(line);
+ });
+ let count=0;
+ for(const line of lines){if(count>=maxLines||y>1060)break;if(line)ctx.fillText(line,x,y);y+=lineHeight;count++;}
+ return y;
+}
+function makeCoverTexture(record,leatherColor,inside=false){
+ const c=document.createElement('canvas');c.width=768;c.height=1152;
+ const x=c.getContext('2d');
+ const hex='#'+(Number(leatherColor)||0x18334b).toString(16).padStart(6,'0').slice(-6);
+ const rgb=hex.match(/[0-9a-f]{2}/gi).map(v=>parseInt(v,16));
+ const shade=(n)=>Math.max(0,Math.min(255,n));
+ const mix=(a,b,t)=>Math.round(a+(b-a)*t);
+ const color=(factor)=>'rgb('+rgb.map(v=>shade(Math.round(v*factor))).join(',')+')';
+ const g=x.createLinearGradient(0,0,768,1152);
+ g.addColorStop(0,color(inside?.72:.88));
+ g.addColorStop(.48,color(inside?1.03:1.12));
+ g.addColorStop(1,color(inside?.62:.72));
+ x.fillStyle=g;x.fillRect(0,0,768,1152);
+ let seed=String(record.id||record.title||'FUNDANICS').split('').reduce((a,ch)=>a+ch.charCodeAt(0),47);
+ const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
+ for(let i=0;i<12500;i++){
+  const px=rnd()*768,py=rnd()*1152;
+  x.fillStyle=rnd()>.5?'rgba(244,220,178,.035)':'rgba(10,8,7,.075)';
+  x.fillRect(px,py,.5+rnd()*2,.5+rnd()*2);
+ }
+ x.strokeStyle='rgba(207,174,126,.72)';x.lineWidth=3;x.strokeRect(34,34,700,1084);
+ x.strokeStyle='rgba(231,208,168,.23)';x.lineWidth=1.5;x.strokeRect(48,48,672,1056);
+ x.textAlign='center';x.textBaseline='middle';
+ x.fillStyle='rgba(229,207,169,.82)';x.font='600 22px Georgia';
+ x.fillText('FUNDANICS',384,104);
+ x.font='13px monospace';x.fillStyle='rgba(224,204,173,.7)';
+ x.fillText(inside?'RESEARCH ARCHIVE · INNER COVER':'INDEPENDENT SCIENTIFIC RESEARCH',384,135);
+ x.strokeStyle='rgba(213,185,143,.55)';x.lineWidth=1.5;
+ x.beginPath();x.moveTo(180,170);x.lineTo(588,170);x.stroke();
+ if(!inside){
+  x.beginPath();x.arc(384,390,92,0,Math.PI*2);x.strokeStyle='rgba(220,203,174,.65)';x.lineWidth=2;x.stroke();
+  x.beginPath();x.ellipse(384,390,142,47,-.55,0,Math.PI*2);x.stroke();
+  x.beginPath();x.ellipse(384,390,142,47,.55,0,Math.PI*2);x.stroke();
+  x.fillStyle='rgba(231,215,188,.9)';x.font='italic 58px Georgia';
+  x.fillText(String(record.title||'RESEARCH').toUpperCase().slice(0,22),384,660);
+  x.font='17px monospace';x.fillStyle='rgba(220,198,165,.82)';
+  x.fillText(String(record.id||'FUNDANICS').toUpperCase(),384,716);
+  x.font='13px monospace';x.fillText('VOLUME 001  ·  '+String(record.version||'1.0'),384,1055);
+ }else{
+  x.fillStyle='rgba(232,211,180,.8)';x.font='italic 36px Georgia';
+  x.fillText('Knowledge is built brick by brick.',384,480);
+  x.font='15px monospace';x.fillStyle='rgba(218,194,158,.72)';
+  x.fillText('FUNDANICS / '+String(record.id||'RESEARCH').toUpperCase(),384,535);
+  x.strokeStyle='rgba(213,185,143,.42)';x.strokeRect(90,250,588,520);
+ }
+ const texture=new THREE.CanvasTexture(c);texture.colorSpace=THREE.SRGBColorSpace;
+ texture.anisotropy=reader.renderer?reader.renderer.capabilities.getMaxAnisotropy():4;
+ return texture;
+}
+function curvedPageGeometry(side,bothFaces=false){
+ const cols=40,rows=34,w=1.42,h=2.16,positions=[],uv=[],indices=[];
+ for(let iy=0;iy<=rows;iy++){
+  const v=iy/rows;
+  for(let ix=0;ix<=cols;ix++){
+   const u=ix/cols,x=(side==='right'?1:-1)*u*w;
+   // Slightly crowned paper with a lifted gutter and softly eased fore-edge.
+   const z=.045+.09*Math.sin(Math.PI*u)+.018*Math.sin(Math.PI*v);
+   const y=(v-.5)*h*(1-.018*u);
+   positions.push(x,y,z);uv.push(side==='left'?1-u:u,1-v);
+  }
+ }
+ const frontIndices=[];
+ for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+  const a=y*(cols+1)+x,b=a+1,c=a+cols+1,d=c+1;
+  if(side==='right')frontIndices.push(a,b,d,a,d,c);else frontIndices.push(a,d,b,a,c,d);
+ }
+ let finalIndices=frontIndices.slice(),frontCount=frontIndices.length;
+ if(bothFaces){
+  const vertexCount=positions.length/3;
+  const backPositions=positions.slice(),backUvs=[];
+  for(let i=2;i<backPositions.length;i+=3)backPositions[i]-=.003;
+  for(let i=0;i<uv.length;i+=2)backUvs.push(1-uv[i],uv[i+1]);
+  positions.push(...backPositions);uv.push(...backUvs);
+  const backIndices=frontIndices.map(i=>i+vertexCount);
+  for(let i=0;i<backIndices.length;i+=3){const t=backIndices[i];backIndices[i]=backIndices[i+2];backIndices[i+2]=t;}
+  finalIndices=frontIndices.concat(backIndices);
+ }
+ const geo=new THREE.BufferGeometry();
+ geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+ geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+ geo.setIndex(finalIndices);
+ if(bothFaces){geo.clearGroups();geo.addGroup(0,frontCount,0);geo.addGroup(frontCount,frontCount,1);}
+ geo.userData.basePositions=geo.attributes.position.array.slice();
+ geo.userData.baseUVs=geo.attributes.uv.array.slice();
+ geo.userData.normalizedU=[];
+ geo.userData.normalizedV=[];
+ const perFace=(cols+1)*(rows+1);
+ for(let i=0;i<perFace;i++){
+  geo.userData.normalizedU.push(Math.abs(geo.attributes.position.getX(i))/w);
+  geo.userData.normalizedV.push(THREE.MathUtils.clamp(geo.attributes.position.getY(i)/h+.5,0,1));
+ }
+ if(bothFaces)for(let i=0;i<perFace;i++){
+  geo.userData.normalizedU.push(geo.userData.normalizedU[i]);
+  geo.userData.normalizedV.push(geo.userData.normalizedV[i]);
+ }
+ geo.computeVertexNormals();return geo;
+}
+function createReaderScene(record,leatherColor){
+ if(reader.raf)cancelAnimationFrame(reader.raf);reader.raf=0;
+ if(reader.resizeObserver){reader.resizeObserver.disconnect();reader.resizeObserver=null;}
+ if(reader.resizeListener){window.removeEventListener('resize',reader.resizeListener);reader.resizeListener=null;}
+ if(reader.renderer||reader.scene)disposeReaderSceneResources();
+ const resolvedColor=Number.isFinite(Number(leatherColor))?Number(leatherColor):(Number(record.bindingColor)||0x18334b);
+ const canvas=$('readerCanvas'),scene=new THREE.Scene();scene.background=null;reader.scene=scene;
+ const camera=new THREE.PerspectiveCamera(34,1,.1,100);camera.position.set(0,.08,4.8);camera.lookAt(0,0,0);reader.camera=camera;
+ const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'});
+ renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.7));renderer.setClearColor(0x000000,0);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;reader.renderer=renderer;
+ scene.add(new THREE.HemisphereLight(0xfff0d9,0x34231b,1.35));
+ const key=new THREE.DirectionalLight(0xffd9aa,2.25);key.position.set(-3,5,6);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-4;key.shadow.camera.right=4;key.shadow.camera.top=4;key.shadow.camera.bottom=-4;key.shadow.bias=-.00025;key.shadow.radius=4;scene.add(key);
+ const fill=new THREE.DirectionalLight(0xb9cbe0,.62);fill.position.set(4,1,5);scene.add(fill);
+ const group=new THREE.Group();reader.group=group;group.rotation.x=-.105;group.rotation.z=-.008;scene.add(group);
+ const leather=new THREE.MeshPhysicalMaterial({color:resolvedColor,roughness:.57,metalness:.025,clearcoat:.18,clearcoatRoughness:.62,side:THREE.DoubleSide});
+ const paper=new THREE.MeshStandardMaterial({color:0xe7ddca,roughness:.96});
+ const base=new THREE.Mesh(new THREE.BoxGeometry(3.22,2.32,.14),paper);base.position.set(0,0,-.085);base.castShadow=true;base.receiveShadow=true;group.add(base);
+ const backCover=new THREE.Mesh(new THREE.BoxGeometry(3.34,2.44,.085),leather);backCover.position.set(0,0,-.205);backCover.castShadow=true;group.add(backCover);
+ const spine=new THREE.Mesh(new THREE.CylinderGeometry(.135,.135,2.4,28),leather);spine.position.set(0,0,-.07);spine.castShadow=true;group.add(spine);
+ // A narrow raised leather gutter sits between the curved leaves and visually anchors them to the binding.
+ const gutter=new THREE.Mesh(new THREE.CylinderGeometry(.052,.052,2.18,24),new THREE.MeshPhysicalMaterial({color:resolvedColor,roughness:.48,clearcoat:.16}));gutter.position.set(0,0,.055);gutter.castShadow=true;group.add(gutter);
+ // Subtle raised spine bands make the binding read as a wrapped hardback rather than a flat slab.
+ [-.91,.91].forEach(y=>{const rib=new THREE.Mesh(new THREE.TorusGeometry(.128,.018,8,36),new THREE.MeshStandardMaterial({color:0x8d6848,roughness:.48,metalness:.18}));rib.rotation.x=Math.PI/2;rib.position.set(0,y,-.065);group.add(rib);});
+ const leftGeo=curvedPageGeometry('left'),rightGeo=curvedPageGeometry('right');
+ const leftMat=new THREE.MeshStandardMaterial({map:makePageTexture(record,0,'left'),roughness:.94,side:THREE.DoubleSide});
+ const rightMat=new THREE.MeshStandardMaterial({map:makePageTexture(record,1,'right'),roughness:.94,side:THREE.DoubleSide});
+ reader.left=new THREE.Mesh(leftGeo,leftMat);reader.right=new THREE.Mesh(rightGeo,rightMat);
+ reader.left.receiveShadow=true;reader.right.receiveShadow=true;reader.left.castShadow=true;reader.right.castShadow=true;
+ reader.left.visible=false;
+ group.add(reader.left,reader.right);
+ const coverPivot=new THREE.Group();coverPivot.position.set(0,0,0);group.add(coverPivot);
+ const coverOutside=new THREE.MeshPhysicalMaterial({map:makeCoverTexture(record,resolvedColor,false),roughness:.53,metalness:.025,clearcoat:.2,clearcoatRoughness:.58,side:THREE.DoubleSide});
+ const coverInside=new THREE.MeshStandardMaterial({map:makeCoverTexture(record,resolvedColor,true),roughness:.72,metalness:.015,side:THREE.DoubleSide});
+ const coverMaterials=[leather,leather,leather,leather,coverOutside,coverInside];
+ const cover=new THREE.Mesh(new THREE.BoxGeometry(1.62,2.42,.085),coverMaterials);
+ cover.position.set(.79,0,.20);cover.castShadow=true;cover.receiveShadow=true;coverPivot.add(cover);
+ reader.cover=coverPivot;reader.coverMesh=cover;coverPivot.rotation.y=0;
+ // The leather cover already carries symmetric embossed gold edging; no one-sided floating bar.
+ const turnGeo=curvedPageGeometry('right',true);
+ const turnFrontMat=new THREE.MeshStandardMaterial({map:makePageTexture(record,1,'right'),roughness:.96,side:THREE.FrontSide});
+ const turnBackMat=new THREE.MeshStandardMaterial({map:makePageTexture(record,2,'left'),roughness:.96,side:THREE.FrontSide});
+ const turn=new THREE.Mesh(turnGeo,[turnFrontMat,turnBackMat]);turn.visible=false;turn.position.z=.035;turn.castShadow=true;turn.receiveShadow=true;group.add(turn);
+ reader.turn={mesh:turn,geo:turnGeo,materials:[turnFrontMat,turnBackMat]};
+ const resize=()=>{
+  const rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return;
+  renderer.setSize(rect.width,rect.height,false);
+  camera.aspect=rect.width/rect.height;
+  const halfFov=THREE.MathUtils.degToRad(camera.fov*.5),tanHalf=Math.tan(halfFov);
+  const spreadWidth=3.58,spreadHeight=2.62,padding=rect.width<600?1.035:1.025;
+  const fitHeight=spreadHeight/(2*tanHalf);
+  const fitWidth=spreadWidth/(2*tanHalf*camera.aspect);
+  camera.position.set(0,.07,Math.max(fitHeight,fitWidth)*padding+.04);
+  camera.lookAt(0,0,0);camera.updateProjectionMatrix();
+ };
+ reader.resize=resize;
+ if(typeof ResizeObserver!=='undefined'){reader.resizeObserver=new ResizeObserver(resize);reader.resizeObserver.observe(canvas.parentElement);}
+ else{reader.resizeListener=resize;window.addEventListener('resize',resize,{passive:true});}
+ resize();reader.anim={coverProgress:0,turn:null,closing:false};reader.clock=new THREE.Clock();
+ function smoothstep01(v){return v*v*(3-2*v);}
+ function frame(){
+  reader.raf=requestAnimationFrame(frame);const dt=Math.min(reader.clock.getDelta(),.035);
+  const a=reader.anim,coverTarget=a.closing?0:1;
+  // Critically damped-style easing keeps the cover attached to its hinge without a linear snap.
+  a.coverProgress+=(coverTarget-a.coverProgress)*(1-Math.exp(-dt*6.8));
+  if(Math.abs(coverTarget-a.coverProgress)<.001)a.coverProgress=coverTarget;
+  const coverEase=smoothstep01(a.coverProgress);
+  if(reader.cover){
+   const softHinge=.035*Math.sin(Math.PI*a.coverProgress)*(1-a.coverProgress);
+   reader.cover.rotation.y=-Math.PI*coverEase-softHinge;
+   if(reader.left)reader.left.visible=coverEase>.48;
+  }
+  if(a.closing){
+   if(a.coverProgress<=.001){renderer.render(scene,camera);finalizeReaderClose();return;}
+  }else if(a.turn){
+   const t=a.turn;t.progress=Math.min(1,t.progress+dt/1.02);
+   // Smooth acceleration, a brief natural-looking settle at the end of the sheet travel.
+   const eased=t.progress<.82?.82*smoothstep01(t.progress/.82):.82+.18*smoothstep01((t.progress-.82)/.18);
+   deformTurningPage(reader.turn.geo,Math.min(1,eased),t.direction);
+   if(t.progress>=1){reader.cursor=t.toCursor;refreshSpread();reader.turn.mesh.visible=false;prepareTurnGeometry(reader.turn.geo,t.direction);a.turn=null;}
+  }
+  renderer.render(scene,camera);
+ }
+ frame();
+}
+function deformTurningPage(geo,p,direction){
+ const pos=geo.attributes.position,base=geo.userData.basePositions;
+ const uValues=geo.userData.normalizedU,vValues=geo.userData.normalizedV;
+ const w=1.42,theta=direction>0?p*Math.PI:(1-p)*Math.PI,sign=1;
+ const sweep=Math.sin(theta);
+ for(let i=0;i<pos.count;i++){
+  const j=i*3,baseY=base[j+1],baseZ=base[j+2],u=uValues[i],v=vValues[i];
+  const widthCurve=Math.sin(Math.PI*u);
+  const leadingCurl=Math.pow(u,1.35)*sweep;
+  // The sheet travels around its gutter while the free edge bows upward and twists at its corners.
+  const x=sign*u*w*Math.cos(theta)+.035*sweep*widthCurve;
+  const y=baseY+.075*sweep*widthCurve*(v-.5)*2+.018*sweep*leadingCurl*Math.cos(v*Math.PI*2);
+  const z=baseZ+.30*sweep*Math.sin(Math.PI*u*.5)+.095*sweep*widthCurve+.06*sweep*leadingCurl*Math.pow(Math.abs(v-.5)*2,2);
+  pos.setXYZ(i,x,y,z);
+ }
+ pos.needsUpdate=true;geo.computeVertexNormals();
+}
+function prepareTurnGeometry(geo,direction=1){
+ // Restore only the immutable position baseline. The two face UV sets are
+ // defined at geometry creation and must remain unchanged in either direction.
+ const pos=geo.attributes.position,base=geo.userData.basePositions;
+ pos.array.set(base);pos.needsUpdate=true;geo.computeVertexNormals();
+}
+function replaceTexture(material,newTexture){const old=material.map;material.map=newTexture;material.needsUpdate=true;if(old&&old!==newTexture)old.dispose();}
+function setSpreadTextures(leftIndex,rightIndex){
+ if(!reader.record||!reader.renderer)return;
+ leftIndex=Math.max(0,Math.min(reader.record.pages.length-1,leftIndex));
+ rightIndex=Math.max(0,Math.min(reader.record.pages.length-1,rightIndex));
+ replaceTexture(reader.left.material,makePageTexture(reader.record,leftIndex,'left'));
+ replaceTexture(reader.right.material,makePageTexture(reader.record,rightIndex,'right'));
+}
+function refreshSpread(){
+ if(!reader.record||!reader.renderer)return;
+ const leftIndex=reader.cursor,rightIndex=Math.min(reader.cursor+1,reader.record.pages.length-1);
+ setSpreadTextures(leftIndex,rightIndex);
+ $('readerPageTop').textContent='PAGES '+String(leftIndex+1).padStart(2,'0')+'–'+String(rightIndex+1).padStart(2,'0');
+ $('readerStatus').textContent='PAGES '+String(leftIndex+1).padStart(2,'0')+'–'+String(rightIndex+1).padStart(2,'0')+' / '+String(reader.record.pages.length).padStart(2,'0');
+ $('readerPrevious').disabled=reader.cursor<=0;$('readerNext').disabled=reader.cursor+2>=reader.record.pages.length;
+}
+function flipPage(direction){
+ if(!reader.record||reader.closing||!reader.anim||reader.anim.turn||reader.anim.coverProgress<.985)return;
+ const oldCursor=reader.cursor,next=oldCursor+direction*2;
+ if(next<0||next+1>=reader.record.pages.length)return;
+ // Material 0 is always the right-facing/front face; material 1 is
+ // always the left-facing/back face. Keep each face's UV orientation stable.
+ const frontIndex=direction>0?oldCursor+1:oldCursor-1;
+ const backIndex=direction>0?oldCursor+2:oldCursor;
+ if(frontIndex<0||frontIndex>=reader.record.pages.length||backIndex<0||backIndex>=reader.record.pages.length)return;
+ const materials=reader.turn.materials;
+ replaceTexture(materials[0],makePageTexture(reader.record,frontIndex,'right'));
+ replaceTexture(materials[1],makePageTexture(reader.record,backIndex,'left'));
+ prepareTurnGeometry(reader.turn.geo,direction);
+ reader.turn.mesh.visible=true;reader.turn.mesh.position.set(0,0,.055);
+ // Forward: leave the old left page in place and reveal the page after the turned leaf on the right.
+ // Backward: reveal the previous left page while the turned leaf carries its reverse onto the right.
+ if(direction>0)setSpreadTextures(oldCursor,oldCursor+3);
+ else setSpreadTextures(next,oldCursor+1);
+ reader.anim.turn={progress:0,direction,fromCursor:oldCursor,toCursor:next};
+}
+function renderReaderFallback(){if(!reader.record)return;const pages=reader.record.pages||[];const a=readerFallbackCursor,b=Math.min(a+1,pages.length-1);const pa=pages[a]||{title:reader.record.title,body:reader.record.abstract||''};const pb=pages[b]||{title:'End of volume',body:'End of research record.'};$('fallbackPageLabelA').textContent='FUNDANICS / PAGE '+String(a+1).padStart(2,'0');$('fallbackPageTitleA').textContent=pa.title||reader.record.title;$('fallbackPageBodyA').textContent=pa.body||'';$('fallbackPageLabelB').textContent='FUNDANICS / PAGE '+String(b+1).padStart(2,'0');$('fallbackPageTitleB').textContent=pb.title||'';$('fallbackPageBodyB').textContent=pb.body||'';$('readerPageTop').textContent='PAGES '+String(a+1).padStart(2,'0')+'–'+String(b+1).padStart(2,'0');$('readerStatus').textContent='PAGES '+String(a+1).padStart(2,'0')+'–'+String(b+1).padStart(2,'0')+' / '+String(pages.length).padStart(2,'0');$('readerPrevious').disabled=a<=0;$('readerNext').disabled=a+2>=pages.length;}
+function readerTurn(direction){if(!reader.record||reader.closing)return;if(!reader.renderer){const next=readerFallbackCursor+direction*2;if(next<0||next>=reader.record.pages.length)return;readerFallbackCursor=next;renderReaderFallback();}else flipPage(direction);}
+function openReader(record){reader.closing=false;$('readerClose').disabled=false;$('readerNext').disabled=false;$('readerPrevious').disabled=false;if(sceneState.raf){cancelAnimationFrame(sceneState.raf);sceneState.raf=0;}reader.record=record;reader.cursor=0;readerFallbackCursor=0;$('readerVolumeName').textContent='FUNDANICS / '+(record.id||'RESEARCH VOLUME')+' / '+record.title.toUpperCase();$('readerRemove').hidden=!(record&&String(record.id||'').startsWith('USR-'));$('readerOverlay').classList.add('open');$('readerOverlay').setAttribute('aria-hidden','false');document.body.classList.add('modal-open');try{if(window.THREE){$('readerCanvas').style.display='block';$('readerTextFallback').hidden=true;createReaderScene(record,record.bindingColor);refreshSpread();}else{if(reader.raf)cancelAnimationFrame(reader.raf);$('readerCanvas').style.display='none';$('readerTextFallback').hidden=false;renderReaderFallback();}}catch(e){console.warn('Using text reader fallback',e);if(reader.raf)cancelAnimationFrame(reader.raf);reader.raf=0;if(reader.renderer){reader.renderer.dispose();reader.renderer=null;}$('readerCanvas').style.display='none';$('readerTextFallback').hidden=false;renderReaderFallback();}}
+function finalizeReaderClose(){
+ $('readerRemove').hidden=true;
+ $('readerOverlay').classList.remove('open');$('readerOverlay').setAttribute('aria-hidden','true');
+ document.body.classList.toggle('modal-open',uploadDialog.classList.contains('open'));
+ if(reader.raf)cancelAnimationFrame(reader.raf);reader.raf=0;
+ if(reader.resizeObserver){reader.resizeObserver.disconnect();reader.resizeObserver=null;}
+ if(reader.resizeListener){window.removeEventListener('resize',reader.resizeListener);reader.resizeListener=null;}
+ if(reader.renderer||reader.scene)disposeReaderSceneResources();
+ reader.scene=null;reader.camera=null;reader.group=null;reader.left=null;reader.right=null;reader.turn=null;reader.cover=null;reader.anim=null;reader.record=null;reader.closing=false;
+ $('readerCanvas').style.display='block';$('readerTextFallback').hidden=true;
+ if(sceneState.activePulledBook&&sceneState.camera){const a=sceneState.activePulledBook;sceneState.returnState={book:a.book,fromPosition:a.book.position.clone(),fromScale:a.book.scale.clone(),position:a.position.clone(),scale:a.scale.clone(),fromCamera:sceneState.camera.position.clone(),start:performance.now()};}
+ if(sceneState.animate&&sceneState.renderer&&!sceneState.raf)sceneState.animate();
+}
+function closeReader(){
+ if(!reader.record||reader.closing)return;
+ if(reader.renderer&&reader.anim&&reader.cover){
+  reader.closing=true;reader.anim.closing=true;reader.anim.turn=null;
+  if(reader.turn)reader.turn.mesh.visible=false;
+  $('readerClose').disabled=true;$('readerNext').disabled=true;$('readerPrevious').disabled=true;
+  return;
+ }
+ finalizeReaderClose();
+}
+$('readerClose').addEventListener('click',closeReader);$('readerNext').addEventListener('click',()=>readerTurn(1));$('readerPrevious').addEventListener('click',()=>readerTurn(-1));
+$('readerRemove').addEventListener('click',()=>{
+ if(!reader.record||!String(reader.record.id||'').startsWith('USR-'))return;
+ const record=reader.record;
+ if(!window.confirm('Remove “'+record.title+'” from this browser’s shelf? This cannot be undone.'))return;
+ const next=uploaded.filter(item=>item.id!==record.id);
+ try{localStorage.setItem(STORAGE_KEY,JSON.stringify(next));}
+ catch(error){showToast('Could not update local archive storage.');return;}
+ uploaded=next;updateCount();
+ if(window.FUNDANICS3D&&window.FUNDANICS3D.removeBook)window.FUNDANICS3D.removeBook(record.id);
+ $('readerRemove').hidden=true;closeReader();showToast('Volume removed from the local shelf.');
+});
+$('readerOverlay').addEventListener('click',e=>{if(e.target===$('readerOverlay'))closeReader();});
+window.addEventListener('keydown',e=>{if(!$('readerOverlay').classList.contains('open')){if(e.key==='Escape'&&uploadDialog.classList.contains('open'))closeUpload();return;}if(e.key==='Escape')closeReader();if(e.key==='ArrowRight')readerTurn(1);if(e.key==='ArrowLeft')readerTurn(-1);});
+let dragStart=null;$('readerCanvas').addEventListener('pointerdown',e=>{dragStart={x:e.clientX,y:e.clientY};});$('readerCanvas').addEventListener('pointerup',e=>{if(!dragStart)return;const dx=e.clientX-dragStart.x;const dy=e.clientY-dragStart.y;dragStart=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)){flipPage(dx<0?1:-1);return;}if(Math.abs(dx)<12&&Math.abs(dy)<12){const rect=$('readerCanvas').getBoundingClientRect();if(rect.width>0){const x=(e.clientX-rect.left)/rect.width;if(x<.35)flipPage(-1);else if(x>.65)flipPage(1);}}});
+
+/* Main Three.js brick world */
+const sceneState={renderer:null,scene:null,camera:null,raycaster:null,books:[],interactive:[],raf:0,clock:null,bookMeshes:[],targetCamera:null,parallax:{x:0,y:0},mobile:false,pullState:null,activePulledBook:null,returnState:null,addBook:null,homeCameraPosition:null,homeCameraLook:null,resizeObserver:null};
+function loadThree(){if(window.THREE)return Promise.resolve(window.THREE);return new Promise((resolve,reject)=>{const tag=document.querySelector('script[data-three-fallback]');if(tag){tag.addEventListener('load',()=>resolve(window.THREE),{once:true});tag.addEventListener('error',reject,{once:true});return;}const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js';s.async=true;s.dataset.threeFallback='1';s.onload=()=>window.THREE?resolve(window.THREE):reject(new Error('Three.js unavailable'));s.onerror=reject;document.head.appendChild(s);});}
+function makeCanvasTexture(draw,w=512,h=512){const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d');draw(ctx,w,h);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.anisotropy=4;return tex;}
+function noiseTexture(base,seed=19){return makeCanvasTexture((ctx,w,h)=>{ctx.fillStyle=base;ctx.fillRect(0,0,w,h);let n=seed;const rnd=()=>{n=(n*1664525+1013904223)>>>0;return n/4294967296;};for(let i=0;i<21000;i++){const x=rnd()*w,y=rnd()*h,a=.018+rnd()*.11;ctx.fillStyle=rnd()>.5?'rgba(255,225,191,'+a+')':'rgba(25,12,7,'+a+')';ctx.fillRect(x,y,.5+rnd()*2,.5+rnd()*2);}for(let i=0;i<75;i++){const x=rnd()*w,y=rnd()*h;ctx.strokeStyle='rgba(35,18,10,.12)';ctx.lineWidth=.5+rnd()*1.5;ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+20+rnd()*35,y-5+rnd()*10,x+45+rnd()*55,y+rnd()*12);ctx.stroke();}},512,512);}
+function roundedBrickGeometry(){const w=1,h=1,r=.08,s=new THREE.Shape();s.moveTo(-w/2+r,-h/2);s.lineTo(w/2-r,-h/2);s.quadraticCurveTo(w/2,-h/2,w/2,-h/2+r);s.lineTo(w/2,h/2-r);s.quadraticCurveTo(w/2,h/2,w/2-r,h/2);s.lineTo(-w/2+r,h/2);s.quadraticCurveTo(-w/2,h/2,-w/2,h/2-r);s.lineTo(-w/2,-h/2+r);s.quadraticCurveTo(-w/2,-h/2,-w/2+r,-h/2);const g=new THREE.ExtrudeGeometry(s,{depth:.30,steps:1,bevelEnabled:false,curveSegments:5});g.translate(0,0,-.15);g.computeVertexNormals();return g;}
+function flatBoardGeometry(width,thickness,depth,radius=.07){const x=width/2,y=thickness/2,r=Math.min(radius,thickness*.42),extrusionDepth=Math.max(.05,depth-.05);const s=new THREE.Shape();s.moveTo(-x+r,-y);s.lineTo(x-r,-y);s.quadraticCurveTo(x,-y,x,-y+r);s.lineTo(x,y-r);s.quadraticCurveTo(x,y,x-r,y);s.lineTo(-x+r,y);s.quadraticCurveTo(-x,y,-x,y-r);s.lineTo(-x,-y+r);s.quadraticCurveTo(-x,-y,-x+r,-y);const g=new THREE.ExtrudeGeometry(s,{depth:extrusionDepth,steps:1,bevelEnabled:true,bevelSegments:4,bevelSize:.035,bevelThickness:.025,curveSegments:8});g.translate(0,0,-extrusionDepth/2);g.computeVertexNormals();return g;}
+function createWoodTexture(){return makeCanvasTexture((ctx,w,h)=>{const grd=ctx.createLinearGradient(0,0,w,0);grd.addColorStop(0,'#56331f');grd.addColorStop(.18,'#9a6442');grd.addColorStop(.42,'#bc8960');grd.addColorStop(.7,'#8b5638');grd.addColorStop(1,'#4a2b1c');ctx.fillStyle=grd;ctx.fillRect(0,0,w,h);let seed=102;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};for(let i=0;i<500;i++){const y=rnd()*h;ctx.beginPath();ctx.moveTo(0,y);ctx.bezierCurveTo(w*.25,y+(rnd()-.5)*12,w*.7,y+(rnd()-.5)*8,w,y+(rnd()-.5)*10);ctx.strokeStyle=rnd()>.45?'rgba(246,197,147,.12)':'rgba(33,16,8,.17)';ctx.lineWidth=.5+rnd()*3;ctx.stroke();}for(let i=0;i<8;i++){const x=rnd()*w,y=rnd()*h;ctx.beginPath();ctx.ellipse(x,y,8+rnd()*18,2+rnd()*6,rnd()*.1,0,Math.PI*2);ctx.strokeStyle='rgba(50,26,13,.24)';ctx.lineWidth=2;ctx.stroke();}},1024,512);}
+function makeLabelTexture(title,sub){
+ return makeCanvasTexture((ctx,w,h)=>{
+  ctx.clearRect(0,0,w,h);ctx.save();ctx.translate(w/2,h/2);ctx.rotate(-Math.PI/2);
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#e0c89f';
+  ctx.font='bold 30px Georgia';ctx.fillText(String(title).toUpperCase().slice(0,34),0,-16,900);
+  ctx.fillStyle='rgba(223,201,163,.82)';ctx.font='15px monospace';
+  ctx.fillText(String(sub||'FUNDANICS').toUpperCase().slice(0,42),0,27,900);
+  ctx.restore();
+ },256,1024);
+}
+function archInside(x,y,arch){const dx=x-arch.cx;if(Math.abs(dx)>arch.rx||y<arch.floor)return false;const u=dx/arch.rx;const top=arch.spring+arch.rise*Math.sqrt(Math.max(0,1-u*u));const angle=Math.atan2(y-arch.spring,dx);const irregular=.035*Math.sin(angle*11)+.018*Math.sin(angle*23+1.1);return y<top+irregular;}
+function createScene(T){
+ const mobileLayout=innerWidth<=700;
+ const wallWidth=mobileLayout?22:26,wallHeight=13,wallZ=0,cx=mobileLayout?0:2.85,cy=0,rx=mobileLayout?2.36:3.45,springY=mobileLayout?1.02:1.48,floorY=mobileLayout?-2.42:-3.05,archRise=mobileLayout?1.56:1.98;
+ const arch={cx,rx,spring:springY,rise:archRise,floor:floorY};
+ const canvas=$('worldCanvas'),canvasRect=canvas.getBoundingClientRect(),canvasWidth=Math.max(1,canvasRect.width||innerWidth),canvasHeight=Math.max(1,canvasRect.height||innerHeight),scene=new T.Scene();scene.background=null;scene.fog=new T.FogExp2(0x211813,.018);sceneState.scene=scene;
+ const camera=new T.PerspectiveCamera(39,canvasWidth/canvasHeight,.1,90);sceneState.camera=camera;sceneState.mobile=mobileLayout;camera.position.set(mobileLayout?cx:.15,mobileLayout?.95:.1,mobileLayout?15.5:16.8);camera.lookAt(mobileLayout?cx:cx*.38,mobileLayout?.85:0,0);
+ const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance',premultipliedAlpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.55));renderer.setSize(canvasWidth,canvasHeight,false);renderer.setClearColor(0x000000,0);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.17;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;sceneState.renderer=renderer;canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(sceneState.raf)cancelAnimationFrame(sceneState.raf);sceneState.raf=0;$('fallbackNote').style.display='block';$('worldFallback').hidden=false;},{passive:false});
+ scene.add(new T.HemisphereLight(0xe6c9a9,0x24140e,1.55));scene.add(new T.AmbientLight(0xffffff,.32));
+ const key=new T.DirectionalLight(0xffd3a6,2.7);key.position.set(-5,7,8);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.camera.left=-12;key.shadow.camera.right=12;key.shadow.camera.top=8;key.shadow.camera.bottom=-8;key.shadow.bias=-.00015;scene.add(key);
+ const fill=new T.DirectionalLight(0xa7b5c6,.65);fill.position.set(7,2,6);scene.add(fill);
+ const mortarTex=noiseTexture('#7e6e61',37);const mortar=new T.MeshStandardMaterial({color:0x988778,map:mortarTex,bumpMap:mortarTex,bumpScale:.055,roughness:1});
+ const wallShape=new T.Shape();wallShape.moveTo(-wallWidth/2,-wallHeight/2);wallShape.lineTo(wallWidth/2,-wallHeight/2);wallShape.lineTo(wallWidth/2,wallHeight/2);wallShape.lineTo(-wallWidth/2,wallHeight/2);wallShape.closePath();
+ const wallHole=new T.Path();wallHole.moveTo(cx-rx,floorY);
+ // Left jamb rises from a perfectly usable flat bottom into a broken arch spring.
+ for(let i=0;i<=18;i++){const t=i/18,y=floorY+(springY-floorY)*t,x=cx-rx-.035*Math.sin(i*2.4+1)+.016*Math.sin(i*4.7);wallHole.lineTo(x,y);}
+ // Broken crown runs left-to-right; shallow chipped variations keep the arch organic.
+ for(let i=0;i<=88;i++){const a=Math.PI-i/88*Math.PI,x=cx+rx*Math.cos(a),y=springY+archRise*Math.sin(a)+.035*Math.sin(a*13)+.018*Math.sin(a*27);wallHole.lineTo(x,y);}
+ // Right jamb descends to the flat sill.
+ for(let i=18;i>=0;i--){const t=i/18,y=floorY+(springY-floorY)*t,x=cx+rx+.035*Math.sin(i*2.7)+.018*Math.sin(i*5.1);wallHole.lineTo(x,y);}
+ wallHole.closePath();wallShape.holes.push(wallHole);
+ const wallGeom=new T.ExtrudeGeometry(wallShape,{depth:.30,steps:1,bevelEnabled:false,curveSegments:120});wallGeom.translate(0,0,-.36);
+ const wallBase=new T.Mesh(wallGeom,mortar);wallBase.receiveShadow=true;scene.add(wallBase);
+ const brickTex=noiseTexture('#a75e43',23);brickTex.repeat.set(1,1);
+ const brickMat=new T.MeshStandardMaterial({color:0xffffff,map:brickTex,bumpMap:brickTex,bumpScale:.055,roughness:.96,metalness:0});
+ const brickGeo=roundedBrickGeometry();
+ const brickInstances=[];const stepX=.535,stepY=.245,brickW=.49,brickH=.205;
+ for(let row=0;row<55;row++){const y=-6.55+row*stepY,offset=(row%2)*stepX*.5;for(let col=0;col<Math.ceil(wallWidth/stepX);col++){const x=-wallWidth/2+.1+col*stepX+offset;if(Math.abs(x)>wallWidth/2-.1)continue;if(archInside(x,y,{cx,rx:rx+.05,spring:springY+.02,rise:archRise+.05,floor:floorY-.02}))continue;brickInstances.push({x,y,row,col});}}
+ const brickMesh=new T.InstancedMesh(brickGeo,brickMat,brickInstances.length);const temp=new T.Object3D();let seed=20261220;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
+ const brickPalette=[0x9a5138,0x85432f,0xa65d43,0x78402f,0xb16a4e,0x92503c,0x713a2d,0x9c634f];
+ brickInstances.forEach((b,i)=>{temp.position.set(b.x,b.y,-.15+(rnd()-.5)*.03);temp.rotation.set((rnd()-.5)*.018,(rnd()-.5)*.025,(rnd()-.5)*.018);temp.scale.set(brickW*(.94+rnd()*.12),brickH*(.91+rnd()*.16),1);temp.updateMatrix();brickMesh.setMatrixAt(i,temp.matrix);const color=new T.Color(brickPalette[Math.floor(rnd()*brickPalette.length)]);color.multiplyScalar(.88+rnd()*.24);brickMesh.setColorAt(i,color);});brickMesh.instanceMatrix.needsUpdate=true;if(brickMesh.instanceColor)brickMesh.instanceColor.needsUpdate=true;brickMesh.castShadow=true;brickMesh.receiveShadow=true;scene.add(brickMesh);
+ // Deep rear of the broken arch: a matching flat-bottomed surface set well behind the front wall.
+ const cavityTex=noiseTexture('#30231c',51);const cavityMat=new T.MeshStandardMaterial({color:0x4b3024,map:cavityTex,bumpMap:cavityTex,bumpScale:.075,roughness:1});
+ const cavityShape=new T.Shape();cavityShape.moveTo(-rx+.06,floorY+.04);cavityShape.lineTo(rx-.06,floorY+.04);cavityShape.lineTo(rx-.06,springY);cavityShape.quadraticCurveTo(0,springY+archRise*1.03,-rx+.06,springY);cavityShape.closePath();
+ const cavity=new T.Mesh(new T.ShapeGeometry(cavityShape,96),cavityMat);cavity.position.set(cx,0,-1.65);cavity.receiveShadow=true;scene.add(cavity);
+ // Stepped exposed-brick jambs and crown create a real recessed arch, not an oval ring.
+ const innerGeo=roundedBrickGeometry();const innerMat=new T.MeshStandardMaterial({color:0x8b4c35,map:brickTex,bumpMap:brickTex,bumpScale:.05,roughness:.96});
+ const innerCount=3*(44+2*13);const innerMesh=new T.InstancedMesh(innerGeo,innerMat,innerCount);const innerTemp=new T.Object3D();let innerIndex=0;
+ for(let course=0;course<3;course++){
+  const inset=course*.105,depthZ=[-.25,-.85,-1.45][course];
+  for(let i=0;i<44;i++){
+   const a=Math.PI-i/43*Math.PI,x=cx+(rx-inset)*Math.cos(a),y=springY+(archRise-inset*.42)*Math.sin(a);
+   const tangent=Math.atan2((archRise-inset*.42)*Math.cos(a),-(rx-inset)*Math.sin(a))+Math.PI;
+   innerTemp.position.set(x+(rnd()-.5)*.045,y+(rnd()-.5)*.045,depthZ+(rnd()-.5)*.08);
+   innerTemp.rotation.set(0,0,tangent+(rnd()-.5)*.055);
+   innerTemp.scale.set(.36+rnd()*.13,.18+rnd()*.07,.82+rnd()*.3);
+   innerTemp.updateMatrix();innerMesh.setMatrixAt(innerIndex,innerTemp.matrix);
+   const shade=new T.Color([0x8c4b34,0x6d3d2d,0xa15d43,0x77432f][Math.floor(rnd()*4)]);shade.multiplyScalar(.84+rnd()*.28);innerMesh.setColorAt(innerIndex,shade);innerIndex++;
+  }
+  for(let side of [-1,1])for(let i=0;i<13;i++){
+   const y=floorY+.14+i*((springY-floorY-.2)/12),x=cx+side*(rx-inset);
+   innerTemp.position.set(x+(rnd()-.5)*.05,y+(rnd()-.5)*.04,depthZ+(rnd()-.5)*.07);
+   innerTemp.rotation.set(0,0,Math.PI/2+(rnd()-.5)*.06);
+   innerTemp.scale.set(.35+rnd()*.1,.19+rnd()*.06,.82+rnd()*.3);
+   innerTemp.updateMatrix();innerMesh.setMatrixAt(innerIndex,innerTemp.matrix);
+   const shade=new T.Color([0x824631,0x6d3d2d,0xa15d43][Math.floor(rnd()*3)]);shade.multiplyScalar(.84+rnd()*.26);innerMesh.setColorAt(innerIndex,shade);innerIndex++;
+  }
+ }
+ innerMesh.instanceMatrix.needsUpdate=true;if(innerMesh.instanceColor)innerMesh.instanceColor.needsUpdate=true;innerMesh.castShadow=true;innerMesh.receiveShadow=true;scene.add(innerMesh);
+ // Torn plaster and broken masonry fragments at the cavity rim, batched as instances.
+ const plasterMat=new T.MeshStandardMaterial({color:0x9f8b78,roughness:1,bumpMap:mortarTex,bumpScale:.09});const plasterGeo=new T.DodecahedronGeometry(1,0);const plasterMesh=new T.InstancedMesh(plasterGeo,plasterMat,130);const plasterTemp=new T.Object3D();
+ for(let i=0;i<130;i++){let px,py;if(i<82){const a=rnd()*Math.PI;px=cx+(rx+.05+rnd()*.17)*Math.cos(a);py=springY+(archRise+.04+rnd()*.16)*Math.sin(a);}else{const side=i%2?1:-1;px=cx+side*(rx+.05+rnd()*.17);py=floorY+rnd()*(springY-floorY);}plasterTemp.position.set(px,py,-.05);plasterTemp.rotation.set(rnd()*Math.PI,rnd()*Math.PI,rnd()*Math.PI);const size=.08+rnd()*.17;plasterTemp.scale.set(size*(.55+rnd()*.9),size*(.45+rnd()*.9),size*(.3+rnd()*.8));plasterTemp.updateMatrix();plasterMesh.setMatrixAt(i,plasterTemp.matrix);const shade=new T.Color(rnd()>.55?0x9f8b78:0x6c5140);shade.multiplyScalar(.82+rnd()*.28);plasterMesh.setColorAt(i,shade);}
+ plasterMesh.instanceMatrix.needsUpdate=true;if(plasterMesh.instanceColor)plasterMesh.instanceColor.needsUpdate=true;plasterMesh.castShadow=true;plasterMesh.receiveShadow=true;scene.add(plasterMesh);
+ // Inner side-wall darkness behind the shelves.
+ const sideGlow=new T.PointLight(0x9b5634,5,5,2);sideGlow.position.set(cx,cy,-1.25);scene.add(sideGlow);
+ // Weathered oak: visible grain canvas, bump relief, rounded extruded shelf boards.
+ const woodTex=createWoodTexture();const woodMat=new T.MeshPhysicalMaterial({color:0xffffff,map:woodTex,bumpMap:woodTex,bumpScale:.045,roughness:.59,metalness:.015,clearcoat:.12,clearcoatRoughness:.7});
+ const woodDark=new T.MeshStandardMaterial({color:0x4b2c1d,map:woodTex,roughness:.72,bumpMap:woodTex,bumpScale:.04});
+ const shelfLevels=mobileLayout?[1.32,.16,-1.00,-2.16]:[1.78,.24,-1.30,-2.72];
+ const shelfBaseWidth=mobileLayout?4.38:6.35,shelfDepth=1.10;
+ const topBookHeight=mobileLayout?.72:.82;
+ const topAllowedHalf=rx*Math.sqrt(Math.max(.12,1-Math.pow(Math.min(.96,(shelfLevels[0]+topBookHeight-springY)/archRise),2)))-.18;
+ const shelfWidths=shelfLevels.map((y,row)=>row===0?Math.min(shelfBaseWidth,topAllowedHalf*2):shelfBaseWidth);
+ sceneState.slots=[];
+ for(let row=0;row<shelfLevels.length;row++){
+  const rowWidth=shelfWidths[row];
+  for(let col=0;col<8;col++){const reserved=row===3&&[2,3,4,5].includes(col);sceneState.slots.push({row,col,x:cx-rowWidth*.42+col*(rowWidth*.84/7),y:shelfLevels[row],used:reserved,reserved,recordId:null});}
+ }
+ const flatShelfGeoByRow=shelfWidths.map(width=>flatBoardGeometry(width,.25,shelfDepth,.075));
+ shelfLevels.forEach((y,index)=>{
+  const width=shelfWidths[index],board=new T.Mesh(flatShelfGeoByRow[index],woodMat);
+  board.position.set(cx,y,-.85);board.castShadow=true;board.receiveShadow=true;scene.add(board);
+  [-1,1].forEach(side=>{
+   const cleat=new T.Mesh(new T.BoxGeometry(.34,.29,.62),woodDark);
+   cleat.position.set(cx+side*(width/2-.11),y-.18,-.85);cleat.castShadow=true;cleat.receiveShadow=true;scene.add(cleat);
+   const peg=new T.Mesh(new T.CylinderGeometry(.028,.028,.02,14),new T.MeshStandardMaterial({color:0x6c452e,roughness:.75}));
+   peg.rotation.x=Math.PI/2;peg.position.set(cx+side*(width/2-.16),y-.12,-.40);scene.add(peg);
+  });
+  const fascia=new T.Mesh(new T.BoxGeometry(width-.16,.075,.075),woodDark);
+  fascia.position.set(cx,y-.085,-.345);fascia.castShadow=true;scene.add(fascia);
+ });
+ // One recessed brass puck and focused warm spotlight illuminate the lectern rather than every shelf.
+ const spotlightShelfY=shelfLevels[2];
+ const puckMaterial=new T.MeshStandardMaterial({color:0xb58a55,metalness:.72,roughness:.32});
+ const puck=new T.Mesh(new T.CylinderGeometry(.105,.105,.045,28),puckMaterial);
+ puck.position.set(cx,spotlightShelfY-.145,-.86);puck.castShadow=true;scene.add(puck);
+ const puckInset=new T.Mesh(new T.CylinderGeometry(.071,.071,.008,24),new T.MeshStandardMaterial({color:0xead0a0,metalness:.35,roughness:.42,emissive:0x4b2c13,emissiveIntensity:.12}));
+ puckInset.position.set(cx,spotlightShelfY-.171,-.86);scene.add(puckInset);
+ const lecternTarget=new T.Object3D();lecternTarget.position.set(cx,shelfLevels[3]+.45,-.83);scene.add(lecternTarget);
+ const lecternSpot=new T.SpotLight(0xffc58b,21,4.4,Math.PI/5.2,.72,2);
+ lecternSpot.position.set(cx,spotlightShelfY-.20,-.86);lecternSpot.target=lecternTarget;lecternSpot.castShadow=true;
+ lecternSpot.shadow.mapSize.set(768,768);lecternSpot.shadow.bias=-.00025;scene.add(lecternSpot);
+ const parchmentTex=makeCanvasTexture((ctx,w,h)=>{const g=ctx.createLinearGradient(0,0,w,h);g.addColorStop(0,'#fbf5e9');g.addColorStop(1,'#e9ddc9');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);ctx.strokeStyle='rgba(91,68,44,.15)';ctx.lineWidth=2;for(let y=90;y<h-40;y+=38){ctx.beginPath();ctx.moveTo(50,y);ctx.lineTo(w-45,y);ctx.stroke();}ctx.fillStyle='#6d5944';ctx.font='bold 25px Georgia';ctx.fillText('FUNDANICS · RESEARCH NOTES',55,58);ctx.font='18px Georgia';ctx.fillText('H = H₀ + V(t)     ·     J eff = J J₀(K / ħω)',55,115);},512,512);
+ const paperMat=new T.MeshStandardMaterial({color:0xf0e5d2,map:parchmentTex,roughness:.94,side:T.DoubleSide});
+ function makeShelfBook(record,x,y,idx,slot){
+  const g=new T.Group();
+  const requestedHeight=Number(record._height)||(.72+rnd()*.38),row=slot?slot.row:1;
+  const minBookHeight=mobileLayout?.44:(row===0?.62:.72),maxBookHeight=mobileLayout?.58:(row===0?.72:1.10);
+  const h=THREE.MathUtils.clamp(requestedHeight,minBookHeight,maxBookHeight),thick=record._thickness||(.22+rnd()*.10),depth=.43+rnd()*.13;
+  const pageMat=new T.MeshStandardMaterial({color:0xe7ddca,roughness:.98});
+  const page=new T.Mesh(new T.BoxGeometry(thick-.045,h-.04,depth-.055),pageMat);page.position.set(0,0,0);g.add(page);
+  const palette=[0x20394a,0x54382d,0x344436,0x593b2e,0x41404b,0x765239];const color=Number(record.bindingColor||record._color||palette[idx%palette.length]);if(!record.bindingColor&&record.id&&String(record.id).startsWith('USR-'))record.bindingColor=color;
+  const leather=new T.MeshPhysicalMaterial({color,roughness:.62,metalness:.015,clearcoat:.16,clearcoatRoughness:.62});
+  // Front and back boards sit on the left/right X faces of the page block.
+  [-1,1].forEach(side=>{const panel=new T.Mesh(new T.BoxGeometry(.045,h+.012,depth+.025),leather);panel.position.set(side*(thick/2-.01),0,0);panel.castShadow=true;panel.receiveShadow=true;g.add(panel);});
+  // Raised cloth/leather spine is on the camera-facing Z edge, and uses the same leather material.
+  const spine=new T.Mesh(new T.BoxGeometry(thick+.025,h+.035,.065),leather);spine.position.set(0,0,depth/2+.024);spine.castShadow=true;g.add(spine);
+  const label=new T.Mesh(new T.PlaneGeometry(thick-.035,h-.09),new T.MeshStandardMaterial({map:makeLabelTexture(record.title||'ARCHIVE',record.id||'FUNDANICS'),transparent:true,alphaTest:.015,depthWrite:false,roughness:.95,side:T.DoubleSide}));label.position.set(0,0,depth/2+.059);g.add(label);
+  const bandMat=new T.MeshStandardMaterial({color:0xb08a56,metalness:.42,roughness:.5});[-.43,.43].forEach(v=>{const band=new T.Mesh(new T.BoxGeometry(thick+.035,.016,.012),bandMat);band.position.set(0,v*h,depth/2+.067);g.add(band);});
+  // Gold head caps and paper signatures create the small details of a handled volume.
+  const capMat=new T.MeshStandardMaterial({color:0xc8b18a,roughness:.72});[-1,1].forEach(side=>{const cap=new T.Mesh(new T.BoxGeometry(thick-.012,.018,depth-.018),capMat);cap.position.set(0,side*(h/2-.012),0);g.add(cap);});
+  g.position.set(x,y+h/2+.16,-.82+(idx%3)*.012);g.rotation.y=(rnd()-.5)*.10;g.rotation.z=(rnd()-.5)*.025;
+  g.userData.record=record;g.userData.bindingColor=color;g.userData.slot=slot||null;g.userData.originalPosition=g.position.clone();g.userData.originalScale=g.scale.clone();g.userData.baseY=g.position.y;g.userData.hover=0;
+  g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.userData.bookGroup=g;sceneState.interactive.push(o);}});
+  scene.add(g);sceneState.books.push(g);return g;
+ }
+ // Decorative volumes are inert display props; only real records open research pages.
+ const propTitles=['FIELD NOTES','ARCHIVE','METHODS','STUDIES','LAB JOURNAL','THEORY','NOTES','RECORD'];let propIndex=0;
+ const displayColumns=[0,1,2,5,6,7];
+ shelfLevels.forEach((y,row)=>{
+  displayColumns.forEach(col=>{
+   // Leave column 2 open on the second and third shelf rows for submitted volumes.
+   if((row===1||row===2)&&col===2)return;
+   if(row===3&&[2,3,4,5].includes(col))return;
+   const slot=sceneState.slots[row*8+col];slot.used=true;
+   const prop={title:propTitles[propIndex%propTitles.length],id:'ARCHIVE PROP',kind:'prop',_height:row===0?.62+rnd()*.12:.62+rnd()*.32,_thickness:.18+rnd()*.07,_color:[0x263b42,0x4e3027,0x304333,0x4b3a2b,0x3a3d48,0x65422d][propIndex%6]};
+   makeShelfBook(prop,slot.x,y,propIndex++,slot);
+  });
+ });
+ // The middle volume shelf carries FADH. The bottom centre remains reserved for the lectern.
+ const fadhSlot=sceneState.slots[1*8+4];fadhSlot.used=true;fadhSlot.recordId=FADH.id;
+ const fadhBook=makeShelfBook(FADH,fadhSlot.x,fadhSlot.y,90,fadhSlot);fadhBook.userData.record=FADH;
+ uploaded.forEach((record,index)=>{
+  if(!record.bindingColor)record.bindingColor=[0x20394a,0x54382d,0x344436,0x593b2e,0x41404b,0x765239][index%6];
+  const slot=sceneState.slots.find(s=>!s.used);
+  if(slot){slot.used=true;slot.recordId=record.id;makeShelfBook(record,slot.x,slot.y,100+index,slot);}
+ });
+ try{localStorage.setItem(STORAGE_KEY,JSON.stringify(uploaded));}catch(e){console.warn('Could not persist binding-colour migration',e);}
+ sceneState.addBook=record=>{
+  const slot=sceneState.slots.find(s=>!s.used);
+  if(!slot){showToast('The physical shelf is full. Remove a user volume before adding another.');return false;}
+  if(!record.bindingColor)record.bindingColor=[0x20394a,0x54382d,0x344436,0x593b2e,0x41404b,0x765239][uploaded.indexOf(record)%6]||0x54382d;
+  slot.used=true;slot.recordId=record.id;const group=makeShelfBook(record,slot.x,slot.y,100+uploaded.indexOf(record),slot);
+  return group;
+ };
+ sceneState.removeBook=id=>{
+  const group=sceneState.books.find(g=>g.userData.record&&g.userData.record.id===id);
+  if(!group)return false;
+  if(sceneState.activePulledBook&&sceneState.activePulledBook.book===group)sceneState.activePulledBook=null;
+  if(sceneState.pullState&&sceneState.pullState.book===group)sceneState.pullState=null;
+  if(sceneState.returnState&&sceneState.returnState.book===group)sceneState.returnState=null;
+  sceneState.interactive=sceneState.interactive.filter(mesh=>mesh.userData.bookGroup!==group);
+  sceneState.scene.remove(group);group.traverse(o=>{
+   if(o.isMesh){o.geometry&&o.geometry.dispose();const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{if(m){if(m.map)m.map.dispose();m.dispose();}});}
+  });
+  sceneState.books=sceneState.books.filter(g=>g!==group);
+  if(group.userData.slot){group.userData.slot.used=false;group.userData.slot.recordId=null;}
+  if(sceneState.camera&&sceneState.homeCameraPosition){sceneState.camera.position.copy(sceneState.homeCameraPosition);sceneState.camera.lookAt(sceneState.homeCameraLook);sceneState.parallax.x=0;sceneState.parallax.y=0;}
+  return true;
+ };
+ // Compact open lectern volume: a 1.60 x 0.75 spread, supported by a slanted oak cradle.
+ const bottomY=shelfLevels[3];
+ const lectern=new T.Group();
+ const lecternBase=new T.Mesh(new T.BoxGeometry(1.82,.09,.82),woodDark);lecternBase.position.set(0,.10,0);lectern.add(lecternBase);
+ const restBoard=new T.Mesh(new T.BoxGeometry(1.74,.80,.06),woodMat);restBoard.position.set(0,.39,.01);restBoard.rotation.x=-.65;restBoard.castShadow=true;restBoard.receiveShadow=true;lectern.add(restBoard);
+ const lecternRestLip=new T.Mesh(new T.BoxGeometry(1.64,.055,.10),woodDark);lecternRestLip.position.set(0,.10,.30);lecternRestLip.castShadow=true;lectern.add(lecternRestLip);
+ [-.52,.52].forEach(x=>{const leg=new T.Mesh(new T.BoxGeometry(.09,.075,.11),woodMat);leg.position.set(x,.1025,-.08);leg.rotation.z=x<0?-.23:.23;leg.castShadow=true;lectern.add(leg);});
+ lectern.position.set(cx,bottomY+.06,-.86);scene.add(lectern);
+ function makeLecternPageTexture(page,index,side){
+  const c=document.createElement('canvas');c.width=512;c.height=768;const ctx=c.getContext('2d');
+  const grd=ctx.createLinearGradient(0,0,512,768);grd.addColorStop(0,'#fbf6ea');grd.addColorStop(1,'#e8dcc7');ctx.fillStyle=grd;ctx.fillRect(0,0,512,768);
+  let seed=index*131+29;for(let i=0;i<1800;i++){seed=(seed*1664525+1013904223)>>>0;ctx.fillStyle=(seed&1)?'rgba(93,67,43,.035)':'rgba(255,255,255,.12)';ctx.fillRect(seed%512,(seed>>>9)%768,1,1);}
+  ctx.fillStyle='#8f7253';ctx.font='bold 12px monospace';ctx.textAlign='left';ctx.fillText('FUNDANICS · RESEARCH ARCHIVE',38,42);
+  ctx.strokeStyle='rgba(100,76,52,.28)';ctx.beginPath();ctx.moveTo(38,58);ctx.lineTo(474,58);ctx.stroke();
+  ctx.fillStyle='#30271e';ctx.font='bold 25px Georgia';ctx.fillText(String(page.title||'Research notes').slice(0,28),38,105);
+  ctx.fillStyle='#4d4031';ctx.font='15px Georgia';const lines=String(page.body||'').replace(/\s+/g,' ').match(/.{1,54}(?:\s|$)/g)||[];let y=147;
+  lines.slice(0,25).forEach(line=>{ctx.fillText(line.trim(),38,y);y+=23;});
+  ctx.fillStyle='#927a5e';ctx.font='11px monospace';ctx.fillText('PAGE '+String(index+1).padStart(2,'0'),38,735);
+  const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;return tex;
+ }
+ function makeLecternPage(side,pageIndex){
+  const cols=22,rows=18,w=.8,h=.75,positions=[],uv=[],indices=[];
+  const page=FADH.pages[pageIndex]||{title:'Research notes',body:FADH.abstract};
+  for(let iy=0;iy<=rows;iy++){
+   const v=iy/rows;
+   for(let ix=0;ix<=cols;ix++){
+    const u=ix/cols,x=(side==='left'?-1:1)*u*w;
+    const y=(v-.5)*h;
+    const z=.025+.055*Math.sin(Math.PI*u)+.012*Math.sin(Math.PI*v)*Math.sin(Math.PI*u);
+    positions.push(x,y,z);uv.push(side==='left'?1-u:u,1-v);
+   }
+  }
+  for(let iy=0;iy<rows;iy++)for(let ix=0;ix<cols;ix++){
+   const a=iy*(cols+1)+ix,b=a+1,c=a+cols+1,d=c+1;
+   if(side==='right')indices.push(a,b,d,a,d,c);else indices.push(a,d,b,a,c,d);
+  }
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(indices);geo.computeVertexNormals();
+  geo.userData.uvRange={min:Math.min(...uv),max:Math.max(...uv)};
+  const mat=new THREE.MeshStandardMaterial({map:makeLecternPageTexture(page,pageIndex,side),roughness:.96,side:THREE.DoubleSide});
+  const mesh=new THREE.Mesh(geo,mat);mesh.castShadow=true;mesh.receiveShadow=true;return mesh;
+ }
+ const openBook=new THREE.Group();openBook.add(makeLecternPage('left',0),makeLecternPage('right',1));
+ const lecternBookSpine=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.76,12),woodDark);lecternBookSpine.position.set(0,0,0.0);openBook.add(lecternBookSpine);
+ openBook.position.set(cx,bottomY+.45,-.80);openBook.rotation.x=-.65;openBook.rotation.z=-.025;scene.add(openBook);
+ openBook.userData.record=FADH;openBook.userData.baseY=openBook.position.y;openBook.userData.originalPosition=openBook.position.clone();openBook.userData.originalScale=openBook.scale.clone();openBook.userData.hover=0;
+ openBook.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.userData.bookGroup=openBook;sceneState.interactive.push(o);}});
+ sceneState.books.push(openBook);
+ // Add a soft lower bounce and warm recess lighting.
+ const recessLight=new T.PointLight(0xb87546,3.2,4.8,2);recessLight.position.set(cx,cy,-1.42);scene.add(recessLight);
+ sceneState.raycaster=new T.Raycaster();sceneState.clock=new T.Clock();sceneState.targetCamera={position:camera.position.clone(),look:new T.Vector3(mobileLayout?cx:cx*.38,mobileLayout?.85:0,0)};sceneState.homeCameraPosition=camera.position.clone();sceneState.homeCameraLook=sceneState.targetCamera.look.clone();
+ const handleResize=()=>{const rect=canvas.getBoundingClientRect(),w=Math.max(1,rect.width),h=Math.max(1,rect.height);renderer.setSize(w,h,false);camera.aspect=w/h;sceneState.mobile=w<=700;if(sceneState.mobile){camera.position.set(cx,.95,14.5);sceneState.targetCamera.position.copy(camera.position);sceneState.targetCamera.look.set(cx,.85,0);}else{camera.position.set(.15,.1,16.8);sceneState.targetCamera.position.copy(camera.position);sceneState.targetCamera.look.set(cx*.38,0,0);}camera.updateProjectionMatrix();sceneState.homeCameraPosition=camera.position.clone();sceneState.homeCameraLook=sceneState.targetCamera.look.clone();};if(sceneState.resizeObserver)sceneState.resizeObserver.disconnect();if(typeof ResizeObserver!=='undefined'){sceneState.resizeObserver=new ResizeObserver(handleResize);sceneState.resizeObserver.observe(canvas.parentElement);}else{sceneState.resizeListener=handleResize;window.addEventListener('resize',handleResize,{passive:true});}handleResize();
+ const pointer=new T.Vector2(),hoverScaleTarget=new T.Vector3(1,1,1);let hovered=null;canvas.addEventListener('pointermove',e=>{const rect=canvas.getBoundingClientRect();pointer.x=(e.clientX-rect.left)/rect.width*2-1;pointer.y=-((e.clientY-rect.top)/rect.height*2-1);sceneState.parallax.x=pointer.x;sceneState.parallax.y=pointer.y;sceneState.raycaster.setFromCamera(pointer,camera);const hit=sceneState.raycaster.intersectObjects(sceneState.interactive,false)[0];const book=hit&&(hit.object.userData.bookGroup||hit.object.parent); if(book!==hovered){if(hovered)hovered.userData.hover=0;hovered=book;if(hovered)hovered.userData.hover=1;canvas.style.cursor=book?'pointer':'grab';}}, {passive:true});
+ canvas.addEventListener('pointerleave',()=>{sceneState.parallax.x=0;sceneState.parallax.y=0;if(hovered)hovered.userData.hover=0;hovered=null;canvas.style.cursor='default';});
+ canvas.addEventListener('click',e=>{const rect=canvas.getBoundingClientRect();const p=new T.Vector2((e.clientX-rect.left)/rect.width*2-1,-((e.clientY-rect.top)/rect.height*2-1));sceneState.raycaster.setFromCamera(p,camera);const hit=sceneState.raycaster.intersectObjects(sceneState.interactive,false)[0];if(!hit)return;const book=hit.object.userData.bookGroup||hit.object.parent;const record=book.userData.record||hit.object.userData.record;if(!record||record.kind==='prop'){showToast('An archival volume. Add a hypothesis to publish a new research record.');return;}pullAndOpen(book,record);});
+ function pullAndOpen(book,record){if(sceneState.pullState||sceneState.activePulledBook)return;sceneState.pullState={book,record,start:performance.now(),from:book.position.clone(),to:new T.Vector3(cx,.25,5.2),cameraTo:new T.Vector3(cx,.15,14.2),originalPosition:book.userData.originalPosition.clone(),originalScale:book.userData.originalScale.clone(),scale:book.scale.clone(),cam:camera.position.clone()};}
+ function animate(){sceneState.raf=requestAnimationFrame(animate);const t=sceneState.clock.getElapsedTime();if(sceneState.pullState){const pull=sceneState.pullState;const q=Math.min(1,(performance.now()-pull.start)/780);const e=q*q*(3-2*q);pull.book.position.lerpVectors(pull.from,pull.to,e);pull.book.scale.setScalar(pull.scale.x*(1+e*.55));camera.position.lerpVectors(pull.cam,pull.cameraTo,e*.45);camera.lookAt(cx,.1,0);if(q>=1){sceneState.activePulledBook={book:pull.book,position:pull.originalPosition.clone(),scale:pull.originalScale.clone()};const r=pull.record;sceneState.pullState=null;openReader(r);}}
+  else if(sceneState.returnState){const ret=sceneState.returnState;const q=Math.min(1,(performance.now()-ret.start)/620),e=q*q*(3-2*q);ret.book.position.lerpVectors(ret.fromPosition,ret.position,e);ret.book.scale.lerpVectors(ret.fromScale,ret.scale,e);camera.position.lerpVectors(ret.fromCamera,sceneState.homeCameraPosition,e);camera.lookAt(sceneState.homeCameraLook);if(q>=1){ret.book.position.copy(ret.position);ret.book.scale.copy(ret.scale);sceneState.returnState=null;sceneState.activePulledBook=null;}}
+  else{const mobile=sceneState.mobile;const baseX=mobile?cx:.15,baseY=mobile?.95:.1;const targetX=baseX-sceneState.parallax.x*(mobile?.16:.34),targetY=baseY+sceneState.parallax.y*.18;camera.position.x+=(targetX-camera.position.x)*.025;camera.position.y+=(targetY-camera.position.y)*.025;const targetZ=mobile?14.5:16.8;camera.position.z+=(targetZ-camera.position.z)*.035;camera.lookAt(mobile?cx:cx*.38,mobile?.85:0,0);}
+  sceneState.books.forEach((g,i)=>{if(sceneState.pullState&&g===sceneState.pullState.book)return;if(sceneState.returnState&&g===sceneState.returnState.book)return;const target=g.userData.hover?1.055:1;const k=.09;hoverScaleTarget.set(target,target,target);g.scale.lerp(hoverScaleTarget,k);g.position.y+=(g.userData.baseY-g.position.y)*.08;});
+  renderer.render(scene,camera);
+ }
+ sceneState.baseBookY=true;sceneState.books.forEach(g=>g.userData.baseY=g.position.y);sceneState.animate=animate;sceneState.resize=handleResize;animate();$('worldFallback').hidden=true;
+}
+function addBookToScene(record){if(sceneState.addBook)sceneState.addBook(record);}
+function initialize(){if(!window.THREE)throw new Error('Three.js did not load');createScene(window.THREE);window.FUNDANICS3D={addBook:addBookToScene,removeBook:id=>sceneState.removeBook&&sceneState.removeBook(id)};}
+loadThree().then(initialize).catch(error=>{console.warn('3D scene unavailable:',error);$('fallbackNote').style.display='block';$('worldFallback').hidden=false;});
+// Reader buttons remain available even if WebGL cannot be initialized; a graceful message is shown in that case.
+})();
+</script>
 </body>
 </html>
