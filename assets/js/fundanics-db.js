@@ -57,6 +57,20 @@
     return cataloguePromise;
   }
 
+  function loadReferences(recordId) {
+    if (!/^[0-9a-f-]{36}$/i.test(String(recordId || ''))) {
+      return Promise.reject(new Error('Invalid research record identifier'));
+    }
+    return getJson('research_references', {
+      select: 'reference_number,citation_text,doi,source_url',
+      record_id: 'eq.' + recordId,
+      order: 'reference_number.asc'
+    }).then(function (rows) {
+      if (!Array.isArray(rows)) throw new Error('Research API returned invalid references');
+      return rows;
+    });
+  }
+
   function loadDomains() {
     if (!domainsPromise) {
       domainsPromise = getJson('domains', {
@@ -77,6 +91,7 @@
     projectRef: 'yxwvtwioyefnvopwbpfk',
     loadCatalogue: loadCatalogue,
     loadDomains: loadDomains,
+    loadReferences: loadReferences,
     refresh: function () {
       cataloguePromise = null;
       domainsPromise = null;
