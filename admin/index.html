@@ -8,9 +8,9 @@
   <meta name="theme-color" content="#090d14">
   <title>Research Administration — FUNDANICS</title>
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./admin.css?v=20261220-admin4">
+  <link rel="stylesheet" href="./admin.css?v=20261220-admin5">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
-  <script defer src="./admin.js?v=20261220-admin7"></script>
+  <script defer src="./admin.js?v=20261220-admin8"></script>
 </head>
 <body>
   <main class="admin-shell">
@@ -140,6 +140,11 @@
                 <div class="field"><label for="paper-path">Repository path</label><input id="paper-path" maxlength="700" placeholder="hypothesis/example/paper.pdf"></div>
                 <div class="field"><label for="paper-url">External PDF URL</label><input id="paper-url" type="url" maxlength="1000" placeholder="https://…"></div>
                 <div class="field"><label for="paper-mime">MIME type</label><input id="paper-mime" value="application/pdf" maxlength="120"></div>
+                <div class="field full">
+                  <label for="paper-upload">Upload research PDF</label>
+                  <input id="paper-upload" type="file" accept="application/pdf,.pdf">
+                  <small id="paper-storage-status" class="field-help">PDFs are stored privately. Public records receive temporary signed download links.</small>
+                </div>
                 <div class="field"><label for="publication-platform">Publication platform</label><input id="publication-platform" maxlength="120" placeholder="Zenodo"></div>
                 <div class="field"><label for="publication-doi">DOI</label><input id="publication-doi" maxlength="180" placeholder="10.xxxx/xxxxx"></div>
                 <div class="field"><label for="publication-url">Publication URL</label><input id="publication-url" type="url" maxlength="1000" placeholder="https://…"></div>
