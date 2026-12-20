@@ -122,6 +122,56 @@
     }
   }
 
+  async function signInWithPassword() {
+    var button = byId('password-login');
+    var password = byId('admin-password').value;
+    if (!password) {
+      setStatus('login-status','Enter your administrator password.','error');
+      return;
+    }
+    button.disabled = true;
+    button.textContent = 'Verifying credentials…';
+    setStatus('login-status','Checking administrator credentials…','info');
+    try {
+      var result = await supabaseClient.auth.signInWithPassword({
+        email: ADMIN_EMAIL,
+        password: password
+      });
+      if (result.error) throw result.error;
+      byId('admin-password').value = '';
+      await authorizeSession(result.data.session);
+    } catch (error) {
+      setStatus('login-status',error.message || 'Password sign-in failed.','error');
+    } finally {
+      button.disabled = false;
+      button.innerHTML = 'Sign in securely <span>↗</span>';
+    }
+  }
+
+  async function setAdminPassword() {
+    if (!currentUser) return;
+    var password = window.prompt('Choose a new administrator password (at least 12 characters).');
+    if (password === null) return;
+    if (password.length < 12) {
+      window.alert('Use at least 12 characters.');
+      return;
+    }
+    var confirmation = window.prompt('Enter the same password again to confirm.');
+    if (confirmation === null) return;
+    if (password !== confirmation) {
+      window.alert('The passwords do not match. Nothing was changed.');
+      return;
+    }
+    try {
+      var result = await supabaseClient.auth.updateUser({ password: password });
+      if (result.error) throw result.error;
+      setStatus('editor-status','Administrator password updated. You can now sign in directly with your email and password.','success');
+      window.alert('Administrator password updated. Keep it private.');
+    } catch (error) {
+      setStatus('editor-status','Password update failed: ' + (error.message || error),'error');
+    }
+  }
+
   async function loadDashboard() {
     if (loading) return;
     loading = true;
@@ -547,6 +597,11 @@
 
   function wireEvents() {
     byId('send-link').addEventListener('click',sendMagicLink);
+    byId('password-login').addEventListener('click',signInWithPassword);
+    byId('admin-password').addEventListener('keydown',function(event){
+      if(event.key==='Enter'){event.preventDefault();signInWithPassword();}
+    });
+    byId('set-password').addEventListener('click',setAdminPassword);
     byId('sign-out').addEventListener('click',async function () {
       await supabaseClient.auth.signOut();
       currentUser=null;
