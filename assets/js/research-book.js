@@ -1,13 +1,11 @@
 (function(){
   'use strict';
-  var root=document.getElementById('research-book');
+  var root=document.getElementById('research-library');
   if(!root)return;
-
-  // Self-load the dedicated book stylesheet so older cached homepage HTML still renders the reader correctly.
   if(!document.querySelector('link[data-fundanics-book-styles]')){
     var bookStyles=document.createElement('link');
     bookStyles.rel='stylesheet';
-    bookStyles.href='./assets/css/research-book.css?v=fundanics-research-book-v30-20261220';
+    bookStyles.href='./assets/css/research-book.css?v=fundanics-library-shelf-v31-20261220';
     bookStyles.setAttribute('data-fundanics-book-styles','1');
     document.head.appendChild(bookStyles);
   }
@@ -95,6 +93,7 @@
     }
   ];
 
+  var overlay=document.getElementById('book-reader-overlay');
   var left=document.getElementById('book-left');
   var right=document.getElementById('book-right');
   var leftContent=document.getElementById('book-left-content');
@@ -106,11 +105,15 @@
   var prev=document.getElementById('book-previous');
   var next=document.getElementById('book-next');
   var close=document.getElementById('book-close');
-  var reopen=document.getElementById('book-reopen');
+  var selectBook=document.getElementById('book-select');
+  var stage=document.getElementById('book-stage');
   var spread=document.getElementById('book-spread');
+  var backdrop=document.getElementById('book-reader-backdrop');
   var currentPage=0;
   var busy=false;
   var finishTimer=null;
+  var closeTimer=null;
+  var pointerStart=null;
 
   function mobileMode(){return window.matchMedia&&window.matchMedia('(max-width:760px)').matches;}
   function stepSize(){return mobileMode()?1:2;}
@@ -119,12 +122,37 @@
     return '<div class="paper-inner">'+
       '<div class="paper-running"><span>FUNDANICS / FADH</span><span>'+item.section+'</span></div>'+
       '<div class="paper-body">'+
-        '<p class="paper-page-label">'+pad(index+1)+' / 16</p>'+
+        '<p class="paper-page-label">'+pad(index+1)+' / '+pad(pages.length)+'</p>'+
         '<h2>'+item.title+'</h2>'+
         item.body+
       '</div>'+
       '<div class="paper-footer"><span>FUNDANICS · RESEARCH ARCHIVE</span><span>'+pad(index+1)+'</span></div>'+
     '</div>';
+  }
+
+  function fitPaper(body){
+    if(!body)return;
+    body.style.fontSize='';
+    body.style.lineHeight='';
+    var size=mobileMode()?13.1:14.1;
+    var min=mobileMode()?10.2:10.3;
+    body.style.lineHeight=mobileMode()?'1.48':'1.48';
+    body.style.fontSize=size+'px';
+    var guard=0;
+    while(body.scrollHeight>body.clientHeight+2&&size>min&&guard<24){
+      size-=.25;
+      body.style.fontSize=size+'px';
+      guard++;
+    }
+    if(body.scrollHeight>body.clientHeight+2){
+      body.style.letterSpacing='-.025em';
+      body.style.lineHeight='1.34';
+      size-=.6;
+      body.style.fontSize=Math.max(min-.5,size)+'px';
+    }
+  }
+  function fitVisiblePages(){
+    root.querySelectorAll('.paper-body').forEach(fitPaper);
   }
   function normalizePage(){
     var step=stepSize();
@@ -145,28 +173,50 @@
       leftContent.innerHTML=pageMarkup(pages[leftIndex],leftIndex);
     }
     rightContent.innerHTML=pageMarkup(pages[rightIndex],rightIndex);
-    var from= currentPage+1;
-    var to= Math.min(currentPage+step,pages.length);
+    var from=currentPage+1;
+    var to=Math.min(currentPage+step,pages.length);
     status.textContent=step===1?'PAGE '+pad(from)+' / '+pad(pages.length):'PAGES '+pad(from)+'–'+pad(to)+' / '+pad(pages.length);
     prev.disabled=currentPage===0;
     next.disabled=currentPage+step>=pages.length;
     turn.hidden=true;
     turn.className='book-turn';
+    window.requestAnimationFrame(fitVisiblePages);
   }
-  function setMode(mode){
-    root.dataset.mode=mode;
-    if(mode==='open'){
-      render();
-      window.setTimeout(function(){next.focus({preventScroll:true});},350);
-    }else{
-      if(finishTimer)window.clearTimeout(finishTimer);
-      busy=false;
-      turn.hidden=true;
-      window.setTimeout(function(){reopen.focus({preventScroll:true});},350);
-    }
+  function setZoom(zoomed){
+    overlay.classList.toggle('is-zoomed',!!zoomed);
+    overlay.dataset.zoom=zoomed?'large':'normal';
+  }
+  function openReader(){
+    if(overlay.dataset.readerState!=='hidden')return;
+    if(closeTimer)window.clearTimeout(closeTimer);
+    render();
+    overlay.dataset.readerState='opening';
+    overlay.setAttribute('aria-hidden','false');
+    document.body.classList.add('book-reader-active');
+    setZoom(false);
+    window.requestAnimationFrame(function(){
+      window.requestAnimationFrame(function(){
+        overlay.dataset.readerState='open';
+        window.setTimeout(function(){close.focus({preventScroll:true});},480);
+      });
+    });
+  }
+  function closeReader(){
+    if(overlay.dataset.readerState==='hidden'||overlay.dataset.readerState==='closing')return;
+    if(finishTimer)window.clearTimeout(finishTimer);
+    busy=false;
+    turn.hidden=true;
+    setZoom(false);
+    overlay.dataset.readerState='closing';
+    closeTimer=window.setTimeout(function(){
+      overlay.dataset.readerState='hidden';
+      overlay.setAttribute('aria-hidden','true');
+      document.body.classList.remove('book-reader-active');
+      selectBook.focus({preventScroll:true});
+    },900);
   }
   function changePage(direction){
-    if(busy||root.dataset.mode!=='open')return;
+    if(busy||overlay.dataset.readerState!=='open')return;
     var step=stepSize();
     var target=currentPage+(direction==='next'?step:-step);
     if(target<0||target+step>pages.length)return;
@@ -184,6 +234,7 @@
     turnBack.innerHTML=pageMarkup(pages[backIndex],backIndex);
     turn.hidden=false;
     turn.className='book-turn '+(forward?'is-forward':'is-back');
+    window.requestAnimationFrame(fitVisiblePages);
     if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches){
       currentPage=target;busy=false;render();return;
     }
@@ -203,36 +254,54 @@
       if(event.target===turn&&event.propertyName==='transform')finish();
     }
     turn.addEventListener('transitionend',onEnd);
-    finishTimer=window.setTimeout(finish,900);
+    finishTimer=window.setTimeout(finish,1050);
   }
 
+  selectBook.addEventListener('click',openReader);
+  close.addEventListener('click',closeReader);
+  backdrop.addEventListener('click',closeReader);
   prev.addEventListener('click',function(){changePage('previous');});
   next.addEventListener('click',function(){changePage('next');});
-  close.addEventListener('click',function(){setMode('closed');});
-  reopen.addEventListener('click',function(){setMode('open');});
-  root.addEventListener('keydown',function(event){
-    if(root.dataset.mode!=='open')return;
-    if(event.key==='ArrowRight'){event.preventDefault();changePage('next');}
-    else if(event.key==='ArrowLeft'){event.preventDefault();changePage('previous');}
-    else if(event.key==='Escape'){event.preventDefault();setMode('closed');}
+
+  spread.addEventListener('click',function(event){
+    if(event.target.closest('a,button'))return;
+    var rect=spread.getBoundingClientRect();
+    var x=(event.clientX-rect.left)/rect.width;
+    if(x<.14)changePage('previous');
+    else if(x>.86)changePage('next');
+    else setZoom(!overlay.classList.contains('is-zoomed'));
   });
-  var pointerStart=null;
   spread.addEventListener('pointerdown',function(event){
     if(!event.isPrimary||busy)return;
-    pointerStart=event.clientX;
+    pointerStart={x:event.clientX,y:event.clientY};
   });
   spread.addEventListener('pointerup',function(event){
-    if(pointerStart===null)return;
-    var delta=event.clientX-pointerStart;
+    if(!pointerStart)return;
+    var dx=event.clientX-pointerStart.x;
+    var dy=event.clientY-pointerStart.y;
     pointerStart=null;
-    if(Math.abs(delta)>48)changePage(delta<0?'next':'previous');
+    if(Math.abs(dx)>48&&Math.abs(dx)>Math.abs(dy)*1.15)changePage(dx<0?'next':'previous');
   });
   spread.addEventListener('pointercancel',function(){pointerStart=null;});
+
+  stage.addEventListener('wheel',function(event){
+    if(overlay.dataset.readerState!=='open')return;
+    event.preventDefault();
+    if(event.deltaY>14)setZoom(false);
+    else if(event.deltaY< -14)setZoom(true);
+  },{passive:false});
+
+  overlay.addEventListener('keydown',function(event){
+    if(event.key==='Escape'){event.preventDefault();closeReader();}
+    else if(event.key==='ArrowRight'){event.preventDefault();changePage('next');}
+    else if(event.key==='ArrowLeft'){event.preventDefault();changePage('previous');}
+  });
   window.addEventListener('resize',function(){
-    if(root.dataset.mode==='open'){
+    if(overlay.dataset.readerState==='open'){
       if(finishTimer)window.clearTimeout(finishTimer);
       busy=false;
       render();
+      setZoom(overlay.classList.contains('is-zoomed'));
     }
   });
   render();
