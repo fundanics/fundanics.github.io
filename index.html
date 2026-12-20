@@ -392,7 +392,7 @@ function disposeReaderSceneResources(){
  if(reader.renderer){reader.renderer.dispose();reader.renderer=null;}
 }
 function makePageTexture(record,index,side){
- const c=document.createElement('canvas');c.width=900;c.height=1180;const x=c.getContext('2d');
+ const c=document.createElement('canvas');c.width=1350;c.height=1770;const x=c.getContext('2d');x.scale(1.5,1.5);
  const g=x.createLinearGradient(0,0,900,1180);g.addColorStop(0,'#faf5eb');g.addColorStop(1,'#eee4d4');x.fillStyle=g;x.fillRect(0,0,900,1180);
  let seed=index*191+71;for(let i=0;i<5200;i++){seed=(seed*1664525+1013904223)>>>0;const px=seed%900;seed=(seed*1664525+1013904223)>>>0;const py=seed%1180;x.fillStyle=(seed&1)?'rgba(116,83,49,.035)':'rgba(255,255,255,.12)';x.fillRect(px,py,1+(seed%3),1);}
  x.fillStyle='#8e6d4e';x.font='600 18px monospace';x.textAlign='left';x.fillText('FUNDANICS  /  RESEARCH ARCHIVE',70,67);x.textAlign='right';x.fillText(String(index+1).padStart(2,'0'),830,67);
@@ -403,7 +403,7 @@ function makePageTexture(record,index,side){
  x.fillStyle='#30271f';x.font='28px Georgia';const plain=String(page.body||'').replace(/[\t ]+/g,' ');const bodyEndY=wrapCanvasText(x,plain,70,340,760,43,17);
  if(index===0&&bodyEndY<910){x.fillStyle='rgba(143,103,68,.12)';x.fillRect(70,920,760,1);x.fillStyle='#98734f';x.font='italic 20px Georgia';x.fillText('Knowledge is built brick by brick.',70,968);} 
  x.fillStyle='#927b61';x.font='15px monospace';x.textAlign=side==='left'?'left':'right';x.fillText('FUNDANICS  ·  '+String(record.version||'1.0'),side==='left'?70:830,1110);
- const texture=new THREE.CanvasTexture(c);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=reader.renderer?reader.renderer.capabilities.getMaxAnisotropy():4;return texture;
+ const texture=new THREE.CanvasTexture(c);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=reader.renderer?Math.min(8,reader.renderer.capabilities.getMaxAnisotropy()):4;return texture;
 }
 function wrapCanvasText(ctx,text,x,y,maxWidth,lineHeight,maxLines){
  const lines=[];
@@ -427,8 +427,8 @@ function wrapCanvasText(ctx,text,x,y,maxWidth,lineHeight,maxLines){
  return y;
 }
 function makeCoverTexture(record,leatherColor,inside=false){
- const c=document.createElement('canvas');c.width=768;c.height=1152;
- const x=c.getContext('2d');
+ const c=document.createElement('canvas');c.width=1536;c.height=2304;
+ const x=c.getContext('2d');x.scale(2,2);
  const hex='#'+(Number(leatherColor)||0x18334b).toString(16).padStart(6,'0').slice(-6);
  const rgb=hex.match(/[0-9a-f]{2}/gi).map(v=>parseInt(v,16));
  const shade=(n)=>Math.max(0,Math.min(255,n));
@@ -472,7 +472,7 @@ function makeCoverTexture(record,leatherColor,inside=false){
   x.strokeStyle='rgba(213,185,143,.42)';x.strokeRect(90,250,588,520);
  }
  const texture=new THREE.CanvasTexture(c);texture.colorSpace=THREE.SRGBColorSpace;
- texture.anisotropy=reader.renderer?reader.renderer.capabilities.getMaxAnisotropy():4;
+ texture.anisotropy=reader.renderer?Math.min(8,reader.renderer.capabilities.getMaxAnisotropy()):4;
  return texture;
 }
 function curvedPageGeometry(side,bothFaces=false){
@@ -532,8 +532,8 @@ function createReaderScene(record,leatherColor){
  const canvas=$('readerCanvas'),scene=new THREE.Scene();scene.background=null;reader.scene=scene;
  const camera=new THREE.PerspectiveCamera(34,1,.1,100);camera.position.set(0,.08,4.8);camera.lookAt(0,0,0);reader.camera=camera;
  const readerLowPower=window.innerWidth<=700||(navigator.deviceMemory>0&&navigator.deviceMemory<=4)||(navigator.hardwareConcurrency>0&&navigator.hardwareConcurrency<=4);
- const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:!readerLowPower,powerPreference:'low-power'});
- renderer.setPixelRatio(Math.min(devicePixelRatio||1,readerLowPower?1:1.25));renderer.setClearColor(0x000000,0);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;renderer.shadowMap.enabled=!readerLowPower;renderer.shadowMap.type=THREE.PCFSoftShadowMap;reader.renderer=renderer;
+ const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:window.innerWidth>700,powerPreference:'low-power'});
+ renderer.setPixelRatio(Math.min(devicePixelRatio||1,window.innerWidth<=700?1:1.5));renderer.setClearColor(0x000000,0);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;renderer.shadowMap.enabled=!readerLowPower;renderer.shadowMap.type=THREE.PCFSoftShadowMap;reader.renderer=renderer;
  scene.add(new THREE.HemisphereLight(0xfff0d9,0x34231b,1.35));
  const key=new THREE.DirectionalLight(0xffd9aa,2.25);key.position.set(-3,5,6);key.castShadow=!readerLowPower;key.shadow.mapSize.set(512,512);key.shadow.camera.left=-4;key.shadow.camera.right=4;key.shadow.camera.top=4;key.shadow.camera.bottom=-4;key.shadow.bias=-.00025;key.shadow.radius=4;scene.add(key);
  const fill=new THREE.DirectionalLight(0xb9cbe0,.62);fill.position.set(4,1,5);scene.add(fill);
@@ -725,20 +725,28 @@ let dragStart=null;$('readerCanvas').addEventListener('pointerdown',e=>{dragStar
 /* Main Three.js brick world */
 const sceneState={renderer:null,scene:null,camera:null,raycaster:null,books:[],interactive:[],raf:0,clock:null,lastFrame:0,visible:true,worldObserver:null,visibilityHandler:null,bookMeshes:[],targetCamera:null,parallax:{x:0,y:0},mobile:false,pullState:null,activePulledBook:null,returnState:null,homeCameraPosition:null,homeCameraLook:null,resizeObserver:null};
 function loadThree(){if(window.THREE)return Promise.resolve(window.THREE);return new Promise((resolve,reject)=>{const tag=document.querySelector('script[data-three-fallback]');if(tag){tag.addEventListener('load',()=>resolve(window.THREE),{once:true});tag.addEventListener('error',reject,{once:true});return;}const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js';s.async=true;s.dataset.threeFallback='1';s.onload=()=>window.THREE?resolve(window.THREE):reject(new Error('Three.js unavailable'));s.onerror=reject;document.head.appendChild(s);});}
-function makeCanvasTexture(draw,w=512,h=512){const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d');draw(ctx,w,h);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.anisotropy=4;return tex;}
+function makeCanvasTexture(draw,w=512,h=512){const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d');draw(ctx,w,h);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.anisotropy=sceneState.renderer?Math.min(8,sceneState.renderer.capabilities.getMaxAnisotropy()):4;return tex;}
 function noiseTexture(base,seed=19){return makeCanvasTexture((ctx,w,h)=>{ctx.fillStyle=base;ctx.fillRect(0,0,w,h);let n=seed;const rnd=()=>{n=(n*1664525+1013904223)>>>0;return n/4294967296;};for(let i=0;i<6500;i++){const x=rnd()*w,y=rnd()*h,a=.018+rnd()*.11;ctx.fillStyle=rnd()>.5?'rgba(255,225,191,'+a+')':'rgba(25,12,7,'+a+')';ctx.fillRect(x,y,.5+rnd()*2,.5+rnd()*2);}for(let i=0;i<28;i++){const x=rnd()*w,y=rnd()*h;ctx.strokeStyle='rgba(35,18,10,.12)';ctx.lineWidth=.5+rnd()*1.5;ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+20+rnd()*35,y-5+rnd()*10,x+45+rnd()*55,y+rnd()*12);ctx.stroke();}},512,512);}
 function roundedBrickGeometry(){const w=1,h=1,r=.08,s=new THREE.Shape();s.moveTo(-w/2+r,-h/2);s.lineTo(w/2-r,-h/2);s.quadraticCurveTo(w/2,-h/2,w/2,-h/2+r);s.lineTo(w/2,h/2-r);s.quadraticCurveTo(w/2,h/2,w/2-r,h/2);s.lineTo(-w/2+r,h/2);s.quadraticCurveTo(-w/2,h/2,-w/2,h/2-r);s.lineTo(-w/2,-h/2+r);s.quadraticCurveTo(-w/2,-h/2,-w/2+r,-h/2);const g=new THREE.ExtrudeGeometry(s,{depth:.30,steps:1,bevelEnabled:false,curveSegments:5});g.translate(0,0,-.15);g.computeVertexNormals();return g;}
 function flatBoardGeometry(width,thickness,depth,radius=.07){const x=width/2,y=thickness/2,r=Math.min(radius,thickness*.42),extrusionDepth=Math.max(.05,depth-.05);const s=new THREE.Shape();s.moveTo(-x+r,-y);s.lineTo(x-r,-y);s.quadraticCurveTo(x,-y,x,-y+r);s.lineTo(x,y-r);s.quadraticCurveTo(x,y,x-r,y);s.lineTo(-x+r,y);s.quadraticCurveTo(-x,y,-x,y-r);s.lineTo(-x,-y+r);s.quadraticCurveTo(-x,-y,-x+r,-y);const g=new THREE.ExtrudeGeometry(s,{depth:extrusionDepth,steps:1,bevelEnabled:true,bevelSegments:4,bevelSize:.035,bevelThickness:.025,curveSegments:8});g.translate(0,0,-extrusionDepth/2);g.computeVertexNormals();return g;}
 function createWoodTexture(){return makeCanvasTexture((ctx,w,h)=>{const grd=ctx.createLinearGradient(0,0,w,0);grd.addColorStop(0,'#56331f');grd.addColorStop(.18,'#9a6442');grd.addColorStop(.42,'#bc8960');grd.addColorStop(.7,'#8b5638');grd.addColorStop(1,'#4a2b1c');ctx.fillStyle=grd;ctx.fillRect(0,0,w,h);let seed=102;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};for(let i=0;i<500;i++){const y=rnd()*h;ctx.beginPath();ctx.moveTo(0,y);ctx.bezierCurveTo(w*.25,y+(rnd()-.5)*12,w*.7,y+(rnd()-.5)*8,w,y+(rnd()-.5)*10);ctx.strokeStyle=rnd()>.45?'rgba(246,197,147,.12)':'rgba(33,16,8,.17)';ctx.lineWidth=.5+rnd()*3;ctx.stroke();}for(let i=0;i<8;i++){const x=rnd()*w,y=rnd()*h;ctx.beginPath();ctx.ellipse(x,y,8+rnd()*18,2+rnd()*6,rnd()*.1,0,Math.PI*2);ctx.strokeStyle='rgba(50,26,13,.24)';ctx.lineWidth=2;ctx.stroke();}},1024,512);}
 function makeLabelTexture(title,sub){
  return makeCanvasTexture((ctx,w,h)=>{
-  ctx.clearRect(0,0,w,h);ctx.save();ctx.translate(w/2,h/2);ctx.rotate(-Math.PI/2);
-  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#e0c89f';
-  ctx.font='bold 30px Georgia';ctx.fillText(String(title).toUpperCase().slice(0,34),0,-16,900);
-  ctx.fillStyle='rgba(223,201,163,.82)';ctx.font='15px monospace';
-  ctx.fillText(String(sub||'FUNDANICS').toUpperCase().slice(0,42),0,27,900);
+  const panel=ctx.createLinearGradient(0,0,w,h);
+  panel.addColorStop(0,'#322117');panel.addColorStop(.52,'#211710');panel.addColorStop(1,'#432b1d');
+  ctx.fillStyle=panel;ctx.fillRect(0,0,w,h);
+  ctx.strokeStyle='rgba(222,188,139,.88)';ctx.lineWidth=5;ctx.strokeRect(18,18,w-36,h-36);
+  ctx.strokeStyle='rgba(222,188,139,.28)';ctx.lineWidth=2;ctx.strokeRect(34,34,w-68,h-68);
+  ctx.save();ctx.translate(w/2,h/2);ctx.rotate(-Math.PI/2);
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.shadowColor='rgba(0,0,0,.5)';ctx.shadowBlur=8;
+  const heading=String(title||'ARCHIVE').toUpperCase().slice(0,28);
+  const size=Math.max(46,Math.min(82,1450/Math.max(heading.length,1)));
+  ctx.fillStyle='#f3dfc1';ctx.font='700 '+size+'px Georgia';ctx.fillText(heading,0,-74,1800);
+  ctx.shadowBlur=0;ctx.fillStyle='#cfb187';ctx.font='600 34px monospace';
+  ctx.fillText(String(sub||'FUNDANICS').toUpperCase().slice(0,30),0,90,1800);
+  ctx.strokeStyle='rgba(222,188,139,.62)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-660,158);ctx.lineTo(660,158);ctx.stroke();
   ctx.restore();
- },256,1024);
+ },512,2048);
 }
 function archInside(x,y,arch){const dx=x-arch.cx;if(Math.abs(dx)>arch.rx||y<arch.floor)return false;const u=dx/arch.rx;const top=arch.spring+arch.rise*Math.sqrt(Math.max(0,1-u*u));const angle=Math.atan2(y-arch.spring,dx);const irregular=.035*Math.sin(angle*11)+.018*Math.sin(angle*23+1.1);return y<top+irregular;}
 function createScene(T){
@@ -858,7 +866,10 @@ function createScene(T){
   [-1,1].forEach(side=>{const panel=new T.Mesh(new T.BoxGeometry(.045,h+.012,depth+.025),leather);panel.position.set(side*(thick/2-.01),0,0);panel.castShadow=true;panel.receiveShadow=true;g.add(panel);});
   // Raised cloth/leather spine is on the camera-facing Z edge, and uses the same leather material.
   const spine=new T.Mesh(new T.BoxGeometry(thick+.025,h+.035,.065),leather);spine.position.set(0,0,depth/2+.024);spine.castShadow=true;g.add(spine);
-  const label=new T.Mesh(new T.PlaneGeometry(thick-.035,h-.09),new T.MeshStandardMaterial({map:makeLabelTexture(record.title||'ARCHIVE',record.id||'FUNDANICS'),transparent:true,alphaTest:.015,depthWrite:false,roughness:.95,side:T.DoubleSide}));label.position.set(0,0,depth/2+.059);g.add(label);
+  if(record.kind!=='prop'){
+   const label=new T.Mesh(new T.PlaneGeometry(thick-.035,h-.09),new T.MeshStandardMaterial({map:makeLabelTexture(record.title||'ARCHIVE',record.id||'FUNDANICS'),roughness:.78,side:T.DoubleSide}));
+   label.position.set(0,0,depth/2+.059);g.add(label);
+  }
   const bandMat=new T.MeshStandardMaterial({color:0xb08a56,metalness:.42,roughness:.5});[-.43,.43].forEach(v=>{const band=new T.Mesh(new T.BoxGeometry(thick+.035,.016,.012),bandMat);band.position.set(0,v*h,depth/2+.067);g.add(band);});
   // Gold head caps and paper signatures create the small details of a handled volume.
   const capMat=new T.MeshStandardMaterial({color:0xc8b18a,roughness:.72});[-1,1].forEach(side=>{const cap=new T.Mesh(new T.BoxGeometry(thick-.012,.018,depth-.018),capMat);cap.position.set(0,side*(h/2-.012),0);g.add(cap);});
