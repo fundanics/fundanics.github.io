@@ -108,7 +108,7 @@
       var result = await supabaseClient.auth.signInWithOtp({
         email: ADMIN_EMAIL,
         options: {
-          shouldCreateUser: true,
+          shouldCreateUser: false,
           emailRedirectTo: redirectTo
         }
       });
