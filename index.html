@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#211813">
-<meta name="fundanics-build" content="3d-clean-oak-shelves-no-vertical-streaks-v19-20261220">
+<meta name="fundanics-build" content="3d-visible-quote-overlay-v20-20261220">
 <title>FUNDANICS — Knowledge is built brick by brick</title>
 <meta name="description" content="FUNDANICS is an independent scientific research archive for theories, hypotheses, investigations and evidence-led work.">
 <style>
@@ -992,10 +992,10 @@ function createScene(T){
  quoteFaceTexture.generateMipmaps=true;
  quoteFaceTexture.needsUpdate=true;
  sceneState.quoteTexture=quoteFaceTexture;
- const quoteFaceMaterial=new T.MeshBasicMaterial({map:quoteFaceTexture,transparent:false,toneMapped:false});
+ const quoteFaceMaterial=new T.MeshBasicMaterial({map:quoteFaceTexture,transparent:false,toneMapped:false,side:T.DoubleSide,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
  const quoteFace=new T.Mesh(new T.PlaneGeometry(quoteFaceWidth,quoteFaceHeight),quoteFaceMaterial);
- quoteFace.position.set(cx,quoteRailY,quoteRailZ+.103);
- quoteFace.renderOrder=5;scene.add(quoteFace);
+ quoteFace.position.set(cx,quoteRailY,quoteRailZ+.15);
+ quoteFace.renderOrder=20;scene.add(quoteFace);
  const archiveQuotes=[
   'Question deeply. Test carefully.',
   'Evidence before certainty.',
