@@ -277,7 +277,6 @@ main,.site-footer{position:relative;z-index:2}
 (function(){
 'use strict';
 const $=id=>document.getElementById(id);
-const STORAGE_KEY='fundanics_hypotheses_v1';
 function drawFallbackLibrary(){
  const canvas=$('fallback2dCanvas');if(!canvas)return;const dpr=Math.min(devicePixelRatio||1,1.5),w=innerWidth,h=innerHeight;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);const c=canvas.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
  const wall=c.createLinearGradient(0,0,w,h);wall.addColorStop(0,'#74422f');wall.addColorStop(.46,'#4d3024');wall.addColorStop(1,'#291c17');c.fillStyle=wall;c.fillRect(0,0,w,h);
@@ -362,11 +361,7 @@ function buildReaderPages(record){
  if(pages.length%2)pages.push({kind:'endpaper',title:'Archival endpaper',body:'FUNDANICS · '+id+'\n\nEnd of volume.'});
  return pages;
 }
-let uploaded=[];
-try{const raw=localStorage.getItem(STORAGE_KEY);if(raw){const data=JSON.parse(raw);if(Array.isArray(data))uploaded=data.filter(validRecord).slice(0,7);}}catch(e){console.warn('Local archive could not be read',e);}
-function validRecord(r){return !!(r&&typeof r.id==='string'&&typeof r.title==='string'&&Array.isArray(r.pages));}
 function showToast(message){const node=$('toast');node.textContent=message;node.classList.add('show');clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>node.classList.remove('show'),3600);}
-function setModal(node,open){node.classList.toggle('open',open);node.setAttribute('aria-hidden',String(!open));document.body.classList.toggle('modal-open',open||$('readerOverlay').classList.contains('open'));}
 $('navToggle').addEventListener('click',()=>{const open=$('siteNav').classList.toggle('open');$('navToggle').setAttribute('aria-expanded',String(open));});
 $('siteNav').querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{$('siteNav').classList.remove('open');$('navToggle').setAttribute('aria-expanded','false');}));
 window.addEventListener('scroll',()=>{$('siteHeader').classList.toggle('scrolled',window.scrollY>25);},{passive:true});
@@ -380,8 +375,7 @@ if('IntersectionObserver' in window){
  document.querySelectorAll('main section[id]').forEach(section=>navObserver.observe(section));
 }
 
-function updateCount(){ $('publishedCount').textContent=String(1+uploaded.length).padStart(2,'0'); }
-updateCount();
+$('publishedCount').textContent='01';
 
 /* The reader is a separate Three.js scene. Paper is curved geometry and bends vertex-by-vertex during a turn. */
 const reader={renderer:null,scene:null,camera:null,group:null,left:null,right:null,turn:null,record:null,pages:null,cursor:0,anim:null,raf:0,clock:null,lastFrame:0,cover:null,spineLabel:null,resizeObserver:null,resizeListener:null,closing:false,fallbackCoverOpened:false,spreadCameraZ:4.8,coverCameraZ:3.8};
@@ -729,7 +723,7 @@ window.addEventListener('keydown',e=>{if(!$('readerOverlay').classList.contains(
 let dragStart=null;$('readerCanvas').addEventListener('pointerdown',e=>{dragStart={x:e.clientX,y:e.clientY};});$('readerCanvas').addEventListener('pointerup',e=>{if(!dragStart)return;const dx=e.clientX-dragStart.x;const dy=e.clientY-dragStart.y;dragStart=null;if(reader.anim&&!reader.anim.coverOpened){openReaderCover();return;}if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)){flipPage(dx<0?1:-1);return;}if(Math.abs(dx)<12&&Math.abs(dy)<12){const rect=$('readerCanvas').getBoundingClientRect();if(rect.width>0){const x=(e.clientX-rect.left)/rect.width;if(x<.35)flipPage(-1);else if(x>.65)flipPage(1);}}});
 
 /* Main Three.js brick world */
-const sceneState={renderer:null,scene:null,camera:null,raycaster:null,books:[],interactive:[],raf:0,clock:null,lastFrame:0,visible:true,worldObserver:null,visibilityHandler:null,bookMeshes:[],targetCamera:null,parallax:{x:0,y:0},mobile:false,pullState:null,activePulledBook:null,returnState:null,addBook:null,homeCameraPosition:null,homeCameraLook:null,resizeObserver:null};
+const sceneState={renderer:null,scene:null,camera:null,raycaster:null,books:[],interactive:[],raf:0,clock:null,lastFrame:0,visible:true,worldObserver:null,visibilityHandler:null,bookMeshes:[],targetCamera:null,parallax:{x:0,y:0},mobile:false,pullState:null,activePulledBook:null,returnState:null,homeCameraPosition:null,homeCameraLook:null,resizeObserver:null};
 function loadThree(){if(window.THREE)return Promise.resolve(window.THREE);return new Promise((resolve,reject)=>{const tag=document.querySelector('script[data-three-fallback]');if(tag){tag.addEventListener('load',()=>resolve(window.THREE),{once:true});tag.addEventListener('error',reject,{once:true});return;}const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js';s.async=true;s.dataset.threeFallback='1';s.onload=()=>window.THREE?resolve(window.THREE):reject(new Error('Three.js unavailable'));s.onerror=reject;document.head.appendChild(s);});}
 function makeCanvasTexture(draw,w=512,h=512){const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d');draw(ctx,w,h);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.anisotropy=4;return tex;}
 function noiseTexture(base,seed=19){return makeCanvasTexture((ctx,w,h)=>{ctx.fillStyle=base;ctx.fillRect(0,0,w,h);let n=seed;const rnd=()=>{n=(n*1664525+1013904223)>>>0;return n/4294967296;};for(let i=0;i<6500;i++){const x=rnd()*w,y=rnd()*h,a=.018+rnd()*.11;ctx.fillStyle=rnd()>.5?'rgba(255,225,191,'+a+')':'rgba(25,12,7,'+a+')';ctx.fillRect(x,y,.5+rnd()*2,.5+rnd()*2);}for(let i=0;i<28;i++){const x=rnd()*w,y=rnd()*h;ctx.strokeStyle='rgba(35,18,10,.12)';ctx.lineWidth=.5+rnd()*1.5;ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+20+rnd()*35,y-5+rnd()*10,x+45+rnd()*55,y+rnd()*12);ctx.stroke();}},512,512);}
@@ -889,34 +883,6 @@ function createScene(T){
  const fadhBook=makeShelfBook(FADH,fadhSlot.x,fadhSlot.y,90,fadhSlot);fadhBook.userData.record=FADH;
  const indexSlot=sceneState.slots[3*8+4];indexSlot.used=true;indexSlot.recordId=INDEX_VOLUME.id;
  makeShelfBook(INDEX_VOLUME,indexSlot.x,indexSlot.y,99,indexSlot);
- uploaded.forEach((record,index)=>{
-  if(!record.bindingColor)record.bindingColor=[0x20394a,0x54382d,0x344436,0x593b2e,0x41404b,0x765239][index%6];
-  const slot=sceneState.slots.find(s=>!s.used);
-  if(slot){slot.used=true;slot.recordId=record.id;makeShelfBook(record,slot.x,slot.y,100+index,slot);}
- });
- try{localStorage.setItem(STORAGE_KEY,JSON.stringify(uploaded));}catch(e){console.warn('Could not persist binding-colour migration',e);}
- sceneState.addBook=record=>{
-  const slot=sceneState.slots.find(s=>!s.used);
-  if(!slot){showToast('The physical shelf is full. Remove a user volume before adding another.');return false;}
-  if(!record.bindingColor)record.bindingColor=[0x20394a,0x54382d,0x344436,0x593b2e,0x41404b,0x765239][uploaded.indexOf(record)%6]||0x54382d;
-  slot.used=true;slot.recordId=record.id;const group=makeShelfBook(record,slot.x,slot.y,100+uploaded.indexOf(record),slot);
-  return group;
- };
- sceneState.removeBook=id=>{
-  const group=sceneState.books.find(g=>g.userData.record&&g.userData.record.id===id);
-  if(!group)return false;
-  if(sceneState.activePulledBook&&sceneState.activePulledBook.book===group)sceneState.activePulledBook=null;
-  if(sceneState.pullState&&sceneState.pullState.book===group)sceneState.pullState=null;
-  if(sceneState.returnState&&sceneState.returnState.book===group)sceneState.returnState=null;
-  sceneState.interactive=sceneState.interactive.filter(mesh=>mesh.userData.bookGroup!==group);
-  sceneState.scene.remove(group);group.traverse(o=>{
-   if(o.isMesh){o.geometry&&o.geometry.dispose();const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{if(m){if(m.map)m.map.dispose();m.dispose();}});}
-  });
-  sceneState.books=sceneState.books.filter(g=>g!==group);
-  if(group.userData.slot){group.userData.slot.used=false;group.userData.slot.recordId=null;}
-  if(sceneState.camera&&sceneState.homeCameraPosition){sceneState.camera.position.copy(sceneState.homeCameraPosition);sceneState.camera.lookAt(sceneState.homeCameraLook);sceneState.parallax.x=0;sceneState.parallax.y=0;}
-  return true;
- };
  // Add a soft lower bounce and warm recess lighting.
  const recessLight=new T.PointLight(0xb87546,3.2,4.8,2);recessLight.position.set(cx,cy,-1.42);scene.add(recessLight);
  sceneState.raycaster=new T.Raycaster();sceneState.clock=new T.Clock();sceneState.targetCamera={position:camera.position.clone(),look:new T.Vector3(mobileLayout?cx:cx*.25,mobileLayout?.85:0,0)};sceneState.homeCameraPosition=camera.position.clone();sceneState.homeCameraLook=sceneState.targetCamera.look.clone();
@@ -933,8 +899,7 @@ function createScene(T){
  }
  sceneState.baseBookY=true;sceneState.books.forEach(g=>g.userData.baseY=g.position.y);sceneState.animate=animate;sceneState.resize=handleResize;animate();if('IntersectionObserver' in window){sceneState.worldObserver=new IntersectionObserver(entries=>{sceneState.visible=!!entries[0].isIntersecting;if(sceneState.visible&&!document.hidden&&!sceneState.raf){sceneState.lastFrame=0;sceneState.animate();}else if(!sceneState.visible&&sceneState.raf){cancelAnimationFrame(sceneState.raf);sceneState.raf=0;}},{threshold:0});sceneState.worldObserver.observe(canvas.parentElement||canvas);}sceneState.visibilityHandler=()=>{if(document.hidden&&sceneState.raf){cancelAnimationFrame(sceneState.raf);sceneState.raf=0;}else if(!document.hidden&&sceneState.visible&&!sceneState.raf){sceneState.lastFrame=0;sceneState.animate();}};document.addEventListener('visibilitychange',sceneState.visibilityHandler);$('worldFallback').hidden=true;
 }
-function addBookToScene(record){if(sceneState.addBook)sceneState.addBook(record);}
-function initialize(){if(!window.THREE)throw new Error('Three.js did not load');createScene(window.THREE);window.FUNDANICS3D={addBook:addBookToScene,removeBook:id=>sceneState.removeBook&&sceneState.removeBook(id)};}
+function initialize(){if(!window.THREE)throw new Error('Three.js did not load');createScene(window.THREE);}
 loadThree().then(initialize).catch(error=>{console.warn('3D scene unavailable:',error);$('fallbackNote').style.display='block';$('worldFallback').hidden=false;});
 // Reader buttons remain available even if WebGL cannot be initialized; a graceful message is shown in that case.
 })();
