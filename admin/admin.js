@@ -489,6 +489,57 @@
     if (saved.error) throw saved.error;
   }
 
+  async function addAuthor() {
+    if(!currentUser)return;
+    var fullName=window.prompt('Author full name');
+    if(!fullName||!fullName.trim())return;
+    var displayName=window.prompt('Display name',fullName.trim())||fullName.trim();
+    var slug=slugify(displayName);
+    try{
+      var result=await supabaseClient.from('authors').insert({
+        full_name:fullName.trim(),display_name:displayName.trim(),slug:slug
+      }).select('*').single();
+      if(result.error)throw result.error;
+      authors.push(result.data);
+      authors.sort(function(a,b){return String(a.full_name).localeCompare(String(b.full_name));});
+      var selected=selectedValues('record-authors');
+      selected.push(result.data.id);
+      renderSelectOptions();
+      setSelected('record-authors',selected);
+      setStatus('editor-status','Author added to the catalogue. Save the record to link this author.','success');
+    }catch(error){
+      setStatus('editor-status','Could not add author: '+(error.message||error),'error');
+    }
+  }
+
+  async function addDomain() {
+    if(!currentUser)return;
+    var name=window.prompt('Domain name');
+    if(!name||!name.trim())return;
+    var description=window.prompt('Short domain description')||'';
+    if(!description.trim()){
+      setStatus('editor-status','A domain description is required.','error');
+      return;
+    }
+    var slug=slugify(name);
+    try{
+      var result=await supabaseClient.from('domains').insert({
+        name:name.trim(),slug:slug,description:description.trim(),research_questions:[]
+      }).select('*').single();
+      if(result.error)throw result.error;
+      domains.push(result.data);
+      domains.sort(function(a,b){return String(a.name).localeCompare(String(b.name));});
+      var selected=selectedValues('record-domains');
+      selected.push(result.data.id);
+      renderSelectOptions();
+      setSelected('record-domains',selected);
+      renderMetrics();
+      setStatus('editor-status','Domain added to the catalogue. Save the record to assign it.','success');
+    }catch(error){
+      setStatus('editor-status','Could not add domain: '+(error.message||error),'error');
+    }
+  }
+
   async function saveAndReport(makePublic) {
     try { await saveRecord(makePublic); }
     catch (_) { /* Detailed error is already shown in the editor. */ }
@@ -504,6 +555,8 @@
       resetEditor();
     });
     byId('new-record').addEventListener('click',newRecord);
+    byId('add-author').addEventListener('click',addAuthor);
+    byId('add-domain').addEventListener('click',addDomain);
     byId('record-search').addEventListener('input',renderRecordList);
     byId('record-list').addEventListener('click',function (event) {
       var button=event.target.closest('[data-record-id]');
