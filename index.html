@@ -4,8 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#211813">
-<meta name="fundanics-build" content="brick-archive-index-polish-v4-20261220">
-<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+<meta name="fundanics-build" content="reader-cover-frontmatter-v4-20261220">
 <title>FUNDANICS — Knowledge is built brick by brick</title>
 <meta name="description" content="FUNDANICS is an independent scientific research archive for theories, hypotheses, investigations and evidence-led work.">
 <style>
@@ -56,6 +55,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .nav a{position:relative;padding:8px 0;transition:color .2s,text-shadow .2s}
 .nav a:hover,.nav a.active{color:#fff1dc;text-shadow:0 0 16px rgba(225,182,137,.5)}
 .nav a:after{content:none}.nav a:hover,.nav a.active{ text-shadow:0 0 18px rgba(225,182,137,.5)}
+.nav .add-link{padding:10px 15px;color:#f0d7b5;background:radial-gradient(ellipse,rgba(158,91,54,.55),rgba(82,47,31,.22) 70%,transparent 100%);font:600 10px/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase}
 .nav-toggle{display:none;border:0;background:none;color:var(--paper);font-size:24px;cursor:pointer}
 main,.site-footer{position:relative;z-index:2}
 .hero{position:relative;min-height:100svh;display:flex;align-items:center;padding:120px clamp(24px,7vw,104px) 72px;isolation:isolate;overflow:hidden}
@@ -117,12 +117,38 @@ main,.site-footer{position:relative;z-index:2}
 .contact-row h2{max-width:17ch;margin:0;font-size:clamp(32px,5vw,58px)}
 .contact-row p{max-width:46ch;color:#c5b4a2;line-height:1.8}
 .site-footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:35px clamp(22px,6vw,90px) 40px;color:#9e8875;font:500 9px/1.8 var(--mono);letter-spacing:.08em;text-transform:uppercase;background:linear-gradient(180deg,transparent,rgba(13,9,7,.48))}
+.add-hypothesis-fab{position:fixed;z-index:29;right:clamp(17px,3vw,42px);bottom:clamp(17px,3vw,36px);display:flex;align-items:center;gap:11px;padding:13px 18px 13px 15px;border:0;border-radius:3px 17px 5px 16px;background:linear-gradient(145deg,rgba(226,204,172,.98),rgba(190,156,116,.96));color:#2d1d14;box-shadow:0 9px 30px rgba(0,0,0,.34),inset 0 1px rgba(255,255,255,.5);font:700 9px/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:transform .25s,filter .25s}
+.add-hypothesis-fab:hover{transform:translateY(-4px) rotate(-.5deg);filter:brightness(1.07)}
+.fab-mark{font:400 20px/1 var(--serif)}
+/* parchment surfaces deliberately have no rectangular border */
+.dialog-scrim{position:fixed;z-index:100;inset:0;width:100%;max-width:100%;display:grid;place-items:center;padding:20px;background:rgba(14,9,7,.78);backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px);opacity:0;visibility:hidden;transition:opacity .32s,visibility .32s}
+.dialog-scrim.open{opacity:1;visibility:visible}
+.parchment-dialog{position:relative;width:min(720px,100%);max-height:min(90svh,900px);overflow:auto;padding:clamp(24px,5vw,48px);color:#2b241e;background:radial-gradient(ellipse at 18% 8%,rgba(255,255,255,.8),transparent 48%),linear-gradient(135deg,#f6f0e6,#e9decc);box-shadow:0 35px 90px rgba(0,0,0,.56),inset 0 0 48px rgba(129,94,59,.13);clip-path:polygon(1.2% .5%,98.7% 0,99.4% 3%,99% 96%,97.8% 99.5%,2% 99%,.4% 96%,0 3%)}
+.dialog-close{position:absolute;right:19px;top:17px;width:38px;height:38px;display:grid;place-items:center;border:0;background:rgba(72,48,32,.08);color:#39271d;font-size:23px;cursor:pointer;border-radius:50%}
+.dialog-eyebrow{color:#986448;font:700 9px/1.6 var(--mono);letter-spacing:.16em;text-transform:uppercase}
+.parchment-dialog h2{margin:10px 38px 12px 0;color:#2c211a;font:400 clamp(32px,5vw,48px)/1 var(--serif);letter-spacing:-.035em}
+.dialog-intro{margin:0 0 24px;color:#625244;font-size:13px;line-height:1.7}
+.hypothesis-form{display:grid;grid-template-columns:1fr 1fr;gap:15px 20px}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field.wide{grid-column:1/-1}
+.field label{color:#77563f;font:700 9px/1.5 var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.field input,.field select,.field textarea{width:100%;border:0;border-radius:3px;background:rgba(111,79,49,.085);padding:11px 12px;color:#2d251f;font:400 13px/1.5 var(--sans);box-shadow:inset 0 1px 3px rgba(59,40,24,.08)}
+.field input::placeholder,.field textarea::placeholder{color:#9a8874}
+.field textarea{min-height:145px;resize:vertical}
+.field .field-help{color:#927d67;font-size:10px;line-height:1.5}
+.file-pick{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 11px;background:rgba(111,79,49,.085);color:#63452f;font-size:12px;border-radius:3px}
+.file-pick input{max-width:100%;padding:0;background:transparent;box-shadow:none}
+.form-actions{grid-column:1/-1;display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:8px}
+.form-submit{min-height:44px;padding:0 18px;border:0;border-radius:2px 12px 3px 10px;background:#8d4934;color:#fff2df;font:700 10px/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase;cursor:pointer;box-shadow:0 7px 17px rgba(77,42,25,.2)}
+.form-status{color:#72553c;font-size:11px;line-height:1.5}
 /* 3D research reader */
 .reader-overlay{position:fixed;z-index:120;inset:0;width:100%;max-width:100%;display:grid;grid-template-rows:auto 1fr auto;gap:10px;padding:clamp(13px,2.5vw,30px);background:radial-gradient(ellipse at 50% 47%,rgba(101,65,40,.32),rgba(16,10,7,.91) 74%),rgba(15,10,7,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s}
 .reader-overlay.open{opacity:1;visibility:visible}
 .reader-topbar,.reader-bottom{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;max-width:1100px;width:100%;margin:0 auto;color:#cfbda6;font:500 9px/1.6 var(--mono);letter-spacing:.12em;text-transform:uppercase}
 .reader-topbar button,.reader-bottom button{border:0;background:rgba(204,175,139,.12);border-radius:2px 10px 3px 9px;padding:10px 14px;color:#f0ddc5;font:600 9px/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
 .reader-topbar button:hover,.reader-bottom button:hover{background:rgba(204,175,139,.25)}
+#readerRemove[hidden],#readerOpenCover[hidden]{display:none!important}
+#readerRemove{color:#e4c6a5;background:rgba(133,73,48,.18)}
 #readerOpenCover{color:#f1d6ae;background:linear-gradient(145deg,rgba(148,91,53,.55),rgba(79,48,31,.32));}
 .reader-stage{position:relative;min-height:0;width:100%;height:100%;overflow:hidden;display:grid;place-items:center}
 #readerCanvas{width:min(1380px,100%);height:100%;min-height:350px;display:block;touch-action:pan-y}
@@ -161,7 +187,7 @@ main,.site-footer{position:relative;z-index:2}
   .hero-footnote,.scene-hint{display:none}
   .site-header{padding:14px 18px}.brand{font-size:12px;letter-spacing:.2em}.brand-seal{width:25px;height:25px}
   .nav-toggle{display:block}.nav{position:absolute;top:100%;left:0;right:0;display:none;align-items:flex-start;flex-direction:column;gap:3px;padding:14px 22px 20px;background:rgba(27,19,14,.92);backdrop-filter:blur(14px);box-shadow:0 14px 25px rgba(0,0,0,.22)}
-  .nav.open{display:flex}.nav a{padding:10px 0}
+  .nav.open{display:flex}.nav a{padding:10px 0}.nav .add-link{padding:12px 14px}
   .hero{min-height:122svh;align-items:flex-start;padding:105px 22px 52svh}.hero:before{inset:0 0 38%;background:radial-gradient(ellipse at 28% 17%,rgba(25,16,11,.84),rgba(25,16,11,.56) 53%,transparent 95%)}
   .hero-copy{width:100%;min-width:0;max-width:620px;margin:0}.hero h1{font-size:clamp(51px,13vw,78px);margin:22px 0 16px;max-width:9ch}.hero-lead{max-width:39ch;font-size:14px;line-height:1.7}.hero-meta{gap:12px;margin-top:18px;font-size:8px}.hero-actions{gap:17px;margin-top:23px}.hero-footnote{margin-top:20px;font-size:8px;max-width:37ch}
   .scene-hint{right:5%;bottom:5%;font-size:8px;max-width:180px}
@@ -171,7 +197,7 @@ main,.site-footer{position:relative;z-index:2}
   .publication-feature{grid-template-columns:1fr;gap:30px}.publication-cover{width:155px}.publication-copy{text-align:center}.publication-actions{justify-content:center}
   .about-layout{grid-template-columns:1fr;gap:24px}.about-stats{max-width:460px}.contact-row{align-items:flex-start;flex-direction:column}
   .site-footer{padding:28px 23px 38px;gap:7px;flex-direction:column}
-  
+  .add-hypothesis-fab{right:14px;bottom:14px;padding:12px 14px;font-size:8px}.dialog-scrim{padding:10px}.parchment-dialog{max-height:94svh;padding:24px 19px}.hypothesis-form{grid-template-columns:1fr}.field.wide{grid-column:auto}.form-actions{grid-column:auto}
   .reader-overlay{padding:10px;gap:6px}.reader-topbar{font-size:8px}.reader-stage{min-height:340px}#readerCanvas{min-height:340px}.reader-bottom{gap:7px}.reader-instruction{width:100%;order:3;font-size:8px}
 }
 @media(max-width:380px){.hero h1{font-size:49px}.hero{padding-left:18px;padding-right:18px}.hero-lead{font-size:13px}.section{padding-left:19px;padding-right:19px}.reader-topbar{font-size:7px}}
@@ -184,6 +210,7 @@ main,.site-footer{position:relative;z-index:2}
   <button class="nav-toggle" id="navToggle" aria-label="Open navigation" aria-expanded="false">☰</button>
   <nav class="nav" id="siteNav" aria-label="Main navigation">
     <a href="#home" class="active">Home</a><a href="#research">Research</a><a href="#investigations">Investigations</a><a href="#publications">Publications</a><a href="#about">About</a><a href="#contact">Contact</a>
+    <a href="#addHypothesis" class="add-link" id="navAdd">+ Add hypothesis</a>
   </nav>
 </header>
 <main>
@@ -195,7 +222,7 @@ main,.site-footer{position:relative;z-index:2}
     <h1>Knowledge is built <em>brick by brick.</em></h1>
     <p class="hero-lead">An independent research archive for questions worth examining, hypotheses worth formulating, and claims worth testing.</p>
     <div class="hero-meta"><span>THEORETICAL EXPLORATION</span><span>MATHEMATICAL FORMULATION</span><span>EVIDENCE-LED INQUIRY</span></div>
-    <div class="hero-actions"><a class="action-primary" href="#research">Explore the archive <span aria-hidden="true">↗</span></a></div>
+    <div class="hero-actions"><a class="action-primary" href="#research">Explore the archive <span aria-hidden="true">↗</span></a><button class="action-quiet" id="heroAdd">+ Place a hypothesis on the shelf</button></div>
     <p class="hero-footnote">Each idea is a unit. Each source is a foundation. Each conclusion must be supported by what has been built beneath it.</p>
   </div>
   <p class="scene-hint">A research archive carved into the wall.<br>Hover to explore · Select a volume to read.</p>
@@ -205,7 +232,7 @@ main,.site-footer{position:relative;z-index:2}
   <div class="section-inner">
     <div class="section-head"><div><div class="section-kicker">01 / The archive</div><h2>Research with a foundation.</h2></div><p class="section-intro">Published work, developing hypotheses and research records. Every volume is identified by its status, version and evidence class.</p></div>
     <div class="research-list">
-      <article class="research-entry"><div class="entry-code">FND-2026-002 · HYPOTHESIS</div><h3>FADH</h3><p>FUNDANICS Atomic Decoupling Hypothesis. Floquet-engineered coupling modulation and an experimental verification roadmap.</p><a class="entry-link" href="./hypothesis/fadh/">Open research record ↗</a></article>
+      <article class="research-entry"><div class="entry-code">FND-2026-002 · HYPOTHESIS</div><h3>FADH</h3><p>FUNDANICS Atomic Decoupling Hypothesis. Floquet-engineered coupling modulation and an experimental verification roadmap.</p><button class="action-quiet" id="openFadhResearch">Read the volume ↗</button></article>
       <article class="research-entry"><div class="entry-code">RESEARCH DIRECTORY</div><h3>Research index</h3><p>Browse the catalogue, research domains, questions and source material. New entries appear as hypotheses are added to the archive.</p><a class="entry-link" href="https://fundanics.github.io/research/" target="_blank" rel="noopener">Open public catalogue ↗</a></article>
       <article class="research-entry"><div class="entry-code">OPEN QUESTIONS</div><h3>Investigations</h3><p>Questions under examination, model assumptions, proposed methods and testable predictions.</p><a class="entry-link" href="#investigations">Explore investigations ↗</a></article>
     </div>
@@ -224,9 +251,9 @@ main,.site-footer{position:relative;z-index:2}
 <section class="section" id="publications">
   <div class="section-inner">
     <div class="section-head"><div><div class="section-kicker">03 / Publications</div><h2>One volume. Clearly recorded.</h2></div><p class="section-intro">The archive distinguishes genuine research records from decorative books and unverified proposals.</p></div>
-    <article class="publication-feature publication-index-feature">
-      <div class="publication-index-mark" aria-hidden="true">INDEX</div>
-      <div class="publication-copy"><div class="meta">FUNDANICS / RESEARCH DIRECTORY</div><h3>Explore the research archive.</h3><p>Browse the complete catalogue, formal publications and investigations. Each record keeps its status, assumptions, sources and evidence trail visible.</p><div class="publication-actions"><a class="action-primary" href="./research/">Open research index ↗</a><a href="./publications/">Publications ↗</a><a href="./investigations/">Investigations ↗</a></div></div>
+    <article class="publication-feature">
+      <div class="publication-cover" aria-label="FADH research volume cover"><span class="cover-kicker">FUNDANICS · RESEARCH ARCHIVE</span><span class="cover-sigil">◉</span><b class="cover-name">FADH</b><span class="cover-sub">ATOMIC DECOUPLING HYPOTHESIS<br><br>VOLUME 001 · 2026</span></div>
+      <div class="publication-copy"><div class="meta">FND-2026-002 · VERSION 1.0 · 29 NOVEMBER 2026</div><h3>FUNDANICS Atomic Decoupling Hypothesis</h3><p>Theoretical foundations, Floquet-engineered coupling modulation, and an experimental verification roadmap. The Floquet baseline is established physics; the proposed extension remains an unverified hypothesis.</p><div class="meta">EVIDENCE STATUS · ESTABLISHED BASELINE / UNVERIFIED EXTENSION</div><div class="publication-actions"><button class="action-primary" id="publicationRead">Read volume ↗</button><a href="https://doi.org/10.5281/zenodo.24654528" target="_blank" rel="noopener">Open DOI ↗</a><a href="https://fundanics.github.io/hypothesis/fadh/paper/FUNDANICS_FADH.pdf" target="_blank" rel="noopener">Original PDF ↗</a></div></div>
     </article>
   </div>
 </section>
@@ -238,8 +265,27 @@ main,.site-footer{position:relative;z-index:2}
 </section>
 </main>
 <footer class="site-footer"><span>© 2026 FUNDANICS · Independent research</span><span>Ideas are built. Claims are tested.</span><span>Knowledge is built brick by brick.</span></footer>
+<button class="add-hypothesis-fab" id="addHypothesis" type="button"><span class="fab-mark">＋</span><span>Add hypothesis</span></button>
+
+<div class="dialog-scrim" id="uploadDialog" aria-hidden="true">
+  <section class="parchment-dialog" role="dialog" aria-modal="true" aria-labelledby="uploadTitle">
+    <button class="dialog-close" type="button" data-close-upload aria-label="Close upload form">×</button>
+    <div class="dialog-eyebrow">FUNDANICS · ARCHIVE INTAKE</div><h2 id="uploadTitle">Add a hypothesis.</h2><p class="dialog-intro">Record the core details, add the abstract and provide the body or upload a text, Markdown or PDF manuscript. The new volume is stored in this browser and placed on the shelf.</p>
+    <form class="hypothesis-form" id="hypothesisForm">
+      <div class="field wide"><label for="hypTitle">Hypothesis title</label><input id="hypTitle" name="title" required maxlength="120" placeholder="A clear, descriptive title"></div>
+      <div class="field"><label for="hypAuthor">Author</label><input id="hypAuthor" name="author" required maxlength="100" placeholder="Author or research group"></div>
+      <div class="field"><label for="hypDate">Date</label><input id="hypDate" name="date" type="date" required></div>
+      <div class="field wide"><label for="hypCategory">Research category</label><select id="hypCategory" name="category" required><option value="">Choose a category</option><option>Physics</option><option>Mathematics</option><option>Materials Science</option><option>Computer Science</option><option>Engineering</option><option>Interdisciplinary</option><option>Other</option></select></div>
+      <div class="field wide"><label for="hypAbstract">Abstract</label><textarea id="hypAbstract" name="abstract" required maxlength="5000" placeholder="What question does this hypothesis examine? What is proposed, and what remains uncertain?"></textarea></div>
+      <div class="field wide"><label for="hypBody">Research body · equations and sections supported</label><textarea id="hypBody" name="body" placeholder="Paste the body text here. Separate sections with blank lines. Equations can be included as plain text."></textarea><span class="field-help">You can paste text here or upload a manuscript below. Content is divided into reader pages automatically.</span></div>
+      <div class="field wide"><label for="hypFile">Or upload a manuscript (.txt, .md, .pdf)</label><div class="file-pick"><input id="hypFile" name="file" type="file" accept=".txt,.md,.markdown,.pdf,text/plain,text/markdown,application/pdf"><span class="field-help" id="fileHelp">Maximum file size: 8 MB.</span></div></div>
+      <div class="form-actions"><button class="form-submit" type="submit">Bind and place volume ↗</button><span class="form-status" id="formStatus" role="status" aria-live="polite">Stored locally in this browser. Not uploaded to a server.</span></div>
+    </form>
+  </section>
+</div>
+
 <div class="reader-overlay" id="readerOverlay" aria-hidden="true">
-  <div class="reader-topbar"><span id="readerVolumeName">FUNDANICS / VOLUME 001</span><span id="readerPageTop">FRONT COVER</span><button id="readerOpenCover" type="button">Open cover ↗</button><button id="readerClose" type="button">Close volume ×</button></div>
+  <div class="reader-topbar"><span id="readerVolumeName">FUNDANICS / VOLUME 001</span><span id="readerPageTop">FRONT COVER</span><button id="readerOpenCover" type="button">Open cover ↗</button><button id="readerRemove" type="button" hidden>Remove from shelf</button><button id="readerClose" type="button">Close volume ×</button></div>
   <div class="reader-stage"><canvas id="readerCanvas" aria-label="Three-dimensional book cover and open research book. Drag or use arrow keys to turn pages."></canvas><div class="reader-fallback-cover" id="readerFallbackCover" hidden><div class="reader-fallback-hardback"><div class="reader-fallback-pages"></div><div class="reader-fallback-front"><small>FUNDANICS · RESEARCH ARCHIVE</small><span class="reader-fallback-sigil">◉</span><strong id="readerFallbackCoverTitle">FADH</strong><span>INDEPENDENT SCIENTIFIC RESEARCH</span><span id="readerFallbackCoverId">FND-2026-002 · VOLUME 001</span></div></div><p>OPEN THE COVER TO READ THE VOLUME</p></div><div class="reader-text-fallback" id="readerTextFallback" hidden><article class="reader-text-page"><small id="fallbackPageLabelA"></small><h2 id="fallbackPageTitleA"></h2><p id="fallbackPageBodyA"></p></article><article class="reader-text-page" id="fallbackPageB"><small id="fallbackPageLabelB"></small><h2 id="fallbackPageTitleB"></h2><p id="fallbackPageBodyB"></p></article></div></div>
   <div class="reader-bottom"><button id="readerPrevious" type="button">← Previous</button><span class="reader-status" id="readerStatus">PAGES 01–02 / 12</span><button id="readerNext" type="button">Next →</button><span class="reader-instruction">DRAG THE PAGE · TAP THE EDGES · USE ← / → KEYS</span></div>
 </div>
@@ -250,6 +296,7 @@ main,.site-footer{position:relative;z-index:2}
 (function(){
 'use strict';
 const $=id=>document.getElementById(id);
+const STORAGE_KEY='fundanics_hypotheses_v1';
 function drawFallbackLibrary(){
  const canvas=$('fallback2dCanvas');if(!canvas)return;const dpr=Math.min(devicePixelRatio||1,1.5),w=innerWidth,h=innerHeight;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);const c=canvas.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
  const wall=c.createLinearGradient(0,0,w,h);wall.addColorStop(0,'#74422f');wall.addColorStop(.46,'#4d3024');wall.addColorStop(1,'#291c17');c.fillStyle=wall;c.fillRect(0,0,w,h);
@@ -266,7 +313,7 @@ function drawFallbackLibrary(){
    for(let k=0;k<8;k++){const px=x+rand(seed+k)*bw,py=y+rand(seed+k+8)*bh;c.fillStyle=rand(seed+k+20)>.5?'rgba(31,15,9,.12)':'rgba(241,190,142,.09)';c.fillRect(px,py,1+rand(seed+k+30)*3,1);}
   }
  }
- const mobile=w<700,cx=(w<700?w*.5:w*.74),cy=h*.51,rx=mobile?w*.43:Math.min(w*.255,360),spring=cy-h*.04,rise=mobile?h*.19:Math.min(h*.22,190),floor=cy+(mobile?h*.25:h*.28);
+ const mobile=w<700,cx=(w<700?w*.5:w*.72),cy=h*.51,rx=mobile?w*.43:Math.min(w*.255,360),spring=cy-h*.04,rise=mobile?h*.19:Math.min(h*.22,190),floor=cy+(mobile?h*.25:h*.28);
  function roofX(x){const u=Math.max(-1,Math.min(1,(x-cx)/rx));return spring-rise*Math.sqrt(Math.max(0,1-u*u));}
  function archPath(){c.beginPath();c.moveTo(cx-rx,floor);c.lineTo(cx+rx,floor);c.lineTo(cx+rx,spring);for(let i=0;i<=80;i++){const u=1-2*i/80,x=cx+rx*u,y=spring-rise*Math.sqrt(Math.max(0,1-u*u))+(rand(i+801)-.5)*3;if(i===0)c.lineTo(x,y);else c.lineTo(x,y);}c.lineTo(cx-rx,floor);c.closePath();}
  c.save();c.shadowColor='rgba(0,0,0,.88)';c.shadowBlur=38;c.fillStyle='#100b08';archPath();c.fill();c.restore();
@@ -279,9 +326,10 @@ function drawFallbackLibrary(){
  levels.forEach((y,idx)=>{const half=rx*.91,depth=mobile?12:17;c.save();c.shadowColor='rgba(0,0,0,.78)';c.shadowBlur=15;c.shadowOffsetY=9;const wood=c.createLinearGradient(0,y,0,y+depth);wood.addColorStop(0,'#d0a075');wood.addColorStop(.15,'#a86f4a');wood.addColorStop(.62,'#74452e');wood.addColorStop(1,'#382118');c.fillStyle=wood;c.fillRect(cx-half,y,half*2,depth);c.fillStyle='rgba(235,190,143,.44)';c.fillRect(cx-half,y,half*2,2);c.fillStyle='rgba(28,15,9,.54)';c.fillRect(cx-half,y+depth-3,half*2,3);c.restore();});
  function book(x,base,height,width,color,title){const top=base-height;c.save();c.shadowColor='rgba(0,0,0,.7)';c.shadowBlur=7;c.shadowOffsetX=4;c.shadowOffsetY=5;const g=c.createLinearGradient(x-width/2,0,x+width/2,0);g.addColorStop(0,'#100e0d');g.addColorStop(.18,color);g.addColorStop(.75,color);g.addColorStop(1,'#17100d');c.fillStyle=g;c.fillRect(x-width/2,top,width,height);c.restore();c.fillStyle='rgba(245,219,177,.27)';c.fillRect(x-width/2+2,top+2,1,height-4);c.fillStyle='#d3b487';c.fillRect(x-width/2+3,top+height*.1,width-6,2);c.fillRect(x-width/2+3,top+height*.88,width-6,2);if(title){c.save();c.translate(x,base-height*.5);c.rotate(-Math.PI/2);c.fillStyle='rgba(246,228,196,.92)';c.textAlign='center';c.font='600 '+Math.max(6,width*.33)+'px Georgia';c.fillText(title.slice(0,18),0,2);c.restore();}}
  const palettes=['#2b6070','#864633','#425d43','#8a5939','#4f536b','#ad6644','#36566a','#765341'];
- levels.forEach((y,ri)=>{const base=y-2;const total=mobile?7:9;for(let i=0;i<total;i++){if(ri===1&&i===Math.floor(total/2))continue;if(ri===3&&i===Math.floor(total/2))continue;const x=cx-rx*.75+i*(rx*1.5/(total-1));const ww=mobile?10+rand(i+ri*13)*8:14+rand(i+ri*13)*8;const hh=(mobile?36:58)+rand(i*3+ri)*(mobile?28:45);book(x,base,hh,ww,palettes[(i+ri*2)%palettes.length],null);}});
- const fadhX=cx,fadhBase=levels[1]-2;book(fadhX,fadhBase,mobile?78:122,mobile?29:40,'#183a55','FADH');
- book(cx,levels[3]-2,mobile?78:122,mobile?29:40,'#6b4d2b','INDEX');
+ levels.forEach((y,ri)=>{const base=y-2;const total=mobile?7:9;for(let i=0;i<total;i++){if(ri===2&&i===Math.floor(total/2))continue;if(ri===3&&i>=Math.floor(total/2)-2&&i<=Math.floor(total/2)+1)continue;const x=cx-rx*.75+i*(rx*1.5/(total-1));const ww=mobile?10+rand(i+ri*13)*8:14+rand(i+ri*13)*8;const hh=(mobile?36:58)+rand(i*3+ri)*(mobile?28:45);book(x,base,hh,ww,palettes[(i+ri*2)%palettes.length],null);}});
+ const fadhX=cx,fadhBase=levels[2]-2;book(fadhX,fadhBase,mobile?78:122,mobile?29:40,'#183a55','FADH');
+ // Small open research volume on a low, angled stand.
+ const ox=cx,oy=levels[3]-5;c.save();c.translate(ox,oy);c.rotate(-.05);c.fillStyle='#4b2d1e';c.beginPath();c.moveTo(-rx*.23,-10);c.lineTo(0,-3);c.lineTo(rx*.23,-10);c.lineTo(0,4);c.closePath();c.fill();c.shadowColor='rgba(0,0,0,.65)';c.shadowBlur=7;c.beginPath();c.moveTo(-rx*.25,-28);c.quadraticCurveTo(-rx*.12,-35,0,-23);c.quadraticCurveTo(rx*.12,-35,rx*.25,-28);c.lineTo(rx*.25,-3);c.quadraticCurveTo(rx*.12,-8,0,0);c.quadraticCurveTo(-rx*.12,-8,-rx*.25,-3);c.closePath();const paper=c.createLinearGradient(0,-35,0,0);paper.addColorStop(0,'#f8edd8');paper.addColorStop(1,'#cdbb9e');c.fillStyle=paper;c.fill();c.strokeStyle='rgba(75,52,33,.25)';for(let yy=-23;yy<-7;yy+=5){c.beginPath();c.moveTo(-rx*.2,yy);c.lineTo(-3,yy+4);c.moveTo(3,yy+4);c.lineTo(rx*.2,yy);c.stroke();}c.restore();
  c.restore();
  // torn plaster chips layered on the brick edge
  for(let i=0;i<95;i++){let x,y;if(i<62){const a=Math.PI*rand(i+333);const rr=1.01+rand(i+991)*.12;x=cx+Math.cos(a)*rx*rr;y=spring-Math.sin(a)*rise*rr;}else{const side=i%2?1:-1;x=cx+side*(rx+2+rand(i+991)*8);y=spring+rand(i+333)*(floor-spring);}const size=2+rand(i+44)*(mobile?5:9);c.save();c.translate(x,y);c.rotate(rand(i+4)*Math.PI);c.fillStyle=['#b9a99a','#d0c2b1','#80614d','#a47a60'][i%4];c.shadowColor='rgba(0,0,0,.38)';c.shadowBlur=4;c.beginPath();c.moveTo(-size,-size*.6);c.lineTo(size*.7,-size);c.lineTo(size,size*.15);c.lineTo(-size*.2,size*.8);c.closePath();c.fill();c.restore();}
@@ -289,6 +337,7 @@ function drawFallbackLibrary(){
  const vignette=c.createRadialGradient(w*.5,h*.45,Math.min(w,h)*.2,w*.5,h*.45,Math.max(w,h)*.72);vignette.addColorStop(0,'rgba(0,0,0,0)');vignette.addColorStop(1,'rgba(6,4,3,.5)');c.fillStyle=vignette;c.fillRect(0,0,w,h);
 }
 drawFallbackLibrary();window.addEventListener('resize',drawFallbackLibrary,{passive:true});
+const MAX_FILE=8*1024*1024;
 const FADH={
  id:'FND-2026-002',title:'FADH',bindingColor:0x18334b,fullTitle:'FUNDANICS Atomic Decoupling Hypothesis',author:'Kratik Sharma (Ontological Cipher)',date:'2026-11-29',category:'Physics',version:'1.0',status:'Published hypothesis',
  abstract:'Theoretical foundations, Floquet-engineered coupling modulation, and an experimental verification roadmap. The Floquet baseline is established physics; the proposed extension remains an unverified hypothesis.',
@@ -308,7 +357,6 @@ const FADH={
   {title:'References and record',body:'Floquet (1883); Shirley (1965); Sambe (1973); Dunlap & Kenkre (1986); Grossmann et al. (1991); Grifoni & Hänggi (1998); Eckardt et al. (2005); Lignier et al. (2007); Zenesini et al. (2009); Goldman & Dalibard (2014); D’Alessio & Rigol (2014); Bukov et al. (2015); Eckardt (2017); Abanin et al. (2017); Oka & Kitamura (2019).\n\nOriginal manuscript: https://doi.org/10.5281/zenodo.24654528\n\nFUNDANICS · Version 1.0 · 29 November 2026\nCuriosity is the beginning. Evidence is the discipline.'}
  ]
 };
-const INDEX_VOLUME={id:'FUNDANICS-INDEX',title:'INDEX',fullTitle:'FUNDANICS Research Index',author:'FUNDANICS',date:'2026',category:'Research archive',version:'LIVE',status:'Research directory',kind:'index',bindingColor:0x6b4d2b,_height:1.02,_thickness:.30,abstract:'The live directory of FUNDANICS research records, publications, domains and investigations.',pages:[{title:'Research index',body:'FUNDANICS RESEARCH ARCHIVE\n\nBrowse published papers, research records, domains and ongoing investigations.\n\nUse the research catalogue for the current index and full record details.'}]};
 if(FADH.pages.length%2!==0){FADH.pages.push({title:'References · continuation',body:'This final page completes the volume layout. Refer to the original manuscript for the complete bibliography and publication record.\n\nFUNDANICS · FND-2026-002'});}
 function buildReaderPages(record){
  const source=Array.isArray(record.pages)?record.pages.slice():[];
@@ -323,7 +371,7 @@ function buildReaderPages(record){
  const version=record.version||'1.0';
  const contents=chapters.map((page,i)=>String(i+5).padStart(2,'0')+'   '+String(page.title||'Research notes')).join('\n');
  const pages=[
-  {kind:'endpaper',title:'Inside front cover',body:'FUNDANICS  /  INDEPENDENT SCIENTIFIC RESEARCH\n\nKnowledge is built brick by brick.\n\nThis volume belongs to the FUNDANICS research archive. Its claims, assumptions, evidence class and open questions are recorded as part of the research process.'},
+  {kind:'endpaper',title:'Inside front cover',body:'FUNDANICS\n\nKnowledge is built brick by brick.\n\nIndependent scientific research archive.\n\nThis volume records a research question, its assumptions, evidence and open questions.'},
   {kind:'title',title:title,body:'RESEARCH VOLUME\n\n'+id+'\n\nAuthor: '+author+'\nDate: '+date+'\nCategory: '+category+'\nVersion: '+version+'\n\nFUNDANICS\nIndependent Scientific Research & Theoretical Exploration'},
   {kind:'contents',title:'Contents',body:contents+'\n\n'+String(5+chapters.length).padStart(2,'0')+'   Closing note\n'+String(6+chapters.length).padStart(2,'0')+'   Inside back cover'},
   {kind:'introduction',title:'Introduction',body:String(record.abstract||'This volume records a research question, its proposed model, assumptions, limitations and the evidence required for evaluation.')+'\n\nREADING GUIDE\nThe contents page identifies the structure of this volume. Established results are distinguished from proposals and unverified extensions. References and the closing record appear at the end.'},
@@ -334,7 +382,17 @@ function buildReaderPages(record){
  if(pages.length%2)pages.push({kind:'endpaper',title:'Archival endpaper',body:'FUNDANICS · '+id+'\n\nEnd of volume.'});
  return pages;
 }
+let uploaded=[];
+try{const raw=localStorage.getItem(STORAGE_KEY);if(raw){const data=JSON.parse(raw);if(Array.isArray(data))uploaded=data.filter(validRecord).slice(0,7);}}catch(e){console.warn('Local archive could not be read',e);}
+function validRecord(r){return !!(r&&typeof r.id==='string'&&typeof r.title==='string'&&Array.isArray(r.pages));}
 function showToast(message){const node=$('toast');node.textContent=message;node.classList.add('show');clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>node.classList.remove('show'),3600);}
+function setModal(node,open){node.classList.toggle('open',open);node.setAttribute('aria-hidden',String(!open));document.body.classList.toggle('modal-open',open||$('readerOverlay').classList.contains('open'));}
+const uploadDialog=$('uploadDialog');
+function openUpload(){if(!$('hypDate').value){const now=new Date();const local=new Date(now.getTime()-now.getTimezoneOffset()*60000);$('hypDate').value=local.toISOString().slice(0,10);}setModal(uploadDialog,true);$('hypTitle').focus();}
+function closeUpload(){setModal(uploadDialog,false);}
+$('addHypothesis').addEventListener('click',openUpload);$('heroAdd').addEventListener('click',openUpload);$('navAdd').addEventListener('click',e=>{e.preventDefault();openUpload();});
+document.querySelector('[data-close-upload]').addEventListener('click',closeUpload);
+uploadDialog.addEventListener('click',e=>{if(e.target===uploadDialog)closeUpload();});
 $('navToggle').addEventListener('click',()=>{const open=$('siteNav').classList.toggle('open');$('navToggle').setAttribute('aria-expanded',String(open));});
 $('siteNav').querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{$('siteNav').classList.remove('open');$('navToggle').setAttribute('aria-expanded','false');}));
 window.addEventListener('scroll',()=>{$('siteHeader').classList.toggle('scrolled',window.scrollY>25);},{passive:true});
@@ -347,11 +405,66 @@ if('IntersectionObserver' in window){
  },{root:null,rootMargin:'-28% 0px -58% 0px',threshold:[0,.1,.25,.5,.75]});
  document.querySelectorAll('main section[id]').forEach(section=>navObserver.observe(section));
 }
+$('openFadhResearch').addEventListener('click',()=>openReader(FADH));$('publicationRead').addEventListener('click',()=>openReader(FADH));
 
-$('publishedCount').textContent='01';
+function splitIntoPages(text,maxChars=750){
+ const clean=String(text||'').replace(/\r/g,'').trim();if(!clean)return [];
+ const limit=Math.max(250,Math.floor(Number(maxChars)||750));
+ const paragraphs=clean.split(/\n\s*\n/g);const chunks=[];let current='';
+ paragraphs.forEach(raw=>{
+  let part=raw.trim();if(!part)return;
+  while(part.length>limit){
+   let cut=part.lastIndexOf(' ',limit);if(cut<Math.floor(limit*.58))cut=limit;
+   const piece=part.slice(0,cut).trim();
+   if(current){chunks.push(current);current='';}
+   if(piece)chunks.push(piece);
+   part=part.slice(cut).trim();
+  }
+  if(!part)return;
+  if(current&&current.length+2+part.length>limit){chunks.push(current);current=part;}
+  else current=current?current+'\n\n'+part:part;
+ });
+ if(current)chunks.push(current);
+ return chunks.map((body,i)=>({title:'Research notes · '+String(i+1).padStart(2,'0'),body}));
+}
+async function extractPdf(file){
+ if(!window.pdfjsLib){await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=resolve;s.onerror=reject;document.head.appendChild(s);});}
+ if(!window.pdfjsLib)throw new Error('PDF reader could not be loaded. Try a TXT or Markdown file instead.');
+ window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+ const doc=await window.pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;const pages=[];
+ for(let n=1;n<=doc.numPages;n++){const page=await doc.getPage(n);const content=await page.getTextContent();const text=content.items.map(x=>x.str).join(' ').replace(/\s+/g,' ').trim();const parts=splitIntoPages(text||'[No selectable text on this PDF page.]',750);parts.forEach((part,i)=>pages.push({title:'Manuscript page · '+String(n).padStart(2,'0')+(parts.length>1?' · continuation '+String(i+1).padStart(2,'0'):''),body:part.body}));}
+ return pages;
+}
+$('hypFile').addEventListener('change',()=>{const f=$('hypFile').files[0];$('fileHelp').textContent=f?f.name+' · '+(f.size/1024).toFixed(0)+' KB':'Maximum file size: 8 MB.';});
+$('hypothesisForm').addEventListener('submit',async e=>{
+ e.preventDefault();const status=$('formStatus');const form=e.currentTarget;const f=$('hypFile').files[0];const submit=form.querySelector('[type=submit]');
+ try{
+  const data=new FormData(form);const title=String(data.get('title')||'').trim(),author=String(data.get('author')||'').trim(),date=String(data.get('date')||''),category=String(data.get('category')||''),abstract=String(data.get('abstract')||'').trim();
+  if(!title||!author||!date||!category||!abstract)throw new Error('Complete the title, author, date, category and abstract.');
+  if(f&&f.size>MAX_FILE)throw new Error('The selected file exceeds the 8 MB limit.');
+  submit.disabled=true;status.textContent='Preparing pages and binding the volume…';
+  let pages=[];let sourceName='Pasted research body';
+  if(f){sourceName=f.name;if(f.type==='application/pdf'||/\.pdf$/i.test(f.name))pages=await extractPdf(f);else{const text=await f.text();pages=splitIntoPages(text);}}
+  else pages=splitIntoPages(String(data.get('body')||''));
+  const abstractPages=abstract.length>600?splitIntoPages(abstract,600).map((part,i)=>({title:i===0?'Abstract':'Abstract · continuation',body:part.body})):[{title:'Abstract',body:abstract}];
+  pages.unshift(...abstractPages);
+  if(pages.length===1)pages.push({title:'Research outline',body:'No body text was supplied. This volume currently contains the abstract and bibliographic record. You can add a fuller manuscript by creating another version.'});
+  if(pages.length%2!==0)pages.push({title:'Research notes · continuation',body:'This page completes the final reader spread. Add further material in a later version if needed.'});
+  const bindingPalette=[0x20394a,0x54382d,0x344436,0x593b2e,0x41404b,0x765239,0x704a38];const record={id:'USR-'+Date.now().toString(36).toUpperCase(),title,fullTitle:title,author,date,category,abstract,version:'1.0',status:'User-submitted hypothesis',sourceName,createdAt:new Date().toISOString(),bindingColor:bindingPalette[Math.floor(Math.random()*bindingPalette.length)],pages};
+  const next=[record].concat(uploaded);if(next.length>7)throw new Error('The physical bookshelf has 7 user-volume slots. Remove an older local volume before adding another.');const json=JSON.stringify(next);
+  if(json.length>4_500_000)throw new Error('The local archive is near its storage limit. Remove an older entry or use a smaller manuscript.');
+  localStorage.setItem(STORAGE_KEY,json);uploaded=next;
+  if(window.FUNDANICS3D&&window.FUNDANICS3D.addBook)window.FUNDANICS3D.addBook(record,true);
+  updateCount();status.textContent='Volume added to this browser’s shelf.';form.reset();$('fileHelp').textContent='Maximum file size: 8 MB.';
+  setTimeout(()=>{closeUpload();openReader(record);showToast('“'+title+'” has been placed on the shelf.');},450);
+ }catch(err){status.textContent=err.message||'The volume could not be saved.';}
+ finally{submit.disabled=false;}
+});
+function updateCount(){$('publishedCount').textContent=String(1+uploaded.length).padStart(2,'0');}
+updateCount();
 
 /* The reader is a separate Three.js scene. Paper is curved geometry and bends vertex-by-vertex during a turn. */
-const reader={renderer:null,scene:null,camera:null,group:null,left:null,right:null,turn:null,record:null,pages:null,cursor:0,anim:null,raf:0,clock:null,lastFrame:0,cover:null,spineLabel:null,resizeObserver:null,resizeListener:null,closing:false,fallbackCoverOpened:false,spreadCameraZ:4.8,coverCameraZ:3.8};
+const reader={renderer:null,scene:null,camera:null,group:null,left:null,right:null,turn:null,record:null,pages:null,cursor:0,anim:null,raf:0,clock:null,cover:null,spineLabel:null,resizeObserver:null,resizeListener:null,closing:false,fallbackCoverOpened:false,spreadCameraZ:4.8,coverCameraZ:3.8};
 let readerFallbackCursor=0;
 function disposeReaderSceneResources(){
  const geometries=new Set(),materials=new Set(),textures=new Set();
@@ -365,7 +478,7 @@ function disposeReaderSceneResources(){
  if(reader.renderer){reader.renderer.dispose();reader.renderer=null;}
 }
 function makePageTexture(record,index,side){
- const c=document.createElement('canvas');c.width=1350;c.height=1770;const x=c.getContext('2d');x.scale(1.5,1.5);
+ const c=document.createElement('canvas');c.width=900;c.height=1180;const x=c.getContext('2d');
  const g=x.createLinearGradient(0,0,900,1180);g.addColorStop(0,'#faf5eb');g.addColorStop(1,'#eee4d4');x.fillStyle=g;x.fillRect(0,0,900,1180);
  let seed=index*191+71;for(let i=0;i<5200;i++){seed=(seed*1664525+1013904223)>>>0;const px=seed%900;seed=(seed*1664525+1013904223)>>>0;const py=seed%1180;x.fillStyle=(seed&1)?'rgba(116,83,49,.035)':'rgba(255,255,255,.12)';x.fillRect(px,py,1+(seed%3),1);}
  x.fillStyle='#8e6d4e';x.font='600 18px monospace';x.textAlign='left';x.fillText('FUNDANICS  /  RESEARCH ARCHIVE',70,67);x.textAlign='right';x.fillText(String(index+1).padStart(2,'0'),830,67);
@@ -376,7 +489,7 @@ function makePageTexture(record,index,side){
  x.fillStyle='#30271f';x.font='28px Georgia';const plain=String(page.body||'').replace(/[\t ]+/g,' ');const bodyEndY=wrapCanvasText(x,plain,70,340,760,43,17);
  if(index===0&&bodyEndY<910){x.fillStyle='rgba(143,103,68,.12)';x.fillRect(70,920,760,1);x.fillStyle='#98734f';x.font='italic 20px Georgia';x.fillText('Knowledge is built brick by brick.',70,968);} 
  x.fillStyle='#927b61';x.font='15px monospace';x.textAlign=side==='left'?'left':'right';x.fillText('FUNDANICS  ·  '+String(record.version||'1.0'),side==='left'?70:830,1110);
- const texture=new THREE.CanvasTexture(c);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=reader.renderer?Math.min(8,reader.renderer.capabilities.getMaxAnisotropy()):4;return texture;
+ const texture=new THREE.CanvasTexture(c);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=reader.renderer?reader.renderer.capabilities.getMaxAnisotropy():4;return texture;
 }
 function wrapCanvasText(ctx,text,x,y,maxWidth,lineHeight,maxLines){
  const lines=[];
@@ -400,8 +513,8 @@ function wrapCanvasText(ctx,text,x,y,maxWidth,lineHeight,maxLines){
  return y;
 }
 function makeCoverTexture(record,leatherColor,inside=false){
- const c=document.createElement('canvas');c.width=1536;c.height=2304;
- const x=c.getContext('2d');x.scale(2,2);
+ const c=document.createElement('canvas');c.width=768;c.height=1152;
+ const x=c.getContext('2d');
  const hex='#'+(Number(leatherColor)||0x18334b).toString(16).padStart(6,'0').slice(-6);
  const rgb=hex.match(/[0-9a-f]{2}/gi).map(v=>parseInt(v,16));
  const shade=(n)=>Math.max(0,Math.min(255,n));
@@ -445,7 +558,7 @@ function makeCoverTexture(record,leatherColor,inside=false){
   x.strokeStyle='rgba(213,185,143,.42)';x.strokeRect(90,250,588,520);
  }
  const texture=new THREE.CanvasTexture(c);texture.colorSpace=THREE.SRGBColorSpace;
- texture.anisotropy=reader.renderer?Math.min(8,reader.renderer.capabilities.getMaxAnisotropy()):4;
+ texture.anisotropy=reader.renderer?reader.renderer.capabilities.getMaxAnisotropy():4;
  return texture;
 }
 function curvedPageGeometry(side,bothFaces=false){
@@ -504,29 +617,28 @@ function createReaderScene(record,leatherColor){
  const resolvedColor=Number.isFinite(Number(leatherColor))?Number(leatherColor):(Number(record.bindingColor)||0x18334b);
  const canvas=$('readerCanvas'),scene=new THREE.Scene();scene.background=null;reader.scene=scene;
  const camera=new THREE.PerspectiveCamera(34,1,.1,100);camera.position.set(0,.08,4.8);camera.lookAt(0,0,0);reader.camera=camera;
- const readerLowPower=window.innerWidth<=700||(navigator.deviceMemory>0&&navigator.deviceMemory<=4)||(navigator.hardwareConcurrency>0&&navigator.hardwareConcurrency<=4);
- const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:window.innerWidth>700,powerPreference:'low-power'});
- renderer.setPixelRatio(Math.min(devicePixelRatio||1,window.innerWidth<=700?1:1.5));renderer.setClearColor(0x000000,0);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;renderer.shadowMap.enabled=!readerLowPower;renderer.shadowMap.type=THREE.PCFSoftShadowMap;reader.renderer=renderer;
+ const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'});
+ renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.7));renderer.setClearColor(0x000000,0);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;reader.renderer=renderer;
  scene.add(new THREE.HemisphereLight(0xfff0d9,0x34231b,1.35));
- const key=new THREE.DirectionalLight(0xffd9aa,2.25);key.position.set(-3,5,6);key.castShadow=!readerLowPower;key.shadow.mapSize.set(512,512);key.shadow.camera.left=-4;key.shadow.camera.right=4;key.shadow.camera.top=4;key.shadow.camera.bottom=-4;key.shadow.bias=-.00025;key.shadow.radius=4;scene.add(key);
+ const key=new THREE.DirectionalLight(0xffd9aa,2.25);key.position.set(-3,5,6);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-4;key.shadow.camera.right=4;key.shadow.camera.top=4;key.shadow.camera.bottom=-4;key.shadow.bias=-.00025;key.shadow.radius=4;scene.add(key);
  const fill=new THREE.DirectionalLight(0xb9cbe0,.62);fill.position.set(4,1,5);scene.add(fill);
  const group=new THREE.Group();reader.group=group;group.rotation.x=-.105;group.rotation.z=-.008;scene.add(group);
  const leather=new THREE.MeshPhysicalMaterial({color:resolvedColor,roughness:.57,metalness:.025,clearcoat:.18,clearcoatRoughness:.62,side:THREE.DoubleSide});
  const paper=new THREE.MeshStandardMaterial({color:0xe7ddca,roughness:.96});
  const base=new THREE.Mesh(new THREE.BoxGeometry(3.22,2.32,.14),paper);base.position.set(0,0,-.085);base.castShadow=true;base.receiveShadow=true;base.visible=false;reader.baseBlock=base;group.add(base);
  const backCover=new THREE.Mesh(new THREE.BoxGeometry(3.34,2.44,.085),leather);backCover.position.set(0,0,-.205);backCover.castShadow=true;group.add(backCover);
- const spine=new THREE.Mesh(new THREE.CylinderGeometry(.038,.038,2.4,32),new THREE.MeshPhysicalMaterial({color:resolvedColor,roughness:.48,metalness:.018,clearcoat:.24,side:THREE.DoubleSide}));spine.position.set(0,0,-.075);spine.castShadow=true;group.add(spine);
+ const spine=new THREE.Mesh(new THREE.CylinderGeometry(.028,.028,2.4,32),new THREE.MeshPhysicalMaterial({color:resolvedColor,roughness:.48,metalness:.018,clearcoat:.24,side:THREE.DoubleSide}));spine.position.set(0,0,-.075);spine.castShadow=true;group.add(spine);
  // A narrow raised leather gutter sits between the curved leaves and visually anchors them to the binding.
- const gutter=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,2.18,24),new THREE.MeshPhysicalMaterial({color:resolvedColor,roughness:.46,clearcoat:.2}));gutter.position.set(0,0,.045);gutter.castShadow=true;group.add(gutter);
+ const gutter=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,2.18,24),new THREE.MeshPhysicalMaterial({color:resolvedColor,roughness:.46,clearcoat:.2}));gutter.position.set(0,0,.045);gutter.castShadow=true;group.add(gutter);
  const spineCanvas=document.createElement('canvas');spineCanvas.width=256;spineCanvas.height=1024;const sx=spineCanvas.getContext('2d');
  // Keep the spine label transparent so only the narrow leather spine and stamped lettering remain visible.
  sx.clearRect(0,0,256,1024);
  sx.strokeStyle='rgba(211,180,126,.68)';sx.lineWidth=3;sx.strokeRect(42,18,172,988);
  sx.save();sx.translate(128,512);sx.rotate(-Math.PI/2);sx.textAlign='center';sx.textBaseline='middle';sx.fillStyle='#ecd9b7';sx.font='bold 42px Georgia';sx.fillText(String(record.title||'RESEARCH').toUpperCase().slice(0,26),0,-7,820);sx.fillStyle='rgba(226,203,164,.82)';sx.font='18px monospace';sx.fillText(String(record.id||'FUNDANICS').toUpperCase(),0,42,820);sx.restore();
  const spineTexture=new THREE.CanvasTexture(spineCanvas);spineTexture.colorSpace=THREE.SRGBColorSpace;spineTexture.anisotropy=reader.renderer.capabilities.getMaxAnisotropy();
- const spineLabel=new THREE.Mesh(new THREE.PlaneGeometry(.078,1.78),new THREE.MeshStandardMaterial({map:spineTexture,transparent:true,roughness:.82,side:THREE.DoubleSide,depthWrite:false}));spineLabel.position.set(0,0,.236);spineLabel.renderOrder=4;group.add(spineLabel);reader.spineLabel=spineLabel;
+ const spineLabel=new THREE.Mesh(new THREE.PlaneGeometry(.078,1.78),new THREE.MeshStandardMaterial({map:spineTexture,transparent:true,roughness:.82,side:THREE.DoubleSide,depthWrite:false}));spineLabel.position.set(0,0,.218);spineLabel.renderOrder=4;spineLabel.visible=false;group.add(spineLabel);reader.spineLabel=spineLabel;
  // Subtle raised spine bands make the binding read as a wrapped hardback rather than a flat slab.
- [-.91,.91].forEach(y=>{const rib=new THREE.Mesh(new THREE.TorusGeometry(.043,.008,8,36),new THREE.MeshStandardMaterial({color:0x8d6848,roughness:.48,metalness:.18}));rib.rotation.x=Math.PI/2;rib.position.set(0,y,-.066);group.add(rib);});
+ [-.91,.91].forEach(y=>{const rib=new THREE.Mesh(new THREE.TorusGeometry(.032,.006,8,36),new THREE.MeshStandardMaterial({color:0x8d6848,roughness:.48,metalness:.18}));rib.rotation.x=Math.PI/2;rib.position.set(0,y,-.066);group.add(rib);});
  const leftGeo=curvedPageGeometry('left'),rightGeo=curvedPageGeometry('right');
  const leftMat=new THREE.MeshStandardMaterial({map:makePageTexture(record,0,'left'),roughness:.94,side:THREE.DoubleSide});
  const rightMat=new THREE.MeshStandardMaterial({map:makePageTexture(record,1,'right'),roughness:.94,side:THREE.DoubleSide});
@@ -566,8 +678,8 @@ function createReaderScene(record,leatherColor){
  else{reader.resizeListener=resize;window.addEventListener('resize',resize,{passive:true});}
  resize();reader.anim={coverProgress:0,turn:null,closing:false,coverOpened:false,coverUiReady:false};reader.clock=new THREE.Clock();
  function smoothstep01(v){return v*v*(3-2*v);}
- function frame(now){
-  reader.raf=requestAnimationFrame(frame);now=now||performance.now();if(now-reader.lastFrame<33)return;reader.lastFrame=now;const dt=Math.min(reader.clock.getDelta(),.05);
+ function frame(){
+  reader.raf=requestAnimationFrame(frame);const dt=Math.min(reader.clock.getDelta(),.035);
   const a=reader.anim,coverTarget=a.closing?0:(a.coverOpened?1:0);
   const cameraTargetZ=a.closing?reader.coverCameraZ:(a.coverOpened?reader.spreadCameraZ:reader.coverCameraZ);
   camera.position.z+=(cameraTargetZ-camera.position.z)*(1-Math.exp(-dt*4.8));
@@ -667,10 +779,11 @@ function readerTurn(direction){
  if(!reader.renderer&&!reader.fallbackCoverOpened){openReaderCover();return;}
  if(!reader.renderer){const next=readerFallbackCursor+direction*2;if(next<0||next>=reader.pages.length)return;readerFallbackCursor=next;renderReaderFallback();}else flipPage(direction);
 }
-function openReader(record){reader.closing=false;reader.pages=buildReaderPages(record);$('readerClose').disabled=false;$('readerNext').disabled=false;$('readerPrevious').disabled=true;$('readerOpenCover').hidden=false;$('readerOpenCover').disabled=false;$('readerOpenCover').textContent='Open cover ↗';$('readerNext').textContent='Open book →';if(sceneState.raf){cancelAnimationFrame(sceneState.raf);sceneState.raf=0;}reader.record=record;reader.cursor=0;readerFallbackCursor=0;$('readerVolumeName').textContent='FUNDANICS / '+(record.id||'RESEARCH VOLUME')+' / '+record.title.toUpperCase();$('readerOverlay').classList.add('open');$('readerOverlay').setAttribute('aria-hidden','false');document.body.classList.add('modal-open');try{reader.fallbackCoverOpened=false;$('readerFallbackCoverTitle').textContent=(record.fullTitle||record.title||'RESEARCH').toUpperCase();$('readerFallbackCoverId').textContent=(record.id||'FUNDANICS')+' · VERSION '+(record.version||'1.0');if(window.THREE){$('readerCanvas').style.display='block';$('readerFallbackCover').hidden=true;$('readerTextFallback').hidden=true;createReaderScene(record,record.bindingColor);refreshSpread();$('readerPageTop').textContent='FRONT COVER';$('readerStatus').textContent='CLOSED COVER / '+String(reader.pages.length).padStart(2,'0')+' PAGES';}else{if(reader.raf)cancelAnimationFrame(reader.raf);$('readerCanvas').style.display='none';$('readerTextFallback').hidden=true;$('readerFallbackCover').hidden=false;$('readerOpenCover').hidden=false;$('readerOpenCover').disabled=false;$('readerOpenCover').textContent='Open cover ↗';$('readerPageTop').textContent='FRONT COVER';$('readerStatus').textContent='CLOSED COVER / '+String(reader.pages.length).padStart(2,'0')+' PAGES';}}catch(e){console.warn('Using text reader fallback',e);if(reader.raf)cancelAnimationFrame(reader.raf);reader.raf=0;if(reader.renderer){reader.renderer.dispose();reader.renderer=null;}reader.anim=null;reader.scene=null;reader.fallbackCoverOpened=false;$('readerCanvas').style.display='none';$('readerTextFallback').hidden=true;$('readerFallbackCover').hidden=false;$('readerOpenCover').hidden=false;$('readerOpenCover').disabled=false;$('readerOpenCover').textContent='Open cover ↗';$('readerPageTop').textContent='FRONT COVER';$('readerStatus').textContent='CLOSED COVER / '+String(reader.pages.length).padStart(2,'0')+' PAGES';}}
+function openReader(record){reader.closing=false;reader.pages=buildReaderPages(record);$('readerClose').disabled=false;$('readerNext').disabled=false;$('readerPrevious').disabled=true;$('readerOpenCover').hidden=false;$('readerOpenCover').disabled=false;$('readerOpenCover').textContent='Open cover ↗';$('readerNext').textContent='Open book →';if(sceneState.raf){cancelAnimationFrame(sceneState.raf);sceneState.raf=0;}reader.record=record;reader.cursor=0;readerFallbackCursor=0;$('readerVolumeName').textContent='FUNDANICS / '+(record.id||'RESEARCH VOLUME')+' / '+record.title.toUpperCase();$('readerRemove').hidden=!(record&&String(record.id||'').startsWith('USR-'));$('readerOverlay').classList.add('open');$('readerOverlay').setAttribute('aria-hidden','false');document.body.classList.add('modal-open');try{reader.fallbackCoverOpened=false;$('readerFallbackCoverTitle').textContent=(record.fullTitle||record.title||'RESEARCH').toUpperCase();$('readerFallbackCoverId').textContent=(record.id||'FUNDANICS')+' · VERSION '+(record.version||'1.0');if(window.THREE){$('readerCanvas').style.display='block';$('readerFallbackCover').hidden=true;$('readerTextFallback').hidden=true;createReaderScene(record,record.bindingColor);refreshSpread();$('readerPageTop').textContent='FRONT COVER';$('readerStatus').textContent='CLOSED COVER / '+String(reader.pages.length).padStart(2,'0')+' PAGES';}else{if(reader.raf)cancelAnimationFrame(reader.raf);$('readerCanvas').style.display='none';$('readerTextFallback').hidden=true;$('readerFallbackCover').hidden=false;$('readerOpenCover').hidden=false;$('readerOpenCover').disabled=false;$('readerOpenCover').textContent='Open cover ↗';$('readerPageTop').textContent='FRONT COVER';$('readerStatus').textContent='CLOSED COVER / '+String(reader.pages.length).padStart(2,'0')+' PAGES';}}catch(e){console.warn('Using text reader fallback',e);if(reader.raf)cancelAnimationFrame(reader.raf);reader.raf=0;if(reader.renderer){reader.renderer.dispose();reader.renderer=null;}reader.anim=null;reader.scene=null;reader.fallbackCoverOpened=false;$('readerCanvas').style.display='none';$('readerTextFallback').hidden=true;$('readerFallbackCover').hidden=false;$('readerOpenCover').hidden=false;$('readerOpenCover').disabled=false;$('readerOpenCover').textContent='Open cover ↗';$('readerPageTop').textContent='FRONT COVER';$('readerStatus').textContent='CLOSED COVER / '+String(reader.pages.length).padStart(2,'0')+' PAGES';}}
 function finalizeReaderClose(){
+ $('readerRemove').hidden=true;
  $('readerOverlay').classList.remove('open');$('readerOverlay').setAttribute('aria-hidden','true');
- document.body.classList.remove('modal-open');
+ document.body.classList.toggle('modal-open',uploadDialog.classList.contains('open'));
  if(reader.raf)cancelAnimationFrame(reader.raf);reader.raf=0;
  if(reader.resizeObserver){reader.resizeObserver.disconnect();reader.resizeObserver=null;}
  if(reader.resizeListener){window.removeEventListener('resize',reader.resizeListener);reader.resizeListener=null;}
@@ -691,47 +804,49 @@ function closeReader(){
  finalizeReaderClose();
 }
 $('readerClose').addEventListener('click',closeReader);$('readerOpenCover').addEventListener('click',openReaderCover);$('readerNext').addEventListener('click',()=>readerTurn(1));$('readerPrevious').addEventListener('click',()=>readerTurn(-1));
+$('readerRemove').addEventListener('click',()=>{
+ if(!reader.record||!String(reader.record.id||'').startsWith('USR-'))return;
+ const record=reader.record;
+ if(!window.confirm('Remove “'+record.title+'” from this browser’s shelf? This cannot be undone.'))return;
+ const next=uploaded.filter(item=>item.id!==record.id);
+ try{localStorage.setItem(STORAGE_KEY,JSON.stringify(next));}
+ catch(error){showToast('Could not update local archive storage.');return;}
+ uploaded=next;updateCount();
+ if(window.FUNDANICS3D&&window.FUNDANICS3D.removeBook)window.FUNDANICS3D.removeBook(record.id);
+ $('readerRemove').hidden=true;closeReader();showToast('Volume removed from the local shelf.');
+});
 $('readerOverlay').addEventListener('click',e=>{if(e.target===$('readerOverlay'))closeReader();});
-window.addEventListener('keydown',e=>{if(!$('readerOverlay').classList.contains('open'))return;if(e.key==='Escape')closeReader();if(e.key==='ArrowRight')readerTurn(1);if(e.key==='ArrowLeft')readerTurn(-1);});
+window.addEventListener('keydown',e=>{if(!$('readerOverlay').classList.contains('open')){if(e.key==='Escape'&&uploadDialog.classList.contains('open'))closeUpload();return;}if(e.key==='Escape')closeReader();if(e.key==='ArrowRight')readerTurn(1);if(e.key==='ArrowLeft')readerTurn(-1);});
 let dragStart=null;$('readerCanvas').addEventListener('pointerdown',e=>{dragStart={x:e.clientX,y:e.clientY};});$('readerCanvas').addEventListener('pointerup',e=>{if(!dragStart)return;const dx=e.clientX-dragStart.x;const dy=e.clientY-dragStart.y;dragStart=null;if(reader.anim&&!reader.anim.coverOpened){openReaderCover();return;}if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)){flipPage(dx<0?1:-1);return;}if(Math.abs(dx)<12&&Math.abs(dy)<12){const rect=$('readerCanvas').getBoundingClientRect();if(rect.width>0){const x=(e.clientX-rect.left)/rect.width;if(x<.35)flipPage(-1);else if(x>.65)flipPage(1);}}});
 
 /* Main Three.js brick world */
-const sceneState={renderer:null,scene:null,camera:null,raycaster:null,books:[],interactive:[],raf:0,clock:null,lastFrame:0,visible:true,worldObserver:null,visibilityHandler:null,bookMeshes:[],targetCamera:null,parallax:{x:0,y:0},mobile:false,pullState:null,activePulledBook:null,returnState:null,homeCameraPosition:null,homeCameraLook:null,resizeObserver:null};
+const sceneState={renderer:null,scene:null,camera:null,raycaster:null,books:[],interactive:[],raf:0,clock:null,bookMeshes:[],targetCamera:null,parallax:{x:0,y:0},mobile:false,pullState:null,activePulledBook:null,returnState:null,addBook:null,homeCameraPosition:null,homeCameraLook:null,resizeObserver:null};
 function loadThree(){if(window.THREE)return Promise.resolve(window.THREE);return new Promise((resolve,reject)=>{const tag=document.querySelector('script[data-three-fallback]');if(tag){tag.addEventListener('load',()=>resolve(window.THREE),{once:true});tag.addEventListener('error',reject,{once:true});return;}const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js';s.async=true;s.dataset.threeFallback='1';s.onload=()=>window.THREE?resolve(window.THREE):reject(new Error('Three.js unavailable'));s.onerror=reject;document.head.appendChild(s);});}
-function makeCanvasTexture(draw,w=512,h=512){const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d');draw(ctx,w,h);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.anisotropy=sceneState.renderer?Math.min(8,sceneState.renderer.capabilities.getMaxAnisotropy()):4;return tex;}
-function noiseTexture(base,seed=19){return makeCanvasTexture((ctx,w,h)=>{ctx.fillStyle=base;ctx.fillRect(0,0,w,h);let n=seed;const rnd=()=>{n=(n*1664525+1013904223)>>>0;return n/4294967296;};for(let i=0;i<6500;i++){const x=rnd()*w,y=rnd()*h,a=.018+rnd()*.11;ctx.fillStyle=rnd()>.5?'rgba(255,225,191,'+a+')':'rgba(25,12,7,'+a+')';ctx.fillRect(x,y,.5+rnd()*2,.5+rnd()*2);}for(let i=0;i<28;i++){const x=rnd()*w,y=rnd()*h;ctx.strokeStyle='rgba(35,18,10,.12)';ctx.lineWidth=.5+rnd()*1.5;ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+20+rnd()*35,y-5+rnd()*10,x+45+rnd()*55,y+rnd()*12);ctx.stroke();}},512,512);}
+function makeCanvasTexture(draw,w=512,h=512){const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d');draw(ctx,w,h);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.anisotropy=4;return tex;}
+function noiseTexture(base,seed=19){return makeCanvasTexture((ctx,w,h)=>{ctx.fillStyle=base;ctx.fillRect(0,0,w,h);let n=seed;const rnd=()=>{n=(n*1664525+1013904223)>>>0;return n/4294967296;};for(let i=0;i<21000;i++){const x=rnd()*w,y=rnd()*h,a=.018+rnd()*.11;ctx.fillStyle=rnd()>.5?'rgba(255,225,191,'+a+')':'rgba(25,12,7,'+a+')';ctx.fillRect(x,y,.5+rnd()*2,.5+rnd()*2);}for(let i=0;i<75;i++){const x=rnd()*w,y=rnd()*h;ctx.strokeStyle='rgba(35,18,10,.12)';ctx.lineWidth=.5+rnd()*1.5;ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+20+rnd()*35,y-5+rnd()*10,x+45+rnd()*55,y+rnd()*12);ctx.stroke();}},512,512);}
 function roundedBrickGeometry(){const w=1,h=1,r=.08,s=new THREE.Shape();s.moveTo(-w/2+r,-h/2);s.lineTo(w/2-r,-h/2);s.quadraticCurveTo(w/2,-h/2,w/2,-h/2+r);s.lineTo(w/2,h/2-r);s.quadraticCurveTo(w/2,h/2,w/2-r,h/2);s.lineTo(-w/2+r,h/2);s.quadraticCurveTo(-w/2,h/2,-w/2,h/2-r);s.lineTo(-w/2,-h/2+r);s.quadraticCurveTo(-w/2,-h/2,-w/2+r,-h/2);const g=new THREE.ExtrudeGeometry(s,{depth:.30,steps:1,bevelEnabled:false,curveSegments:5});g.translate(0,0,-.15);g.computeVertexNormals();return g;}
 function flatBoardGeometry(width,thickness,depth,radius=.07){const x=width/2,y=thickness/2,r=Math.min(radius,thickness*.42),extrusionDepth=Math.max(.05,depth-.05);const s=new THREE.Shape();s.moveTo(-x+r,-y);s.lineTo(x-r,-y);s.quadraticCurveTo(x,-y,x,-y+r);s.lineTo(x,y-r);s.quadraticCurveTo(x,y,x-r,y);s.lineTo(-x+r,y);s.quadraticCurveTo(-x,y,-x,y-r);s.lineTo(-x,-y+r);s.quadraticCurveTo(-x,-y,-x+r,-y);const g=new THREE.ExtrudeGeometry(s,{depth:extrusionDepth,steps:1,bevelEnabled:true,bevelSegments:4,bevelSize:.035,bevelThickness:.025,curveSegments:8});g.translate(0,0,-extrusionDepth/2);g.computeVertexNormals();return g;}
 function createWoodTexture(){return makeCanvasTexture((ctx,w,h)=>{const grd=ctx.createLinearGradient(0,0,w,0);grd.addColorStop(0,'#56331f');grd.addColorStop(.18,'#9a6442');grd.addColorStop(.42,'#bc8960');grd.addColorStop(.7,'#8b5638');grd.addColorStop(1,'#4a2b1c');ctx.fillStyle=grd;ctx.fillRect(0,0,w,h);let seed=102;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};for(let i=0;i<500;i++){const y=rnd()*h;ctx.beginPath();ctx.moveTo(0,y);ctx.bezierCurveTo(w*.25,y+(rnd()-.5)*12,w*.7,y+(rnd()-.5)*8,w,y+(rnd()-.5)*10);ctx.strokeStyle=rnd()>.45?'rgba(246,197,147,.12)':'rgba(33,16,8,.17)';ctx.lineWidth=.5+rnd()*3;ctx.stroke();}for(let i=0;i<8;i++){const x=rnd()*w,y=rnd()*h;ctx.beginPath();ctx.ellipse(x,y,8+rnd()*18,2+rnd()*6,rnd()*.1,0,Math.PI*2);ctx.strokeStyle='rgba(50,26,13,.24)';ctx.lineWidth=2;ctx.stroke();}},1024,512);}
 function makeLabelTexture(title,sub){
  return makeCanvasTexture((ctx,w,h)=>{
-  const panel=ctx.createLinearGradient(0,0,w,h);
-  panel.addColorStop(0,'#322117');panel.addColorStop(.52,'#211710');panel.addColorStop(1,'#432b1d');
-  ctx.fillStyle=panel;ctx.fillRect(0,0,w,h);
-  ctx.strokeStyle='rgba(222,188,139,.88)';ctx.lineWidth=5;ctx.strokeRect(18,18,w-36,h-36);
-  ctx.strokeStyle='rgba(222,188,139,.28)';ctx.lineWidth=2;ctx.strokeRect(34,34,w-68,h-68);
-  ctx.save();ctx.translate(w/2,h/2);ctx.rotate(-Math.PI/2);
-  ctx.textAlign='center';ctx.textBaseline='middle';ctx.shadowColor='rgba(0,0,0,.5)';ctx.shadowBlur=8;
-  const heading=String(title||'ARCHIVE').toUpperCase().slice(0,28);
-  const size=Math.max(46,Math.min(82,1450/Math.max(heading.length,1)));
-  ctx.fillStyle='#f3dfc1';ctx.font='700 '+size+'px Georgia';ctx.fillText(heading,0,-74,1800);
-  ctx.shadowBlur=0;ctx.fillStyle='#cfb187';ctx.font='600 34px monospace';
-  ctx.fillText(String(sub||'FUNDANICS').toUpperCase().slice(0,30),0,90,1800);
-  ctx.strokeStyle='rgba(222,188,139,.62)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-660,158);ctx.lineTo(660,158);ctx.stroke();
+  ctx.clearRect(0,0,w,h);ctx.save();ctx.translate(w/2,h/2);ctx.rotate(-Math.PI/2);
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#e0c89f';
+  ctx.font='bold 30px Georgia';ctx.fillText(String(title).toUpperCase().slice(0,34),0,-16,900);
+  ctx.fillStyle='rgba(223,201,163,.82)';ctx.font='15px monospace';
+  ctx.fillText(String(sub||'FUNDANICS').toUpperCase().slice(0,42),0,27,900);
   ctx.restore();
- },512,2048);
+ },256,1024);
 }
 function archInside(x,y,arch){const dx=x-arch.cx;if(Math.abs(dx)>arch.rx||y<arch.floor)return false;const u=dx/arch.rx;const top=arch.spring+arch.rise*Math.sqrt(Math.max(0,1-u*u));const angle=Math.atan2(y-arch.spring,dx);const irregular=.035*Math.sin(angle*11)+.018*Math.sin(angle*23+1.1);return y<top+irregular;}
 function createScene(T){
  const mobileLayout=innerWidth<=700;
- const lowPowerMode=mobileLayout||(navigator.deviceMemory>0&&navigator.deviceMemory<=4)||(navigator.hardwareConcurrency>0&&navigator.hardwareConcurrency<=4);
  const wallWidth=mobileLayout?22:26,wallHeight=13,wallZ=0,cx=mobileLayout?0:2.85,cy=0,rx=mobileLayout?2.36:3.45,springY=mobileLayout?1.02:1.48,floorY=mobileLayout?-2.42:-3.05,archRise=mobileLayout?1.56:1.98;
  const arch={cx,rx,spring:springY,rise:archRise,floor:floorY};
  const canvas=$('worldCanvas'),canvasRect=canvas.getBoundingClientRect(),canvasWidth=Math.max(1,canvasRect.width||innerWidth),canvasHeight=Math.max(1,canvasRect.height||innerHeight),scene=new T.Scene();scene.background=null;scene.fog=new T.FogExp2(0x211813,.018);sceneState.scene=scene;
- const camera=new T.PerspectiveCamera(39,canvasWidth/canvasHeight,.1,90);sceneState.camera=camera;sceneState.mobile=mobileLayout;camera.position.set(mobileLayout?cx:.15,mobileLayout?.95:.1,mobileLayout?15.5:16.8);camera.lookAt(mobileLayout?cx:cx*.25,mobileLayout?.85:0,0);
- const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:!lowPowerMode,powerPreference:'low-power',premultipliedAlpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,lowPowerMode?1:1.25));renderer.setSize(canvasWidth,canvasHeight,false);renderer.setClearColor(0x000000,0);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.17;renderer.shadowMap.enabled=!lowPowerMode;renderer.shadowMap.type=T.PCFSoftShadowMap;sceneState.renderer=renderer;canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(sceneState.raf)cancelAnimationFrame(sceneState.raf);sceneState.raf=0;$('fallbackNote').style.display='block';$('worldFallback').hidden=false;},{passive:false});
+ const camera=new T.PerspectiveCamera(39,canvasWidth/canvasHeight,.1,90);sceneState.camera=camera;sceneState.mobile=mobileLayout;camera.position.set(mobileLayout?cx:.15,mobileLayout?.95:.1,mobileLayout?15.5:16.8);camera.lookAt(mobileLayout?cx:cx*.38,mobileLayout?.85:0,0);
+ const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance',premultipliedAlpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.55));renderer.setSize(canvasWidth,canvasHeight,false);renderer.setClearColor(0x000000,0);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.17;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;sceneState.renderer=renderer;canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(sceneState.raf)cancelAnimationFrame(sceneState.raf);sceneState.raf=0;$('fallbackNote').style.display='block';$('worldFallback').hidden=false;},{passive:false});
  scene.add(new T.HemisphereLight(0xe6c9a9,0x24140e,1.55));scene.add(new T.AmbientLight(0xffffff,.32));
- const key=new T.DirectionalLight(0xffd3a6,2.7);key.position.set(-5,7,8);key.castShadow=!lowPowerMode;key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-12;key.shadow.camera.right=12;key.shadow.camera.top=8;key.shadow.camera.bottom=-8;key.shadow.bias=-.00015;scene.add(key);
+ const key=new T.DirectionalLight(0xffd3a6,2.7);key.position.set(-5,7,8);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.camera.left=-12;key.shadow.camera.right=12;key.shadow.camera.top=8;key.shadow.camera.bottom=-8;key.shadow.bias=-.00015;scene.add(key);
  const fill=new T.DirectionalLight(0xa7b5c6,.65);fill.position.set(7,2,6);scene.add(fill);
  const mortarTex=noiseTexture('#7e6e61',37);const mortar=new T.MeshStandardMaterial({color:0x988778,map:mortarTex,bumpMap:mortarTex,bumpScale:.055,roughness:1});
  const wallShape=new T.Shape();wallShape.moveTo(-wallWidth/2,-wallHeight/2);wallShape.lineTo(wallWidth/2,-wallHeight/2);wallShape.lineTo(wallWidth/2,wallHeight/2);wallShape.lineTo(-wallWidth/2,wallHeight/2);wallShape.closePath();
@@ -798,7 +913,7 @@ function createScene(T){
  sceneState.slots=[];
  for(let row=0;row<shelfLevels.length;row++){
   const rowWidth=shelfWidths[row];
-  for(let col=0;col<8;col++){const reserved=row===3&&col===4;sceneState.slots.push({row,col,x:cx-rowWidth*.42+col*(rowWidth*.84/7),y:shelfLevels[row],used:reserved,reserved,recordId:null});}
+  for(let col=0;col<8;col++){const reserved=row===3&&[2,3,4,5].includes(col);sceneState.slots.push({row,col,x:cx-rowWidth*.42+col*(rowWidth*.84/7),y:shelfLevels[row],used:reserved,reserved,recordId:null});}
  }
  const flatShelfGeoByRow=shelfWidths.map(width=>flatBoardGeometry(width,.25,shelfDepth,.075));
  shelfLevels.forEach((y,index)=>{
@@ -822,8 +937,8 @@ function createScene(T){
  puckInset.position.set(cx,spotlightShelfY-.171,-.86);scene.add(puckInset);
  const lecternTarget=new T.Object3D();lecternTarget.position.set(cx,shelfLevels[3]+.45,-.83);scene.add(lecternTarget);
  const lecternSpot=new T.SpotLight(0xffc58b,21,4.4,Math.PI/5.2,.72,2);
- lecternSpot.position.set(cx,spotlightShelfY-.20,-.86);lecternSpot.target=lecternTarget;lecternSpot.castShadow=!lowPowerMode;
- lecternSpot.shadow.mapSize.set(512,512);lecternSpot.shadow.bias=-.00025;scene.add(lecternSpot);
+ lecternSpot.position.set(cx,spotlightShelfY-.20,-.86);lecternSpot.target=lecternTarget;lecternSpot.castShadow=true;
+ lecternSpot.shadow.mapSize.set(768,768);lecternSpot.shadow.bias=-.00025;scene.add(lecternSpot);
  const parchmentTex=makeCanvasTexture((ctx,w,h)=>{const g=ctx.createLinearGradient(0,0,w,h);g.addColorStop(0,'#fbf5e9');g.addColorStop(1,'#e9ddc9');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);ctx.strokeStyle='rgba(91,68,44,.15)';ctx.lineWidth=2;for(let y=90;y<h-40;y+=38){ctx.beginPath();ctx.moveTo(50,y);ctx.lineTo(w-45,y);ctx.stroke();}ctx.fillStyle='#6d5944';ctx.font='bold 25px Georgia';ctx.fillText('FUNDANICS · RESEARCH NOTES',55,58);ctx.font='18px Georgia';ctx.fillText('H = H₀ + V(t)     ·     J eff = J J₀(K / ħω)',55,115);},512,512);
  const paperMat=new T.MeshStandardMaterial({color:0xf0e5d2,map:parchmentTex,roughness:.94,side:T.DoubleSide});
  function makeShelfBook(record,x,y,idx,slot){
@@ -839,10 +954,7 @@ function createScene(T){
   [-1,1].forEach(side=>{const panel=new T.Mesh(new T.BoxGeometry(.045,h+.012,depth+.025),leather);panel.position.set(side*(thick/2-.01),0,0);panel.castShadow=true;panel.receiveShadow=true;g.add(panel);});
   // Raised cloth/leather spine is on the camera-facing Z edge, and uses the same leather material.
   const spine=new T.Mesh(new T.BoxGeometry(thick+.025,h+.035,.065),leather);spine.position.set(0,0,depth/2+.024);spine.castShadow=true;g.add(spine);
-  if(record.kind!=='prop'){
-   const label=new T.Mesh(new T.PlaneGeometry(thick-.035,h-.09),new T.MeshStandardMaterial({map:makeLabelTexture(record.title||'ARCHIVE',record.id||'FUNDANICS'),roughness:.78,side:T.DoubleSide}));
-   label.position.set(0,0,depth/2+.059);g.add(label);
-  }
+  const label=new T.Mesh(new T.PlaneGeometry(thick-.035,h-.09),new T.MeshStandardMaterial({map:makeLabelTexture(record.title||'ARCHIVE',record.id||'FUNDANICS'),transparent:true,alphaTest:.015,depthWrite:false,roughness:.95,side:T.DoubleSide}));label.position.set(0,0,depth/2+.059);g.add(label);
   const bandMat=new T.MeshStandardMaterial({color:0xb08a56,metalness:.42,roughness:.5});[-.43,.43].forEach(v=>{const band=new T.Mesh(new T.BoxGeometry(thick+.035,.016,.012),bandMat);band.position.set(0,v*h,depth/2+.067);g.add(band);});
   // Gold head caps and paper signatures create the small details of a handled volume.
   const capMat=new T.MeshStandardMaterial({color:0xc8b18a,roughness:.72});[-1,1].forEach(side=>{const cap=new T.Mesh(new T.BoxGeometry(thick-.012,.018,depth-.018),capMat);cap.position.set(0,side*(h/2-.012),0);g.add(cap);});
@@ -853,37 +965,113 @@ function createScene(T){
  }
  // Decorative volumes are inert display props; only real records open research pages.
  const propTitles=['FIELD NOTES','ARCHIVE','METHODS','STUDIES','LAB JOURNAL','THEORY','NOTES','RECORD'];let propIndex=0;
- const displayColumns=[0,1,2,3,4,5,6,7];
+ const displayColumns=[0,1,2,5,6,7];
  shelfLevels.forEach((y,row)=>{
   displayColumns.forEach(col=>{
-   if(col===4&&(row===1||row===3))return;
+   // Leave column 2 open on the second and third shelf rows for submitted volumes.
+   if((row===1||row===2)&&col===2)return;
+   if(row===3&&[2,3,4,5].includes(col))return;
    const slot=sceneState.slots[row*8+col];slot.used=true;
    const prop={title:propTitles[propIndex%propTitles.length],id:'ARCHIVE PROP',kind:'prop',_height:row===0?.62+rnd()*.12:.62+rnd()*.32,_thickness:.18+rnd()*.07,_color:[0x263b42,0x4e3027,0x304333,0x4b3a2b,0x3a3d48,0x65422d][propIndex%6]};
    makeShelfBook(prop,slot.x,y,propIndex++,slot);
   });
  });
- // Keep one FADH volume on the second shelf and the INDEX volume on the final shelf.
+ // The middle volume shelf carries FADH. The bottom centre remains reserved for the lectern.
  const fadhSlot=sceneState.slots[1*8+4];fadhSlot.used=true;fadhSlot.recordId=FADH.id;
  const fadhBook=makeShelfBook(FADH,fadhSlot.x,fadhSlot.y,90,fadhSlot);fadhBook.userData.record=FADH;
- const indexSlot=sceneState.slots[3*8+4];indexSlot.used=true;indexSlot.recordId=INDEX_VOLUME.id;
- makeShelfBook(INDEX_VOLUME,indexSlot.x,indexSlot.y,99,indexSlot);
+ uploaded.forEach((record,index)=>{
+  if(!record.bindingColor)record.bindingColor=[0x20394a,0x54382d,0x344436,0x593b2e,0x41404b,0x765239][index%6];
+  const slot=sceneState.slots.find(s=>!s.used);
+  if(slot){slot.used=true;slot.recordId=record.id;makeShelfBook(record,slot.x,slot.y,100+index,slot);}
+ });
+ try{localStorage.setItem(STORAGE_KEY,JSON.stringify(uploaded));}catch(e){console.warn('Could not persist binding-colour migration',e);}
+ sceneState.addBook=record=>{
+  const slot=sceneState.slots.find(s=>!s.used);
+  if(!slot){showToast('The physical shelf is full. Remove a user volume before adding another.');return false;}
+  if(!record.bindingColor)record.bindingColor=[0x20394a,0x54382d,0x344436,0x593b2e,0x41404b,0x765239][uploaded.indexOf(record)%6]||0x54382d;
+  slot.used=true;slot.recordId=record.id;const group=makeShelfBook(record,slot.x,slot.y,100+uploaded.indexOf(record),slot);
+  return group;
+ };
+ sceneState.removeBook=id=>{
+  const group=sceneState.books.find(g=>g.userData.record&&g.userData.record.id===id);
+  if(!group)return false;
+  if(sceneState.activePulledBook&&sceneState.activePulledBook.book===group)sceneState.activePulledBook=null;
+  if(sceneState.pullState&&sceneState.pullState.book===group)sceneState.pullState=null;
+  if(sceneState.returnState&&sceneState.returnState.book===group)sceneState.returnState=null;
+  sceneState.interactive=sceneState.interactive.filter(mesh=>mesh.userData.bookGroup!==group);
+  sceneState.scene.remove(group);group.traverse(o=>{
+   if(o.isMesh){o.geometry&&o.geometry.dispose();const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{if(m){if(m.map)m.map.dispose();m.dispose();}});}
+  });
+  sceneState.books=sceneState.books.filter(g=>g!==group);
+  if(group.userData.slot){group.userData.slot.used=false;group.userData.slot.recordId=null;}
+  if(sceneState.camera&&sceneState.homeCameraPosition){sceneState.camera.position.copy(sceneState.homeCameraPosition);sceneState.camera.lookAt(sceneState.homeCameraLook);sceneState.parallax.x=0;sceneState.parallax.y=0;}
+  return true;
+ };
+ // Compact open lectern volume: a 1.60 x 0.75 spread, supported by a slanted oak cradle.
+ const bottomY=shelfLevels[3];
+ const lectern=new T.Group();
+ const lecternBase=new T.Mesh(new T.BoxGeometry(1.82,.09,.82),woodDark);lecternBase.position.set(0,.10,0);lectern.add(lecternBase);
+ const restBoard=new T.Mesh(new T.BoxGeometry(1.74,.80,.06),woodMat);restBoard.position.set(0,.39,.01);restBoard.rotation.x=-.65;restBoard.castShadow=true;restBoard.receiveShadow=true;lectern.add(restBoard);
+ const lecternRestLip=new T.Mesh(new T.BoxGeometry(1.64,.055,.10),woodDark);lecternRestLip.position.set(0,.10,.30);lecternRestLip.castShadow=true;lectern.add(lecternRestLip);
+ [-.52,.52].forEach(x=>{const leg=new T.Mesh(new T.BoxGeometry(.09,.075,.11),woodMat);leg.position.set(x,.1025,-.08);leg.rotation.z=x<0?-.23:.23;leg.castShadow=true;lectern.add(leg);});
+ lectern.position.set(cx,bottomY+.06,-.86);scene.add(lectern);
+ function makeLecternPageTexture(page,index,side){
+  const c=document.createElement('canvas');c.width=512;c.height=768;const ctx=c.getContext('2d');
+  const grd=ctx.createLinearGradient(0,0,512,768);grd.addColorStop(0,'#fbf6ea');grd.addColorStop(1,'#e8dcc7');ctx.fillStyle=grd;ctx.fillRect(0,0,512,768);
+  let seed=index*131+29;for(let i=0;i<1800;i++){seed=(seed*1664525+1013904223)>>>0;ctx.fillStyle=(seed&1)?'rgba(93,67,43,.035)':'rgba(255,255,255,.12)';ctx.fillRect(seed%512,(seed>>>9)%768,1,1);}
+  ctx.fillStyle='#8f7253';ctx.font='bold 12px monospace';ctx.textAlign='left';ctx.fillText('FUNDANICS · RESEARCH ARCHIVE',38,42);
+  ctx.strokeStyle='rgba(100,76,52,.28)';ctx.beginPath();ctx.moveTo(38,58);ctx.lineTo(474,58);ctx.stroke();
+  ctx.fillStyle='#30271e';ctx.font='bold 25px Georgia';ctx.fillText(String(page.title||'Research notes').slice(0,28),38,105);
+  ctx.fillStyle='#4d4031';ctx.font='15px Georgia';const lines=String(page.body||'').replace(/\s+/g,' ').match(/.{1,54}(?:\s|$)/g)||[];let y=147;
+  lines.slice(0,25).forEach(line=>{ctx.fillText(line.trim(),38,y);y+=23;});
+  ctx.fillStyle='#927a5e';ctx.font='11px monospace';ctx.fillText('PAGE '+String(index+1).padStart(2,'0'),38,735);
+  const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;return tex;
+ }
+ function makeLecternPage(side,pageIndex){
+  const cols=22,rows=18,w=.8,h=.75,positions=[],uv=[],indices=[];
+  const page=FADH.pages[pageIndex]||{title:'Research notes',body:FADH.abstract};
+  for(let iy=0;iy<=rows;iy++){
+   const v=iy/rows;
+   for(let ix=0;ix<=cols;ix++){
+    const u=ix/cols,x=(side==='left'?-1:1)*u*w;
+    const y=(v-.5)*h;
+    const z=.025+.055*Math.sin(Math.PI*u)+.012*Math.sin(Math.PI*v)*Math.sin(Math.PI*u);
+    positions.push(x,y,z);uv.push(side==='left'?1-u:u,1-v);
+   }
+  }
+  for(let iy=0;iy<rows;iy++)for(let ix=0;ix<cols;ix++){
+   const a=iy*(cols+1)+ix,b=a+1,c=a+cols+1,d=c+1;
+   if(side==='right')indices.push(a,b,d,a,d,c);else indices.push(a,d,b,a,c,d);
+  }
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(indices);geo.computeVertexNormals();
+  geo.userData.uvRange={min:Math.min(...uv),max:Math.max(...uv)};
+  const mat=new THREE.MeshStandardMaterial({map:makeLecternPageTexture(page,pageIndex,side),roughness:.96,side:THREE.DoubleSide});
+  const mesh=new THREE.Mesh(geo,mat);mesh.castShadow=true;mesh.receiveShadow=true;return mesh;
+ }
+ const openBook=new THREE.Group();openBook.add(makeLecternPage('left',0),makeLecternPage('right',1));
+ const lecternBookSpine=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.76,12),woodDark);lecternBookSpine.position.set(0,0,0.0);openBook.add(lecternBookSpine);
+ openBook.position.set(cx,bottomY+.45,-.80);openBook.rotation.x=-.65;openBook.rotation.z=-.025;scene.add(openBook);
+ openBook.userData.record=FADH;openBook.userData.baseY=openBook.position.y;openBook.userData.originalPosition=openBook.position.clone();openBook.userData.originalScale=openBook.scale.clone();openBook.userData.hover=0;
+ openBook.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.userData.bookGroup=openBook;sceneState.interactive.push(o);}});
+ sceneState.books.push(openBook);
  // Add a soft lower bounce and warm recess lighting.
  const recessLight=new T.PointLight(0xb87546,3.2,4.8,2);recessLight.position.set(cx,cy,-1.42);scene.add(recessLight);
- sceneState.raycaster=new T.Raycaster();sceneState.clock=new T.Clock();sceneState.targetCamera={position:camera.position.clone(),look:new T.Vector3(mobileLayout?cx:cx*.25,mobileLayout?.85:0,0)};sceneState.homeCameraPosition=camera.position.clone();sceneState.homeCameraLook=sceneState.targetCamera.look.clone();
- const handleResize=()=>{const rect=canvas.getBoundingClientRect(),w=Math.max(1,rect.width),h=Math.max(1,rect.height);renderer.setSize(w,h,false);camera.aspect=w/h;sceneState.mobile=w<=700;if(sceneState.mobile){camera.position.set(cx,.95,14.5);sceneState.targetCamera.position.copy(camera.position);sceneState.targetCamera.look.set(cx,.85,0);}else{camera.position.set(.15,.1,16.8);sceneState.targetCamera.position.copy(camera.position);sceneState.targetCamera.look.set(cx*.25,0,0);}camera.updateProjectionMatrix();sceneState.homeCameraPosition=camera.position.clone();sceneState.homeCameraLook=sceneState.targetCamera.look.clone();};if(sceneState.resizeObserver)sceneState.resizeObserver.disconnect();if(typeof ResizeObserver!=='undefined'){sceneState.resizeObserver=new ResizeObserver(handleResize);sceneState.resizeObserver.observe(canvas.parentElement);}else{sceneState.resizeListener=handleResize;window.addEventListener('resize',handleResize,{passive:true});}handleResize();
+ sceneState.raycaster=new T.Raycaster();sceneState.clock=new T.Clock();sceneState.targetCamera={position:camera.position.clone(),look:new T.Vector3(mobileLayout?cx:cx*.38,mobileLayout?.85:0,0)};sceneState.homeCameraPosition=camera.position.clone();sceneState.homeCameraLook=sceneState.targetCamera.look.clone();
+ const handleResize=()=>{const rect=canvas.getBoundingClientRect(),w=Math.max(1,rect.width),h=Math.max(1,rect.height);renderer.setSize(w,h,false);camera.aspect=w/h;sceneState.mobile=w<=700;if(sceneState.mobile){camera.position.set(cx,.95,14.5);sceneState.targetCamera.position.copy(camera.position);sceneState.targetCamera.look.set(cx,.85,0);}else{camera.position.set(.15,.1,16.8);sceneState.targetCamera.position.copy(camera.position);sceneState.targetCamera.look.set(cx*.38,0,0);}camera.updateProjectionMatrix();sceneState.homeCameraPosition=camera.position.clone();sceneState.homeCameraLook=sceneState.targetCamera.look.clone();};if(sceneState.resizeObserver)sceneState.resizeObserver.disconnect();if(typeof ResizeObserver!=='undefined'){sceneState.resizeObserver=new ResizeObserver(handleResize);sceneState.resizeObserver.observe(canvas.parentElement);}else{sceneState.resizeListener=handleResize;window.addEventListener('resize',handleResize,{passive:true});}handleResize();
  const pointer=new T.Vector2(),hoverScaleTarget=new T.Vector3(1,1,1);let hovered=null;canvas.addEventListener('pointermove',e=>{const rect=canvas.getBoundingClientRect();pointer.x=(e.clientX-rect.left)/rect.width*2-1;pointer.y=-((e.clientY-rect.top)/rect.height*2-1);sceneState.parallax.x=pointer.x;sceneState.parallax.y=pointer.y;sceneState.raycaster.setFromCamera(pointer,camera);const hit=sceneState.raycaster.intersectObjects(sceneState.interactive,false)[0];const book=hit&&(hit.object.userData.bookGroup||hit.object.parent); if(book!==hovered){if(hovered)hovered.userData.hover=0;hovered=book;if(hovered)hovered.userData.hover=1;canvas.style.cursor=book?'pointer':'grab';}}, {passive:true});
  canvas.addEventListener('pointerleave',()=>{sceneState.parallax.x=0;sceneState.parallax.y=0;if(hovered)hovered.userData.hover=0;hovered=null;canvas.style.cursor='default';});
- canvas.addEventListener('click',e=>{const rect=canvas.getBoundingClientRect();const p=new T.Vector2((e.clientX-rect.left)/rect.width*2-1,-((e.clientY-rect.top)/rect.height*2-1));sceneState.raycaster.setFromCamera(p,camera);const hit=sceneState.raycaster.intersectObjects(sceneState.interactive,false)[0];if(!hit)return;const book=hit.object.userData.bookGroup||hit.object.parent;const record=book.userData.record||hit.object.userData.record;if(record&&record.kind==='index'){window.location.href='./research/';return;}if(!record||record.kind==='prop'){showToast('An archival volume.');return;}pullAndOpen(book,record);});
+ canvas.addEventListener('click',e=>{const rect=canvas.getBoundingClientRect();const p=new T.Vector2((e.clientX-rect.left)/rect.width*2-1,-((e.clientY-rect.top)/rect.height*2-1));sceneState.raycaster.setFromCamera(p,camera);const hit=sceneState.raycaster.intersectObjects(sceneState.interactive,false)[0];if(!hit)return;const book=hit.object.userData.bookGroup||hit.object.parent;const record=book.userData.record||hit.object.userData.record;if(!record||record.kind==='prop'){showToast('An archival volume. Add a hypothesis to publish a new research record.');return;}pullAndOpen(book,record);});
  function pullAndOpen(book,record){if(sceneState.pullState||sceneState.activePulledBook)return;sceneState.pullState={book,record,start:performance.now(),from:book.position.clone(),to:new T.Vector3(cx,.25,5.2),cameraTo:new T.Vector3(cx,.15,14.2),originalPosition:book.userData.originalPosition.clone(),originalScale:book.userData.originalScale.clone(),scale:book.scale.clone(),cam:camera.position.clone()};}
- function animate(now){if(document.hidden||!sceneState.visible){sceneState.raf=0;return;}sceneState.raf=requestAnimationFrame(animate);now=now||performance.now();if(now-sceneState.lastFrame<33)return;sceneState.lastFrame=now;const t=sceneState.clock.getElapsedTime();if(sceneState.pullState){const pull=sceneState.pullState;const q=Math.min(1,(performance.now()-pull.start)/780);const e=q*q*(3-2*q);pull.book.position.lerpVectors(pull.from,pull.to,e);pull.book.scale.setScalar(pull.scale.x*(1+e*.55));camera.position.lerpVectors(pull.cam,pull.cameraTo,e*.45);camera.lookAt(cx,.1,0);if(q>=1){sceneState.activePulledBook={book:pull.book,position:pull.originalPosition.clone(),scale:pull.originalScale.clone()};const r=pull.record;sceneState.pullState=null;openReader(r);}}
+ function animate(){sceneState.raf=requestAnimationFrame(animate);const t=sceneState.clock.getElapsedTime();if(sceneState.pullState){const pull=sceneState.pullState;const q=Math.min(1,(performance.now()-pull.start)/780);const e=q*q*(3-2*q);pull.book.position.lerpVectors(pull.from,pull.to,e);pull.book.scale.setScalar(pull.scale.x*(1+e*.55));camera.position.lerpVectors(pull.cam,pull.cameraTo,e*.45);camera.lookAt(cx,.1,0);if(q>=1){sceneState.activePulledBook={book:pull.book,position:pull.originalPosition.clone(),scale:pull.originalScale.clone()};const r=pull.record;sceneState.pullState=null;openReader(r);}}
   else if(sceneState.returnState){const ret=sceneState.returnState;const q=Math.min(1,(performance.now()-ret.start)/620),e=q*q*(3-2*q);ret.book.position.lerpVectors(ret.fromPosition,ret.position,e);ret.book.scale.lerpVectors(ret.fromScale,ret.scale,e);camera.position.lerpVectors(ret.fromCamera,sceneState.homeCameraPosition,e);camera.lookAt(sceneState.homeCameraLook);if(q>=1){ret.book.position.copy(ret.position);ret.book.scale.copy(ret.scale);sceneState.returnState=null;sceneState.activePulledBook=null;}}
-  else{const mobile=sceneState.mobile;const baseX=mobile?cx:.15,baseY=mobile?.95:.1;const targetX=baseX-sceneState.parallax.x*(mobile?.16:.34),targetY=baseY+sceneState.parallax.y*.18;camera.position.x+=(targetX-camera.position.x)*.025;camera.position.y+=(targetY-camera.position.y)*.025;const targetZ=mobile?14.5:16.8;camera.position.z+=(targetZ-camera.position.z)*.035;camera.lookAt(mobile?cx:cx*.25,mobile?.85:0,0);}
+  else{const mobile=sceneState.mobile;const baseX=mobile?cx:.15,baseY=mobile?.95:.1;const targetX=baseX-sceneState.parallax.x*(mobile?.16:.34),targetY=baseY+sceneState.parallax.y*.18;camera.position.x+=(targetX-camera.position.x)*.025;camera.position.y+=(targetY-camera.position.y)*.025;const targetZ=mobile?14.5:16.8;camera.position.z+=(targetZ-camera.position.z)*.035;camera.lookAt(mobile?cx:cx*.38,mobile?.85:0,0);}
   sceneState.books.forEach((g,i)=>{if(sceneState.pullState&&g===sceneState.pullState.book)return;if(sceneState.returnState&&g===sceneState.returnState.book)return;const target=g.userData.hover?1.055:1;const k=.09;hoverScaleTarget.set(target,target,target);g.scale.lerp(hoverScaleTarget,k);g.position.y+=(g.userData.baseY-g.position.y)*.08;});
   renderer.render(scene,camera);
  }
- sceneState.baseBookY=true;sceneState.books.forEach(g=>g.userData.baseY=g.position.y);sceneState.animate=animate;sceneState.resize=handleResize;animate();if('IntersectionObserver' in window){sceneState.worldObserver=new IntersectionObserver(entries=>{sceneState.visible=!!entries[0].isIntersecting;if(sceneState.visible&&!document.hidden&&!sceneState.raf){sceneState.lastFrame=0;sceneState.animate();}else if(!sceneState.visible&&sceneState.raf){cancelAnimationFrame(sceneState.raf);sceneState.raf=0;}},{threshold:0});sceneState.worldObserver.observe(canvas.parentElement||canvas);}sceneState.visibilityHandler=()=>{if(document.hidden&&sceneState.raf){cancelAnimationFrame(sceneState.raf);sceneState.raf=0;}else if(!document.hidden&&sceneState.visible&&!sceneState.raf){sceneState.lastFrame=0;sceneState.animate();}};document.addEventListener('visibilitychange',sceneState.visibilityHandler);$('worldFallback').hidden=true;
+ sceneState.baseBookY=true;sceneState.books.forEach(g=>g.userData.baseY=g.position.y);sceneState.animate=animate;sceneState.resize=handleResize;animate();$('worldFallback').hidden=true;
 }
-function initialize(){if(!window.THREE)throw new Error('Three.js did not load');createScene(window.THREE);}
+function addBookToScene(record){if(sceneState.addBook)sceneState.addBook(record);}
+function initialize(){if(!window.THREE)throw new Error('Three.js did not load');createScene(window.THREE);window.FUNDANICS3D={addBook:addBookToScene,removeBook:id=>sceneState.removeBook&&sceneState.removeBook(id)};}
 loadThree().then(initialize).catch(error=>{console.warn('3D scene unavailable:',error);$('fallbackNote').style.display='block';$('worldFallback').hidden=false;});
 // Reader buttons remain available even if WebGL cannot be initialized; a graceful message is shown in that case.
 })();
