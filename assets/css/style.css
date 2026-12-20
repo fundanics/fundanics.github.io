@@ -855,3 +855,87 @@ body:not(:has(.dark-home)) .skip:focus-visible{
 }
 body:not(:has(.dark-home)) canvas:not(.orbital-canvas){border-color:rgba(211,176,139,.2)!important;background:rgba(22,16,12,.82)!important}
 body:not(:has(.dark-home)) ::selection{background:rgba(199,167,122,.34);color:#fff6e9}
+
+
+/* FINAL POLISH — consistent editorial rhythm, accessible controls and responsive surfaces */
+:root{--content-gutter:clamp(1.1rem,4.5vw,3.4rem);--surface:rgba(48,34,25,.78);--surface-raised:rgba(61,43,31,.88);--hairline:rgba(211,176,139,.19)}
+html{scroll-padding-top:90px}
+body:not(:has(.dark-home)){min-height:100vh;line-height:1.72}
+body:not(:has(.dark-home)) .wrap{width:min(100%,1240px);padding-inline:var(--content-gutter)}
+body:not(:has(.dark-home)) .site-header{min-height:72px;padding-inline:var(--content-gutter)}
+body:not(:has(.dark-home)) .brand{letter-spacing:.24em;transition:opacity .2s}
+body:not(:has(.dark-home)) .brand:hover{opacity:.82}
+body:not(:has(.dark-home)) .nav{gap:clamp(.15rem,1vw,.8rem)}
+body:not(:has(.dark-home)) .nav a{font-size:.82rem;padding:.65rem .72rem;transition:color .2s,border-color .2s,background .2s}
+body:not(:has(.dark-home)) .nav a[aria-current=page]{background:rgba(199,167,122,.07)}
+body:not(:has(.dark-home)) .pagehead{padding:clamp(3rem,7vw,5.4rem) 0 2rem}
+body:not(:has(.dark-home)) .pagehead h1{max-width:18ch;font-size:clamp(2.35rem,5.4vw,4.25rem);letter-spacing:-.045em;line-height:1.04}
+body:not(:has(.dark-home)) .pagehead .lead{max-width:66ch;font-size:clamp(1rem,1.6vw,1.16rem);line-height:1.85}
+body:not(:has(.dark-home)) main>.wrap{padding-bottom:clamp(3rem,7vw,6rem)}
+body:not(:has(.dark-home)) section.block{padding-block:clamp(3.2rem,7vw,5.8rem);border-color:var(--hairline)}
+body:not(:has(.dark-home)) .sec-head{margin-bottom:2rem}
+body:not(:has(.dark-home)) .sec-head h2{font-size:clamp(1.65rem,3.4vw,2.5rem);letter-spacing:-.025em}
+body:not(:has(.dark-home)) .entry,
+body:not(:has(.dark-home)) .tool,
+body:not(:has(.dark-home)) .banner,
+body:not(:has(.dark-home)) .pending,
+body:not(:has(.dark-home)) .pubinfo,
+body:not(:has(.dark-home)) .out,
+body:not(:has(.dark-home)) .cols>*{
+  transition:transform .24s ease,border-color .24s ease,background .24s ease,box-shadow .24s ease;
+}
+body:not(:has(.dark-home)) .entry:hover,
+body:not(:has(.dark-home)) .cols a.cell:hover{
+  transform:translateY(-2px);border-color:rgba(211,176,139,.38)!important;
+  box-shadow:0 18px 42px rgba(0,0,0,.22);
+}
+body:not(:has(.dark-home)) .row{padding:1.45rem 1.2rem;margin:.5rem 0;border-radius:8px;transition:background .2s,border-color .2s}
+body:not(:has(.dark-home)) .row:hover{background:rgba(70,47,33,.58)!important;border-color:rgba(211,176,139,.34)!important}
+body:not(:has(.dark-home)) .row .id{letter-spacing:.035em}
+body:not(:has(.dark-home)) .cols{gap:.8rem!important;border:0!important}
+body:not(:has(.dark-home)) .cols>*{border:1px solid var(--hairline)!important;border-radius:9px;padding:clamp(1.1rem,2.4vw,1.65rem)!important}
+body:not(:has(.dark-home)) .cols h2,body:not(:has(.dark-home)) .cols h3{font-size:1.18rem;line-height:1.35}
+body:not(:has(.dark-home)) .stats{overflow:hidden;border-radius:9px}
+body:not(:has(.dark-home)) .stat{padding:clamp(1rem,2.4vw,1.6rem)}
+body:not(:has(.dark-home)) .stat b{font-size:clamp(2rem,4vw,2.8rem)}
+body:not(:has(.dark-home)) .btn{min-height:44px;padding:.85rem 1.25rem;transition:transform .2s,filter .2s,box-shadow .2s}
+body:not(:has(.dark-home)) .btn:hover{transform:translateY(-2px);box-shadow:0 9px 22px rgba(0,0,0,.22)}
+body:not(:has(.dark-home)) button:not(:disabled){cursor:pointer}
+body:not(:has(.dark-home)) button:disabled{opacity:.48;cursor:not-allowed}
+body:not(:has(.dark-home)) input,body:not(:has(.dark-home)) select,body:not(:has(.dark-home)) textarea{min-height:44px;padding:.7rem .8rem}
+body:not(:has(.dark-home)) textarea{min-height:130px;resize:vertical}
+body:not(:has(.dark-home)) label{display:block;margin:.65rem 0 .3rem;color:#d7c5b1;font-size:.88rem}
+body:not(:has(.dark-home)) table.data{display:block;max-width:100%;overflow-x:auto;border-radius:8px}
+body:not(:has(.dark-home)) .toc{scrollbar-width:thin;scrollbar-color:rgba(199,167,122,.45) transparent}
+body:not(:has(.dark-home)) .toc a{border-radius:4px;transition:background .2s,color .2s}
+body:not(:has(.dark-home)) .site-footer{padding:clamp(2.5rem,5vw,4rem) var(--content-gutter);gap:1.5rem}
+body:not(:has(.dark-home)) .site-footer a{transition:color .2s}
+body:not(:has(.dark-home)) .site-footer a:hover{color:#fff1df!important}
+body:not(:has(.dark-home)) :target{scroll-margin-top:96px}
+body:not(:has(.dark-home)) ::selection{background:rgba(199,167,122,.38);color:#fffaf1}
+@media(max-width:960px){
+ body:not(:has(.dark-home)) .site-header{min-height:64px}
+ body:not(:has(.dark-home)) .menu-btn{min-height:42px;border-radius:5px}
+ body:not(:has(.dark-home)) .nav{padding:1rem var(--content-gutter) 1.25rem}
+ body:not(:has(.dark-home)) .nav a{padding:.85rem .2rem}
+ body:not(:has(.dark-home)) .hsearch{display:flex;width:100%;gap:.45rem}
+ body:not(:has(.dark-home)) .hsearch input{min-width:0;border:1px solid var(--hairline);border-radius:5px}
+ body:not(:has(.dark-home)) .hsearch button{border-radius:5px}
+}
+@media(max-width:700px){
+ body:not(:has(.dark-home)) .pagehead{padding-top:2.6rem}
+ body:not(:has(.dark-home)) .pagehead h1{font-size:clamp(2.2rem,10vw,3.4rem)}
+ body:not(:has(.dark-home)) .row{grid-template-columns:1fr;gap:.35rem;padding:1.1rem;margin:.55rem 0}
+ body:not(:has(.dark-home)) .news li{grid-template-columns:1fr;gap:.25rem}
+ body:not(:has(.dark-home)) .rec{grid-template-columns:1fr}
+ body:not(:has(.dark-home)) .toc{position:relative;top:auto;max-height:240px}
+ body:not(:has(.dark-home)) .rail{grid-template-columns:1fr}
+ body:not(:has(.dark-home)) .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body:not(:has(.dark-home)) .stat{border-bottom:1px solid var(--hairline)}
+ body:not(:has(.dark-home)) .site-footer{flex-direction:column;align-items:flex-start}
+}
+@media(prefers-reduced-motion:reduce){
+ body:not(:has(.dark-home)) *,body:not(:has(.dark-home)) *:before,body:not(:has(.dark-home)) *:after{
+  scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;
+ }
+}
