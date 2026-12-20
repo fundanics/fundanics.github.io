@@ -32,7 +32,7 @@
   function recordRow(record, root, headingLevel) {
     var heading = headingLevel === 2 ? 'h2' : 'h3';
     var domains = (record.domains || []).map(function (domain) {
-      return '<a class="tag" href="' + localPath('domains/' + domain.slug + '/', root) + '">' +
+      return '<a class="tag" href="' + localPath('domains/' + domain.slug + '/', domainsRoot) + '">' +
         esc(domain.name) + '</a>';
     }).join('');
     return '<article class="row"><div class="id">' + esc(record.record_code) + '<br>' +
@@ -84,10 +84,10 @@
 
   var investigations = document.querySelector('[data-db-list="investigations"]');
   if (investigations) {
-    var root = investigations.getAttribute('data-db-root') || '../';
+    var investigationsRoot = investigations.getAttribute('data-db-root') || '../';
     DB.loadCatalogue().then(function (records) {
       investigations.innerHTML = records.map(function (record) {
-        return recordRow(record, root, 2);
+        return recordRow(record, investigationsRoot, 2);
       }).join('') || '<p class="empty">No research records have been added yet.</p>';
       investigations.setAttribute('data-db-state', 'live');
     }).catch(function () {
@@ -97,9 +97,9 @@
 
   var publications = document.querySelector('[data-db-list="publications"]');
   if (publications) {
-    var root = publications.getAttribute('data-db-root') || '../';
+    var publicationsRoot = publications.getAttribute('data-db-root') || '../';
     DB.loadCatalogue().then(function (records) {
-      publications.innerHTML = publicationCards(records, root);
+      publications.innerHTML = publicationCards(records, publicationsRoot);
       publications.setAttribute('data-db-state', 'live');
     }).catch(function () {
       publications.setAttribute('data-db-state', 'fallback');
@@ -108,7 +108,7 @@
 
   var domainGrid = document.querySelector('[data-db-list="domains"]');
   if (domainGrid) {
-    var root = domainGrid.getAttribute('data-db-root') || '../';
+    var domainsRoot = domainGrid.getAttribute('data-db-root') || '../';
     Promise.all([DB.loadCatalogue(), DB.loadDomains()]).then(function (result) {
       var records = result[0], domains = result[1];
       domainGrid.innerHTML = domains.map(function (domain) {
@@ -128,13 +128,13 @@
 
   document.querySelectorAll('[data-db-domain]').forEach(function (list) {
     var slug = list.getAttribute('data-db-domain');
-    var root = list.getAttribute('data-db-root') || '../../';
+    var domainRoot = list.getAttribute('data-db-root') || '../../';
     DB.loadCatalogue().then(function (records) {
       var matches = records.filter(function (record) {
         return (record.domains || []).some(function (domain) { return domain.slug === slug; });
       });
       list.innerHTML = matches.length ? matches.map(function (record) {
-        return recordRow(record, root, 3);
+        return recordRow(record, domainRoot, 3);
       }).join('') : '<p class="empty">No public FUNDANICS record is assigned to this domain yet.</p>';
       list.setAttribute('data-db-state', 'live');
     }).catch(function () {
