@@ -38,3 +38,20 @@ The research page re-renders its list from `data/research.json` in the browser, 
 
 ## Adding a research record
 Add an object to `RECORDS` in `tools/content.mjs` (copy FAME as a minimal template), run `node tools/build.mjs`, then `python3 tools/test.py`. Leave unwritten fields out of `sections`: the page will show "not yet developed". Update `status` only when the evidence supports it.
+
+
+## Cloudflare Pages and live research database
+
+Production hosting is Cloudflare Pages at **https://fundanics.pages.dev/**. The project is connected to this repository's `main` branch and rebuilds with:
+
+```bash
+node tools/build.mjs
+```
+
+The public site reads its catalogue from the Supabase view `public.public_research_catalogue` using the project's publishable key. This key is intentionally public and is restricted by PostgreSQL Row Level Security. Do not place a Supabase secret/service-role key in site assets, GitHub, or browser JavaScript.
+
+The live catalogue powers the Research Repository, Investigations, Publications, Domains and individual domain/record metadata. Pre-rendered HTML and `data/research.json` remain as an offline fallback. Research PDFs remain hosted with the static site; Supabase Storage is not used for the current catalogue.
+
+Database project: `yxwvtwioyefnvopwbpfk` (Mumbai region, Free plan). Schema changes should be applied as reviewed Supabase migrations. Keep RLS enabled for every table in exposed schemas, and test public access as the `anon` role after changes.
+
+The GitHub Pages URL is retained only as a fallback until the production domain migration is fully complete.
