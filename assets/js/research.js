@@ -102,7 +102,10 @@
 
   if (window.FUNDANICS_DB && typeof window.FUNDANICS_DB.loadCatalogue === 'function') {
     window.FUNDANICS_DB.loadCatalogue().then(function (records) {
-      render(records.map(fromDatabase), 'database');
+      var paperRecords = records.filter(function (record) {
+        return (record.papers || []).some(function (paper) { return paper.repository_path || paper.public_url; });
+      });
+      render(paperRecords.map(fromDatabase), 'database');
     }).catch(loadStaticFallback);
   } else {
     loadStaticFallback();
