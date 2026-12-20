@@ -46,7 +46,9 @@ jobs:
           docker info >/dev/null
 
       - name: Install Supabase CLI
-        run: npm install --global supabase
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
 
       - name: Export application database
         shell: bash
@@ -55,7 +57,7 @@ jobs:
           mkdir -p backup/database backup/storage
           supabase db dump --db-url "$SUPABASE_DB_URL" -f backup/database/roles.sql --role-only
           supabase db dump --db-url "$SUPABASE_DB_URL" -f backup/database/schema.sql
-          supabase db dump --db-url "$SUPABASE_DB_URL" -f backup/database/data.sql --use-copy --data-only
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f backup/database/data.sql --use-copy --data-only -x "storage.buckets_vectors" -x "storage.vector_indexes"
 
       - name: Export private research PDFs
         run: node scripts/backup-storage.mjs backup/storage/research-papers
