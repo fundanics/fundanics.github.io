@@ -117,3 +117,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .login-card #admin-password{margin-bottom:.1rem}
 .login-card .secondary-button{width:100%;margin-top:.6rem}
 .session-box{flex-wrap:wrap}
+
+/* Mandatory administrator TOTP verification */
+.mfa-qr{display:block;width:190px;height:190px;max-width:100%;margin:1rem auto;padding:10px;border-radius:8px;background:#fff;object-fit:contain}
+.mfa-instruction{margin:1rem 0 .45rem;color:#aab7c8;font-size:.76rem;line-height:1.65}
+.mfa-secret{display:block;overflow-wrap:anywhere;padding:.8rem;border:1px solid rgba(164,185,213,.2);border-radius:7px;background:#080e17;color:#dce8f8;font-size:.82rem;letter-spacing:.06em}
+#mfa-code{margin:.6rem 0 1rem;text-align:center;font-size:1.35rem;letter-spacing:.35em;font-weight:650}
+.mfa-warning{display:block;margin-top:1.1rem;color:#8493a7;font-size:.66rem;line-height:1.6}
+.mfa-card .secondary-button{width:100%;margin-top:.6rem}
