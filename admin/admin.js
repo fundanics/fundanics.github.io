@@ -461,6 +461,10 @@
     byId('paper-path').value = paper.repository_path || '';
     byId('paper-url').value = paper.public_url || '';
     byId('paper-mime').value = paper.mime_type || 'application/pdf';
+    byId('paper-upload').value = '';
+    byId('paper-storage-status').textContent = paper.storage_path
+      ? 'Stored privately in Supabase Storage: ' + paper.storage_path
+      : (paper.repository_path ? 'Using existing repository-hosted PDF.' : 'No PDF uploaded to private storage yet.');
 
     var publication = (relations[3].data || [])[0] || {};
     byId('publication-platform').value = publication.platform || '';
@@ -518,7 +522,8 @@
   }
 
   function hasPaperData() {
-    return ['paper-title','paper-filename','paper-path','paper-url'].some(function (id) { return value(id); });
+    return ['paper-title','paper-filename','paper-path','paper-url'].some(function (id) { return value(id); }) ||
+      Boolean(byId('paper-upload') && byId('paper-upload').files && byId('paper-upload').files.length);
   }
 
   async function saveRecord(makePublic) {
@@ -604,29 +609,87 @@
   }
 
   async function savePaper(recordId) {
-    var existing = await supabaseClient.from('papers').select('id,is_primary').eq('record_id', recordId);
+    var existing = await supabaseClient.from('papers')
+      .select('id,is_primary,storage_path')
+      .eq('record_id', recordId);
     if (existing.error) throw existing.error;
     var primary = (existing.data || []).find(function (item) { return item.is_primary; });
+    var pickedFile = byId('paper-upload').files && byId('paper-upload').files[0];
+    var previousStoragePath = primary && primary.storage_path ? primary.storage_path : null;
+
     if (!hasPaperData()) {
       if (primary) {
+        if (previousStoragePath) {
+          var oldRemoved = await supabaseClient.storage.from('research-papers').remove([previousStoragePath]);
+          if (oldRemoved.error) throw new Error('Could not remove the old stored PDF: ' + oldRemoved.error.message);
+        }
         var removed = await supabaseClient.from('papers').delete().eq('id', primary.id);
         if (removed.error) throw removed.error;
       }
       return;
     }
+
+    var newStoragePath = previousStoragePath;
+    var uploadedPath = null;
+    if (pickedFile) {
+      if (pickedFile.size > 52428800) {
+        throw new Error('PDF exceeds the 50 MB upload limit.');
+      }
+      if (pickedFile.type && pickedFile.type !== 'application/pdf') {
+        throw new Error('Only PDF documents can be uploaded.');
+      }
+      var signature = new Uint8Array(await pickedFile.slice(0, 5).arrayBuffer());
+      if (String.fromCharCode.apply(null, Array.from(signature)) !== '%PDF-') {
+        throw new Error('The selected file does not have a valid PDF signature.');
+      }
+      var recordForPath = records.find(function (item) { return item.id === recordId; });
+      var slugForPath = recordForPath ? recordForPath.slug : (value('record-slug') || slugify(value('record-title')));
+      if (!slugForPath || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slugForPath)) {
+        throw new Error('Save a valid record slug before uploading its PDF.');
+      }
+      if (!window.crypto || typeof window.crypto.randomUUID !== 'function') {
+        throw new Error('This browser does not support secure file identifiers. Update your browser and retry.');
+      }
+      uploadedPath = 'records/' + slugForPath + '/' + window.crypto.randomUUID() + '.pdf';
+      var uploadResult = await supabaseClient.storage.from('research-papers').upload(
+        uploadedPath,
+        pickedFile,
+        {cacheControl:'3600',contentType:'application/pdf',upsert:false}
+      );
+      if (uploadResult.error) {
+        throw new Error('PDF upload failed: ' + uploadResult.error.message + '. Check that the private research-papers bucket has been created.');
+      }
+      newStoragePath = uploadedPath;
+    }
+
     var paper = {
       record_id:recordId,
       title:value('paper-title') || value('record-full-title') || value('record-title'),
       version_label:value('paper-version') || value('record-version'),
-      file_name:value('paper-filename') || 'research-document.pdf',
+      file_name:pickedFile ? pickedFile.name : (value('paper-filename') || 'research-document.pdf'),
       repository_path:value('paper-path') || null,
       public_url:value('paper-url') || null,
-      mime_type:value('paper-mime') || 'application/pdf',
+      mime_type:pickedFile ? 'application/pdf' : (value('paper-mime') || 'application/pdf'),
+      storage_path:newStoragePath,
       is_primary:true
     };
     if (primary) paper.id = primary.id;
     var saved = await supabaseClient.from('papers').upsert(paper,{onConflict:'id'});
-    if (saved.error) throw saved.error;
+    if (saved.error) {
+      if (uploadedPath) await supabaseClient.storage.from('research-papers').remove([uploadedPath]);
+      throw saved.error;
+    }
+
+    if (previousStoragePath && newStoragePath !== previousStoragePath) {
+      var cleanup = await supabaseClient.storage.from('research-papers').remove([previousStoragePath]);
+      if (cleanup.error) {
+        byId('paper-storage-status').textContent = 'New PDF saved. Old file cleanup needs attention: ' + cleanup.error.message;
+      }
+    }
+    byId('paper-upload').value = '';
+    byId('paper-storage-status').textContent = newStoragePath
+      ? 'PDF saved privately in Supabase Storage: ' + newStoragePath
+      : 'Paper metadata saved. No private storage PDF is attached.';
   }
 
   async function savePublication(recordId) {
