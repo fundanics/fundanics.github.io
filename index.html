@@ -200,6 +200,71 @@ main,.site-footer{position:relative;z-index:2}
 .publication-index-mark:before,.publication-index-mark:after{content:"";position:absolute;inset:12px;border:1px solid rgba(211,176,139,.48);pointer-events:none}
 .publication-index-mark:after{inset:19px;border-color:rgba(211,176,139,.22)}
 @media(max-width:700px){.publication-index-feature{grid-template-columns:1fr;gap:25px}.publication-index-mark{width:155px}}
+
+/* Homepage finish: restrained motion, clearer hierarchy and resilient small-screen layout */
+html{scrollbar-color:rgba(199,167,122,.42) #1c1714}
+.site-header{padding-top:max(16px,env(safe-area-inset-top));transition:background .3s ease,box-shadow .3s ease}
+.brand{transition:opacity .2s ease}
+.brand:hover{opacity:.82}
+.nav a:not(.add-link){transition:color .2s ease,text-shadow .2s ease}
+.nav a:not(.add-link):after{content:"";position:absolute;left:0;right:100%;bottom:2px;height:1px;background:#c7a77a;transition:right .25s ease}
+.nav a:not(.add-link):hover:after,.nav a:not(.add-link).active:after{right:0}
+.hero-copy{max-width:610px}
+.hero h1{max-width:9.2ch;text-shadow:0 4px 30px rgba(0,0,0,.25)}
+.hero-lead{max-width:44ch}
+.action-primary,.action-quiet,.add-hypothesis-fab{ -webkit-tap-highlight-color:transparent}
+.action-primary:focus-visible,.action-quiet:focus-visible,.add-hypothesis-fab:focus-visible{outline:2px solid #f0d7b5;outline-offset:5px}
+.section{scroll-margin-top:80px}
+.research-entry,.method-step{transition:transform .35s cubic-bezier(.2,.8,.2,1),filter .35s ease}
+.research-entry:hover,.method-step:hover{filter:brightness(1.1)}
+.site-footer{padding-bottom:max(40px,env(safe-area-inset-bottom))}
+#worldCanvas{will-change:transform}
+@media(max-width:1100px){
+ .hero-copy{width:min(48%,560px);min-width:320px}
+ .nav{gap:clamp(10px,1.8vw,22px)}
+}
+@media(max-width:760px){
+ .site-header{padding:15px 20px}
+ .nav-toggle{display:block;position:relative;z-index:2;width:44px;height:44px;border:1px solid rgba(211,176,139,.25);border-radius:5px;background:rgba(28,20,15,.55)}
+ .nav{display:none;position:absolute;top:100%;left:12px;right:12px;padding:15px 20px 20px;flex-direction:column;align-items:stretch;gap:4px;background:rgba(27,19,14,.97);border:1px solid rgba(211,176,139,.2);box-shadow:0 20px 50px rgba(0,0,0,.4);backdrop-filter:blur(18px)}
+ .nav.open{display:flex}
+ .nav a{padding:12px 4px;border-bottom:1px solid rgba(211,176,139,.1)}
+ .nav .add-link{margin-top:8px;text-align:center;padding:14px}
+ .hero{min-height:100svh;padding:112px 24px 100px;align-items:center}
+ .hero:before{inset:0 8% 0 0;background:radial-gradient(ellipse at 25% 48%,rgba(24,16,12,.82),rgba(24,16,12,.58) 52%,transparent 92%)}
+ .hero-copy{width:min(100%,560px);min-width:0;margin-top:0}
+ .hero h1{font-size:clamp(54px,12vw,82px);max-width:8.7ch}
+ .hero-lead{max-width:38ch;font-size:15px;line-height:1.75}
+ .hero-meta{gap:10px 16px;font-size:8px}
+ .hero-actions{gap:15px;margin-top:25px}
+ .scene-hint{right:22px;bottom:22px;max-width:180px;font-size:8px}
+ .section{min-height:auto;padding:82px 24px}
+ .section-head{grid-template-columns:1fr;gap:18px;margin-bottom:35px}
+ .section-intro{max-width:56ch}
+ .research-list,.method-flow{grid-template-columns:1fr;gap:26px}
+ .research-entry{min-height:0;padding:8px 0 18px}
+ .publication-feature{grid-template-columns:1fr;gap:30px;text-align:center}
+ .publication-copy p{margin-inline:auto}
+ .publication-actions{justify-content:center}
+ .about-layout{grid-template-columns:1fr;gap:25px}
+ .contact-row{align-items:flex-start;flex-direction:column}
+ .site-footer{padding:28px 24px 34px}
+}
+@media(max-width:420px){
+ .brand{font-size:12px;letter-spacing:.2em}
+ .brand-seal{width:25px;height:25px}
+ .hero{padding-inline:20px}
+ .hero h1{font-size:clamp(49px,13vw,62px)}
+ .hero-meta{max-width:30ch;line-height:1.9}
+ .hero-actions{align-items:flex-start;flex-direction:column;gap:10px}
+ .action-primary{min-height:46px}
+ .add-hypothesis-fab{right:14px;bottom:14px;padding:11px 14px;font-size:8px}
+ .section{padding-inline:20px}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
 </style>
 </head>
 <body>
