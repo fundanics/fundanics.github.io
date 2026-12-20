@@ -28,7 +28,7 @@
         <input id="admin-email" type="email" value="thefundanics@gmail.com" readonly autocomplete="username">
         <button id="send-link" class="primary-button" type="button">Send secure sign-in link <span>↗</span></button>
         <p id="login-status" class="status-line" role="status" aria-live="polite">Only the designated mailbox is authorized.</p>
-        <p class="login-foot">Protected by Supabase Auth and PostgreSQL Row Level Security. Sign-in redirect: add <code>https://fundanics.pages.dev/admin/</code> in Supabase Authentication → URL Configuration.</p>
+        <div class="login-foot"> <b>First-time setup</b><ol><li>In Supabase Dashboard, open Authentication → Users and invite <code>thefundanics@gmail.com</code>.</li><li>In Authentication → URL Configuration, set Site URL to <code>https://fundanics.pages.dev</code> and add <code>https://fundanics.pages.dev/admin/</code> to Redirect URLs.</li><li>Accept the invitation, then return here and request a sign-in link.</li></ol><small>Only this confirmed mailbox is authorized. Protected by Supabase Auth and PostgreSQL Row Level Security.</small></div>
       </div>
     </section>
 
