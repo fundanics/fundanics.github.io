@@ -54,7 +54,7 @@
     return published.map(function (item) {
       var record = item.record, publication = item.publication;
       var author = (record.authors || []).map(function (person) {
-        return person.display_name || person.full_name;
+        return person.full_name || person.display_name;
       }).filter(Boolean).join(', ');
       var paper = (record.papers || []).find(function (file) { return file.is_primary; }) ||
         (record.papers || [])[0];
