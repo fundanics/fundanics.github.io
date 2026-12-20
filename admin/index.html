@@ -8,9 +8,9 @@
   <meta name="theme-color" content="#090d14">
   <title>Research Administration — FUNDANICS</title>
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./admin.css?v=20261220-admin6">
+  <link rel="stylesheet" href="./admin.css?v=20261220-admin7">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
-  <script defer src="./admin.js?v=20261220-admin10"></script>
+  <script defer src="./admin.js?v=20261220-admin11"></script>
 </head>
 <body>
   <main class="admin-shell">
@@ -199,7 +199,7 @@
           <div id="empty-editor" class="empty-editor"><span class="empty-icon">⌘</span><h3>Your research catalogue, under control.</h3><p>Select a record to edit its metadata and publication details, or create a new research record. Publishing updates the live database catalogue.</p></div>
         </section>
       </div>
-      <p class="dashboard-foot">Admin writes are protected by signed Supabase Auth sessions and database RLS. Never share a login link or browser session.</p>
+      <p class="dashboard-foot">Admin writes require a verified AAL2 session and PostgreSQL RLS. Record, paper, publication and taxonomy changes are logged in the restricted audit history. Never share a login link or browser session.</p>
     </section>
   </main>
 </body>
