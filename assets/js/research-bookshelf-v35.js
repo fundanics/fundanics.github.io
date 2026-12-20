@@ -10,6 +10,69 @@
     document.head.appendChild(bookStyles);
   }
 
+  // Add natural wood grain and visible joinery to the existing inline shelf SVG.
+  (function enhanceWoodwork(){
+    var svg=root.querySelector('.bookshelf-frame');
+    if(!svg||svg.getAttribute('data-wood-finish')==='v1')return;
+    var ns='http://www.w3.org/2000/svg';
+    var defs=svg.querySelector('defs');
+    if(!defs){defs=document.createElementNS(ns,'defs');svg.insertBefore(defs,svg.firstChild);}
+    var filter=document.createElementNS(ns,'filter');
+    filter.setAttribute('id','fundanics-woodgrain-v1');
+    filter.setAttribute('x','-5%');filter.setAttribute('y','-8%');
+    filter.setAttribute('width','110%');filter.setAttribute('height','116%');
+    var noise=document.createElementNS(ns,'feTurbulence');
+    noise.setAttribute('type','fractalNoise');noise.setAttribute('baseFrequency','.018 .15');
+    noise.setAttribute('numOctaves','2');noise.setAttribute('seed','17');noise.setAttribute('result','grain');
+    var mono=document.createElementNS(ns,'feColorMatrix');
+    mono.setAttribute('in','grain');mono.setAttribute('type','saturate');mono.setAttribute('values','0');mono.setAttribute('result','mono');
+    var alpha=document.createElementNS(ns,'feComponentTransfer');
+    alpha.setAttribute('in','mono');alpha.setAttribute('result','softgrain');
+    var fn=document.createElementNS(ns,'feFuncA');
+    fn.setAttribute('type','table');fn.setAttribute('tableValues','0 .16');alpha.appendChild(fn);
+    var blend=document.createElementNS(ns,'feBlend');
+    blend.setAttribute('in','SourceGraphic');blend.setAttribute('in2','softgrain');blend.setAttribute('mode','multiply');
+    filter.append(noise,mono,alpha,blend);defs.appendChild(filter);
+    Array.prototype.forEach.call(svg.querySelectorAll('g'),function(group){
+      var fill=group.getAttribute('fill')||'';
+      var stroke=group.getAttribute('stroke')||'';
+      if(fill.indexOf('shelf-walnut')>=0||stroke.indexOf('shelf-side')>=0){
+        group.setAttribute('filter','url(#fundanics-woodgrain-v1)');
+      }
+    });
+    var grain=document.createElementNS(ns,'g');
+    grain.setAttribute('fill','none');grain.setAttribute('stroke-linecap','round');
+    var grainPaths=[
+      'M62 148 Q205 118 340 119 T698 148','M75 156 Q245 130 385 130 T685 156',
+      'M43 294 Q190 263 330 264 T718 294','M55 303 Q230 276 376 276 T706 303',
+      'M41 440 Q185 410 330 410 T721 440','M55 449 Q230 423 385 423 T705 449',
+      'M55 586 Q215 556 360 558 T705 586','M82 595 Q235 570 380 570 T680 595',
+      'M145 680 Q380 667 615 680'
+    ];
+    grainPaths.forEach(function(d,i){
+      var p=document.createElementNS(ns,'path');p.setAttribute('d',d);
+      p.setAttribute('stroke',i%2?'#3c2419':'#f0c49b');
+      p.setAttribute('stroke-width',i%2?'1.1':'1.35');
+      p.setAttribute('opacity',i%2?'.19':'.24');grain.appendChild(p);
+    });
+    svg.appendChild(grain);
+    var dowels=document.createElementNS(ns,'g');
+    [[235,150],[380,121],[525,150],[235,296],[380,267],[525,296],
+     [235,442],[380,413],[525,442],[235,587],[380,559],[525,587]].forEach(function(pt){
+      var outer=document.createElementNS(ns,'ellipse');
+      outer.setAttribute('cx',pt[0]);outer.setAttribute('cy',pt[1]);
+      outer.setAttribute('rx','3.2');outer.setAttribute('ry','2.3');
+      outer.setAttribute('fill','#4a2d20');outer.setAttribute('stroke','#d5a078');
+      outer.setAttribute('stroke-width','.8');outer.setAttribute('opacity','.7');
+      var glint=document.createElementNS(ns,'circle');
+      glint.setAttribute('cx',pt[0]-.8);glint.setAttribute('cy',pt[1]-.8);
+      glint.setAttribute('r','.65');glint.setAttribute('fill','#f0c6a0');glint.setAttribute('opacity','.7');
+      dowels.append(outer,glint);
+    });
+    svg.appendChild(dowels);
+    svg.setAttribute('data-wood-finish','v1');
+  })();
+
   var pages=[
     {
       section:'RESEARCH RECORD · FND-2026-002',
