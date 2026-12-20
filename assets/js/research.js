@@ -26,7 +26,7 @@
       (record.papers || []).find(function (item) { return item.repository_path || item.public_url; });
     var publication = (record.publications || [])[0] || null;
     var authors = (record.authors || []).map(function (author) {
-      return author.display_name || author.full_name;
+      return author.full_name || author.display_name;
     }).filter(Boolean).join(', ');
     return {
       index: String(index + 1).padStart(2, '0'),
