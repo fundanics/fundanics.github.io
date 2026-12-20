@@ -123,8 +123,12 @@ const rowHtml = (r, rel, hl = 3) => `<article class="row"><div class="id">${r.id
     </div>
   </div>
 </section>`;
+  // Preserve the hand-authored research-library homepage. Generated subpages,
+  // sitemap and metadata are still rebuilt; only create a root page when absent.
+  if (!fs.existsSync(path.join(OUT, 'index.html'))) {
   write('index.html', layout({ title: 'FUNDANICS — Independent Scientific Research', desc: 'Independent scientific research exploring physics, matter, time, fields and emergent phenomena through theory, mathematical modelling and investigation.', depth: 0, page: '', body,
     ld: `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'ResearchOrganization', name: 'FUNDANICS', url: SITE, founder: { '@type': 'Person', name: 'Kratik Sharma' }, sameAs: [GH_ORG, GH_PERSONAL, OC_URL] })}</script>\n` }));
+  }
 }
 
 // ================= RESEARCH REPOSITORY =================
