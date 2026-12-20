@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#211813">
-<meta name="fundanics-build" content="3d-packed-blank-books-mobile-v11-20261220">
+<meta name="fundanics-build" content="3d-two-volume-shelf-v12-20261220">
 <title>FUNDANICS — Knowledge is built brick by brick</title>
 <meta name="description" content="FUNDANICS is an independent scientific research archive for theories, hypotheses, investigations and evidence-led work.">
 <style>
@@ -866,30 +866,11 @@ function createScene(T){
  const topBookHeight=mobileLayout?.78:.82;
  const topAllowedHalf=rx*Math.sqrt(Math.max(.12,1-Math.pow(Math.min(.96,(shelfLevels[0]+topBookHeight-springY)/archRise),2)))-.14;
  const shelfWidths=shelfLevels.map((y,row)=>row===0?Math.min(shelfBaseWidth,topAllowedHalf*2):shelfBaseWidth);
- sceneState.slots=[];
- const horizontalStacks=[];
- for(let row=0;row<shelfLevels.length;row++){
-  const rowWidth=shelfWidths[row],left=cx-rowWidth*.45,right=cx+rowWidth*.45;
-  const reservedVolume=row===1?{left:cx-.30,right:cx+.30,kind:'fadh'}:row===3?{left:cx-.30,right:cx+.30,kind:'index'}:null;
-  const stackCenter=row===0?cx+rowWidth*.28:row===2?cx-rowWidth*.28:null;
-  const stackHalf=mobileLayout?.43:.55;
-  const gaps=[reservedVolume,stackCenter===null?null:{left:stackCenter-stackHalf,right:stackCenter+stackHalf,kind:'stack'}].filter(Boolean);
-  if(stackCenter!==null)horizontalStacks.push({x:stackCenter,y:shelfLevels[row],row});
-  let cursor=left,col=0;
-  while(cursor<right-.14){
-   const activeGap=gaps.find(g=>cursor>=g.left&&cursor<g.right);
-   if(activeGap){cursor=activeGap.right+.018;continue;}
-   const widths=[.19,.21,.23,.25,.27,.29];
-   let width=widths[Math.floor(rnd()*widths.length)];
-   const nextGap=gaps.filter(g=>g.left>cursor).sort((a,b)=>a.left-b.left)[0];
-   if(nextGap&&cursor+width>nextGap.left)width=nextGap.left-cursor;
-   width=Math.min(width,right-cursor);
-   if(width<.15){cursor=nextGap?nextGap.right+.018:right;continue;}
-   sceneState.slots.push({row,col:col++,x:cursor+width/2,y:shelfLevels[row],used:false,reserved:false,recordId:null,width});
-   cursor+=width+.012;
-  }
-  if(reservedVolume)sceneState.slots.push({row,col:99,x:cx,y:shelfLevels[row],used:true,reserved:true,reserveKind:reservedVolume.kind,recordId:null,width:.56});
- }
+ // The display shelf has exactly two reserved volumes and no decorative book positions.
+ sceneState.slots=[
+  {row:1,col:4,x:cx,y:shelfLevels[1],used:true,reserved:true,reserveKind:'fadh',recordId:FADH.id,width:.42},
+  {row:3,col:4,x:cx,y:shelfLevels[3],used:true,reserved:true,reserveKind:'index',recordId:INDEX_VOLUME.id,width:.40}
+ ];
  const flatShelfGeoByRow=shelfWidths.map(width=>flatBoardGeometry(width,.25,shelfDepth,.075));
  shelfLevels.forEach((y,index)=>{
   const width=shelfWidths[index],board=new T.Mesh(flatShelfGeoByRow[index],woodMat);
@@ -939,50 +920,10 @@ function createScene(T){
   g.traverse(o=>{if(o.isMesh){o.castShadow=record.kind!=='prop'||idx%5===0;o.receiveShadow=record.kind!=='prop';o.userData.bookGroup=g;if(record.kind!=='prop')sceneState.interactive.push(o);}});
   scene.add(g);sceneState.books.push(g);return g;
  }
- // Decorative books are blank, closely packed, and slightly tilted as if handled over time.
- const leanPattern=[-.18,.04,.13,-.07,.23,-.11,.06,.16,-.03];let propIndex=0;
- const propSlots=sceneState.slots.filter(slot=>!slot.reserved).sort((a,b)=>a.row-b.row||a.x-b.x);
- propSlots.forEach(slot=>{
-  const row=slot.row,topHeights=[.62,.66,.70,.72],bodyHeights=[.74,.80,.88,.94,1.00,1.06];
-  const prop={title:'',id:'ARCHIVE PROP',kind:'prop',
-   _height:row===0?topHeights[Math.floor(rnd()*topHeights.length)]:bodyHeights[Math.floor(rnd()*bodyHeights.length)],
-   _thickness:slot.width,_color:shelfPalette[propIndex%shelfPalette.length],
-   _lean:leanPattern[(propIndex+row*2)%leanPattern.length]};
-  const book=makeShelfBook(prop,slot.x,slot.y,propIndex++,slot);
-  book.userData.baseY=book.position.y;
- });
- function makeHorizontalStack(x,y,index){
-  const pile=new T.Group(),stackWidth=mobileLayout?.72:.92,depth=.48;
-  for(let layer=0;layer<3;layer++){
-   const width=stackWidth-rnd()*.10,book=new T.Group(),color=shelfPalette[(index+layer*2)%shelfPalette.length],leather=getShelfLeather(color);
-   const pages=new T.Mesh(new T.BoxGeometry(width-.055,.062,depth-.045),shelfPageMat);pages.position.y=0;book.add(pages);
-   const top=new T.Mesh(new T.BoxGeometry(width,.018,depth),leather);top.position.y=.041;book.add(top);
-   const bottom=new T.Mesh(new T.BoxGeometry(width,.018,depth),leather);bottom.position.y=-.041;book.add(bottom);
-   const frontEdge=new T.Mesh(new T.BoxGeometry(width-.045,.012,.018),leather);frontEdge.position.set(0,0,depth/2+.004);book.add(frontEdge);
-   book.position.set((layer-1)*.025,layer*.095,0);book.rotation.z=(rnd()-.5)*.025;
-   book.traverse(o=>{if(o.isMesh){o.castShadow=layer===2;o.receiveShadow=false;}});
-   pile.add(book);
-  }
-  pile.position.set(x,y+.055,-.73);pile.rotation.y=(rnd()-.5)*.035;scene.add(pile);
- }
- horizontalStacks.forEach((stack,index)=>makeHorizontalStack(stack.x,stack.y,index));
- 
- // The middle volume shelf carries FADH. The bottom centre remains reserved for the lectern.
+  // The middle shelf carries the sole FADH volume.
  const fadhSlot=sceneState.slots.find(slot=>slot.reserved&&slot.reserveKind==='fadh');fadhSlot.used=true;fadhSlot.recordId=FADH.id;
  const fadhBook=makeShelfBook(FADH,fadhSlot.x,fadhSlot.y,90,fadhSlot);fadhBook.userData.record=FADH;
- uploaded.forEach((record,index)=>{
-  if(!record.bindingColor)record.bindingColor=[0x20394a,0x54382d,0x344436,0x593b2e,0x41404b,0x765239][index%6];
-  const slot=sceneState.slots.find(s=>!s.used);
-  if(slot){slot.used=true;slot.recordId=record.id;makeShelfBook(record,slot.x,slot.y,100+index,slot);}
- });
- try{localStorage.setItem(STORAGE_KEY,JSON.stringify(uploaded));}catch(e){console.warn('Could not persist binding-colour migration',e);}
- sceneState.addBook=record=>{
-  const slot=sceneState.slots.find(s=>!s.used);
-  if(!slot){showToast('The physical shelf is full. Remove a user volume before adding another.');return false;}
-  if(!record.bindingColor)record.bindingColor=[0x20394a,0x54382d,0x344436,0x593b2e,0x41404b,0x765239][uploaded.indexOf(record)%6]||0x54382d;
-  slot.used=true;slot.recordId=record.id;const group=makeShelfBook(record,slot.x,slot.y,100+uploaded.indexOf(record),slot);
-  return group;
- };
+ sceneState.addBook=record=>{showToast('This display shelf is reserved for FADH and INDEX.');return false;};
  sceneState.removeBook=id=>{
   const group=sceneState.books.find(g=>g.userData.record&&g.userData.record.id===id);
   if(!group)return false;
