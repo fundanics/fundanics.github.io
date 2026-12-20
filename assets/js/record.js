@@ -123,8 +123,11 @@
       byId('record-papers').innerHTML=papers.map(function(paper){
         var links=[];
         var local=paper.repository_path?safeLocal(paper.repository_path):null;
+        var signed=paper.storage_signed_url?safeExternal(paper.storage_signed_url):null;
         var external=paper.public_url?safeExternal(paper.public_url):null;
-        if(local)links.push('<a class="live-link" href="'+local+'">Read paper ↗</a>');
+        if(signed)links.push('<a class="live-link" href="'+esc(signed)+'" target="_blank" rel="noopener noreferrer">Read research PDF ↗</a>');
+        else if(local)links.push('<a class="live-link" href="'+local+'">Read paper ↗</a>');
+        else if(paper.storage_path)links.push('<span class="live-link" aria-disabled="true">PDF temporarily unavailable</span>');
         if(external)links.push('<a class="live-link" href="'+esc(external)+'" target="_blank" rel="noopener noreferrer">External PDF ↗</a>');
         return '<div class="live-publication"><h3>'+esc(paper.title||paper.file_name||'Research document')+'</h3><p>Version '+esc(paper.version_label||record.version_label||'—')+'</p>'+linkRow(links)+'</div>';
       }).join('');
@@ -173,6 +176,26 @@
     var record=records.find(function(item){return item.slug===slug;});
     if(!record)throw new Error('This record is not public or does not exist.');
     var references=await window.FUNDANICS_DB.loadReferences(record.id);
+    if (window.supabase && typeof window.supabase.createClient === 'function') {
+      var storageClient = window.supabase.createClient(
+        'https://yxwvtwioyefnvopwbpfk.supabase.co',
+        'sb_publishable_Do2JGEPIuguOniR6CA3twg_CFuBIgUT',
+        {auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}}
+      );
+      await Promise.all((record.papers || []).map(async function(paper){
+        if (!paper.storage_path) return;
+        try {
+          var signed = await storageClient.storage.from('research-papers')
+            .createSignedUrl(paper.storage_path, 3600);
+          if (signed.error) throw signed.error;
+          if (signed.data && signed.data.signedUrl) {
+            paper.storage_signed_url = new URL(signed.data.signedUrl, 'https://yxwvtwioyefnvopwbpfk.supabase.co').href;
+          }
+        } catch (error) {
+          paper.storage_link_error = error.message || 'Could not create signed download link';
+        }
+      }));
+    }
     render(record,references);
   }
 
