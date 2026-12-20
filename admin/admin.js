@@ -203,8 +203,8 @@
   }
 
   async function verifyMfaCode() {
-    var code = byId('mfa-code').value.replace(/\\s/g,'');
-    if (!/^\\d{6}$/.test(code)) {
+    var code = byId('mfa-code').value.replace(/\s/g,'');
+    if (!/^\d{6}$/.test(code)) {
       setStatus('mfa-status','Enter the six-digit code shown by your authenticator app.','error');
       return;
     }
