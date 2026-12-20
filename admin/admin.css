@@ -153,3 +153,82 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .backup-card small{display:block;margin-top:.55rem;color:#8493a6;font-size:.62rem;line-height:1.5}
 @media(max-width:1080px){.operations-grid{grid-template-columns:1fr 1fr}.backup-card{grid-column:1/-1}}
 @media(max-width:680px){.operations-grid{grid-template-columns:1fr}.backup-card{grid-column:auto}}
+
+
+
+/* FUNDANICS CONTROL ROOM — warm brick, espresso and brass palette. */
+:root{
+  color-scheme:dark;
+  --bg:#1c1714;--panel:#2b1f18;--panel-2:#39271d;
+  --line:rgba(211,176,139,.2);--text:#f3e9dc;--muted:#aa9681;--soft:#d2c1af;
+  --accent:#d3a47d;--blue:#8d4934;--green:#8fc59a;--amber:#e3bd70;--red:#e39a8e;
+}
+html{background:#1c1714!important}
+body{
+  background:
+    radial-gradient(ellipse at 52% 0%,rgba(141,73,52,.23),transparent 56%),
+    repeating-linear-gradient(0deg,transparent 0 20px,rgba(18,12,9,.28) 20px 22px,transparent 22px 24px),
+    #211813!important;color:var(--text)!important;
+}
+.topbar{border-color:var(--line)}
+.brand{color:#f5ecdf}
+.brand-mark{border-color:rgba(211,176,139,.38);color:#e3c7a4;background:rgba(141,73,52,.13)}
+.topbar-meta,.dashboard-subtitle,.login-foot,.dashboard-foot{color:var(--muted)}
+.topbar-meta a,.backup-card a{color:#e0bd98}
+.eyebrow{color:#c39169}
+.login-card{
+  border-color:var(--line);border-radius:8px;
+  background:linear-gradient(145deg,rgba(57,38,27,.97),rgba(29,20,15,.99));
+  box-shadow:0 28px 90px rgba(0,0,0,.35);
+}
+.login-card h1,.dashboard-head h1{color:#f2e7d8}
+.login-card h1 em,.dashboard-head h1 em{color:#d3a47d}
+.login-copy{color:#d2c1af}
+.login-card label,.field label{color:#d7c4ae}
+input,textarea,select{
+  border-color:rgba(211,176,139,.25)!important;border-radius:5px!important;
+  background:rgba(23,16,12,.88)!important;color:#f3e9dc!important;
+}
+input[readonly]{color:#d2c1af!important;background:rgba(38,27,20,.88)!important}
+input:focus,textarea:focus,select:focus{border-color:#d3a47d!important;box-shadow:0 0 0 3px rgba(211,164,125,.14)!important}
+input::placeholder,textarea::placeholder{color:#9d8874}
+.primary-button{
+  border:1px solid rgba(232,194,158,.42);background:linear-gradient(145deg,#b97b53,#81482f);color:#fff1df;
+}
+.primary-button:hover:not(:disabled){background:linear-gradient(145deg,#c98a61,#965639);color:#fff8ee}
+.secondary-button,.quiet-button{
+  border-color:rgba(211,176,139,.28);background:rgba(199,167,122,.06);color:#ead6bd;
+}
+.secondary-button:hover:not(:disabled),.quiet-button:hover:not(:disabled){background:rgba(141,73,52,.22);border-color:rgba(211,176,139,.42)}
+.add-button{border-color:rgba(211,176,139,.35);background:rgba(141,73,52,.2);color:#e3c7a4}
+.metric{border-color:var(--line);background:linear-gradient(145deg,rgba(57,38,27,.92),rgba(35,25,19,.96))}
+.metric span{color:var(--muted)}.metric b{color:#f2e7d8}
+.session-box,.workspace,.record-sidebar{
+  border-color:var(--line);background:rgba(35,25,19,.88);
+}
+.record-sidebar{background:rgba(43,31,24,.88)}
+.record-item:hover{background:rgba(199,167,122,.07)}
+.record-item[aria-current=true]{border-color:rgba(211,164,125,.38);background:rgba(141,73,52,.2)}
+.record-item .record-code,.section-heading>span{color:#c39169}
+.record-item .record-title{color:#f3e9dc}
+.record-item .record-meta,.field-help,.field-note,.section-heading small,.sidebar-footer{color:#a8927f}
+.state-pill{border-color:rgba(211,176,139,.23);color:#d2c1af}
+.state-pill.public{border-color:rgba(143,197,154,.34);color:#a8d4ad}
+.state-pill.draft{border-color:rgba(227,189,112,.34);color:#e3bd70}
+.editor-head,.form-section,.sidebar-footer{border-color:var(--line)}
+.section-heading h3,.sidebar-head h2,.editor-head h2{color:#f2e7d8}
+.editor-status{color:#d2c1af}
+.visibility-toggle{border-color:rgba(143,197,154,.24);background:rgba(65,111,69,.12)}
+.visibility-toggle b{color:#c8e1c9}.visibility-toggle small{color:#a2c0a4}
+.empty-icon{border-color:var(--line);color:#d3a47d}
+.empty-editor h3{color:#f2e7d8}
+.empty-editor p,.muted{color:#aa9681}
+.ops-panel,.operations-panel,.audit-card,.backup-card,.health-card{
+  border-color:var(--line);background:linear-gradient(145deg,rgba(57,38,27,.92),rgba(35,25,19,.96));
+}
+.audit-event{border-left-color:rgba(211,164,125,.55);background:rgba(199,167,122,.045)}
+.ops-empty,.backup-card p,.backup-card small{color:#b6a18c}
+.backup-card code{border-color:var(--line);background:rgba(18,13,10,.62);color:#eadbc9}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:2px solid #d3a47d;outline-offset:3px;
+}
