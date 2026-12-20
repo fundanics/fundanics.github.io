@@ -3,6 +3,15 @@
   var root=document.getElementById('research-book');
   if(!root)return;
 
+  // Self-load the dedicated book stylesheet so older cached homepage HTML still renders the reader correctly.
+  if(!document.querySelector('link[data-fundanics-book-styles]')){
+    var bookStyles=document.createElement('link');
+    bookStyles.rel='stylesheet';
+    bookStyles.href='./assets/css/research-book.css?v=fundanics-research-book-v30-20261220';
+    bookStyles.setAttribute('data-fundanics-book-styles','1');
+    document.head.appendChild(bookStyles);
+  }
+
   var pages=[
     {
       section:'RESEARCH RECORD · FND-2026-002',
