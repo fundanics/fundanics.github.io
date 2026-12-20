@@ -612,7 +612,7 @@ function curvedPageGeometry(side,bothFaces=false){
    // Slightly crowned paper with a lifted gutter and softly eased fore-edge.
    const z=.045+.09*Math.sin(Math.PI*u)+.018*Math.sin(Math.PI*v);
    const y=(v-.5)*h*(1-.018*u);
-   positions.push(x,y,z);uv.push(side==='left'?1-u:u,v);
+   positions.push(x,y,z);uv.push(side==='left'?1-u:u,1-v);
   }
  }
  const frontIndices=[];
