@@ -10,10 +10,10 @@
 <meta name="theme-color" content="#080a0e">
 <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./assets/css/style.css?v=fundanics-shelf-31-final">
-<link rel="stylesheet" href="./assets/css/research-bookshelf-v36.css">
+<link rel="stylesheet" href="./assets/css/research-bookshelf-v37.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ResearchOrganization","name":"FUNDANICS","url":"https://fundanics.pages.dev/","founder":{"@type":"Person","name":"Kratik Sharma"},"sameAs":["https://github.com/fundanics","https://github.com/ontologicalcipher","https://ontologicalcipher.github.io/"]}</script>
 </head>
-<body data-fundanics-build="2026-12-20-v36">
+<body data-fundanics-build="2026-12-20-v37">
 <a class="skip" href="#main">Skip to main content</a>
 <header class="site-header"><div class="wrap hbar">
 <a class="brand" href="./">FUNDANICS</a>
@@ -38,193 +38,25 @@
           <p class="library-interaction-note" id="library-db-status" role="status" aria-live="polite">RESEARCH CATALOGUE · CONNECTING</p>
         </div>
 
-        <div class="book-shelf" id="book-shelf" aria-label="FUNDANICS research bookshelf">
+        <div class="book-shelf" id="book-shelf" aria-label="Interactive three-dimensional FUNDANICS research library">
           <div class="shelf-heading">
             <span>THE RESEARCH LIBRARY</span>
-            <span>01 PUBLISHED VOLUME</span>
+            <span id="bookshelf-volume-count">PUBLIC RESEARCH VOLUMES</span>
           </div>
-          <div class="bookshelf-wall">
-            <svg class="bookshelf-frame bookshelf-frame--real" viewBox="0 0 760 720" role="img" aria-label="A handcrafted curved walnut bookshelf with five shelves and five vertical supports">
-  <defs>
-    <linearGradient id="walnut-face" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#d3a17b"/>
-      <stop offset=".08" stop-color="#b87c56"/>
-      <stop offset=".28" stop-color="#9c6545"/>
-      <stop offset=".68" stop-color="#784a34"/>
-      <stop offset="1" stop-color="#553326"/>
-    </linearGradient>
-    <linearGradient id="walnut-side" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#3e261d"/>
-      <stop offset=".18" stop-color="#6b402d"/>
-      <stop offset=".48" stop-color="#ad7650"/>
-      <stop offset=".7" stop-color="#865136"/>
-      <stop offset="1" stop-color="#42291f"/>
-    </linearGradient>
-    <linearGradient id="walnut-top" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#d6a27b"/>
-      <stop offset=".35" stop-color="#b77a54"/>
-      <stop offset="1" stop-color="#824d35"/>
-    </linearGradient>
-    <linearGradient id="support-wood" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#593626"/>
-      <stop offset=".2" stop-color="#8b5639"/>
-      <stop offset=".42" stop-color="#bd835b"/>
-      <stop offset=".58" stop-color="#a66b49"/>
-      <stop offset=".82" stop-color="#75452f"/>
-      <stop offset="1" stop-color="#42291f"/>
-    </linearGradient>
-    <filter id="furniture-shadow" x="-25%" y="-25%" width="150%" height="165%">
-      <feGaussianBlur stdDeviation="8"/>
-    </filter>
-    <filter id="timber-texture" x="-4%" y="-4%" width="108%" height="108%">
-      <feTurbulence type="fractalNoise" baseFrequency=".018 .14" numOctaves="2" seed="19" result="grain"/>
-      <feColorMatrix in="grain" type="saturate" values="0" result="mono"/>
-      <feComponentTransfer in="mono" result="soft-grain">
-        <feFuncA type="table" tableValues="0 .17"/>
-      </feComponentTransfer>
-      <feBlend in="SourceGraphic" in2="soft-grain" mode="multiply"/>
-    </filter>
-    <filter id="soft-contact" x="-60%" y="-100%" width="220%" height="300%">
-      <feGaussianBlur stdDeviation="7"/>
-    </filter>
-  </defs>
-
-  <!-- Broad wall shadow makes the unit read as a mounted piece of furniture. -->
-  <g opacity=".44" fill="#000" filter="url(#furniture-shadow)" transform="translate(0 18)">
-    <path d="M40 143 Q380 74 720 143 L720 163 Q380 96 40 163Z"/>
-    <path d="M22 289 Q380 218 738 289 L738 310 Q380 241 22 310Z"/>
-    <path d="M18 435 Q380 365 742 435 L742 456 Q380 388 18 456Z"/>
-    <path d="M35 580 Q380 513 725 580 L725 601 Q380 534 35 601Z"/>
-    <path d="M113 674 Q380 657 647 674 L647 694 Q380 679 113 694Z"/>
-  </g>
-
-  <!-- Five solid timber uprights, with rounded edges and visible end grain. -->
-  <g fill="none" stroke="#241811" stroke-width="28" stroke-linecap="round" opacity=".48" transform="translate(3 7)" filter="url(#soft-contact)">
-    <path d="M94 56 C70 250 72 490 110 667"/>
-    <path d="M235 45 C220 250 220 480 238 681"/>
-    <path d="M380 43 C378 260 378 485 380 690"/>
-    <path d="M525 45 C540 250 540 480 522 681"/>
-    <path d="M666 56 C690 250 688 490 650 667"/>
-  </g>
-  <g fill="none" stroke="url(#support-wood)" stroke-width="22" stroke-linecap="round">
-    <path d="M94 56 C70 250 72 490 110 667"/>
-    <path d="M235 45 C220 250 220 480 238 681"/>
-    <path d="M380 43 C378 260 378 485 380 690"/>
-    <path d="M525 45 C540 250 540 480 522 681"/>
-    <path d="M666 56 C690 250 688 490 650 667"/>
-  </g>
-  <g fill="none" stroke="#e0b18b" stroke-width="2" opacity=".29">
-    <path d="M88 82 C73 280 79 475 105 645"/>
-    <path d="M229 67 C219 285 223 486 235 656"/>
-    <path d="M375 66 C374 278 376 495 379 670"/>
-    <path d="M519 68 C536 284 532 484 525 657"/>
-    <path d="M660 83 C681 280 680 475 655 644"/>
-  </g>
-  <g fill="none" stroke="#42281e" stroke-width="1.5" opacity=".6">
-    <path d="M101 90 C82 275 85 468 115 643"/>
-    <path d="M242 70 C227 278 232 486 245 663"/>
-    <path d="M388 66 C387 275 388 492 388 674"/>
-    <path d="M531 70 C550 280 545 486 515 658"/>
-    <path d="M673 90 C692 275 688 468 645 643"/>
-  </g>
-
-  <!-- Each bowed shelf has a top plane, a thick rounded front fascia and a dark underside. -->
-  <g filter="url(#timber-texture)">
-    <g>
-      <path d="M40 137 Q380 68 720 137 L720 146 Q380 78 40 146Z" fill="url(#walnut-top)"/>
-      <path d="M40 146 Q380 78 720 146 L720 164 Q380 98 40 164Z" fill="url(#walnut-side)"/>
-      <path d="M42 145 Q380 78 718 145 L718 153 Q380 86 42 153Z" fill="url(#walnut-face)"/>
-      <path d="M46 139 Q380 71 714 139" fill="none" stroke="#f0c39b" stroke-width="2" opacity=".68"/>
-      <path d="M48 156 Q380 91 712 156" fill="none" stroke="#3b241b" stroke-width="2.4" opacity=".55"/>
-      <path d="M75 146 Q190 117 293 112 T510 120 T690 145" fill="none" stroke="#e8b58a" stroke-width="1.1" opacity=".32"/>
-      <path d="M90 151 Q205 124 318 123 T540 129 T676 151" fill="none" stroke="#3f261a" stroke-width="1.2" opacity=".24"/>
-    </g>
-    <g>
-      <path d="M22 283 Q380 212 738 283 L738 292 Q380 223 22 292Z" fill="url(#walnut-top)"/>
-      <path d="M22 292 Q380 223 738 292 L738 311 Q380 244 22 311Z" fill="url(#walnut-side)"/>
-      <path d="M24 291 Q380 223 736 291 L736 300 Q380 232 24 300Z" fill="url(#walnut-face)"/>
-      <path d="M28 285 Q380 216 732 285" fill="none" stroke="#f0c39b" stroke-width="2" opacity=".66"/>
-      <path d="M30 304 Q380 236 730 304" fill="none" stroke="#3b241b" stroke-width="2.4" opacity=".56"/>
-      <path d="M52 294 Q170 269 284 258 T510 269 T711 294" fill="none" stroke="#e8b58a" stroke-width="1.1" opacity=".3"/>
-      <path d="M74 301 Q210 273 342 272 T580 282 T692 301" fill="none" stroke="#3f261a" stroke-width="1.2" opacity=".24"/>
-    </g>
-    <g>
-      <path d="M18 429 Q380 359 742 429 L742 439 Q380 369 18 439Z" fill="url(#walnut-top)"/>
-      <path d="M18 439 Q380 369 742 439 L742 457 Q380 391 18 457Z" fill="url(#walnut-side)"/>
-      <path d="M20 438 Q380 369 740 438 L740 447 Q380 379 20 447Z" fill="url(#walnut-face)"/>
-      <path d="M24 431 Q380 363 736 431" fill="none" stroke="#f0c39b" stroke-width="2" opacity=".66"/>
-      <path d="M26 450 Q380 382 734 450" fill="none" stroke="#3b241b" stroke-width="2.4" opacity=".56"/>
-      <path d="M64 440 Q185 414 304 406 T540 415 T704 440" fill="none" stroke="#e8b58a" stroke-width="1.1" opacity=".3"/>
-      <path d="M65 447 Q230 420 365 420 T616 430 T700 447" fill="none" stroke="#3f261a" stroke-width="1.2" opacity=".24"/>
-    </g>
-    <g>
-      <path d="M35 574 Q380 507 725 574 L725 584 Q380 517 35 584Z" fill="url(#walnut-top)"/>
-      <path d="M35 584 Q380 517 725 584 L725 602 Q380 538 35 602Z" fill="url(#walnut-side)"/>
-      <path d="M37 583 Q380 517 723 583 L723 592 Q380 527 37 592Z" fill="url(#walnut-face)"/>
-      <path d="M40 577 Q380 511 720 577" fill="none" stroke="#f0c39b" stroke-width="2" opacity=".66"/>
-      <path d="M43 596 Q380 530 718 596" fill="none" stroke="#3b241b" stroke-width="2.4" opacity=".56"/>
-      <path d="M66 586 Q200 558 338 557 T600 569 T699 586" fill="none" stroke="#e8b58a" stroke-width="1.1" opacity=".3"/>
-    </g>
-    <g>
-      <path d="M113 668 Q380 651 647 668 L647 678 Q380 661 113 678Z" fill="url(#walnut-top)"/>
-      <path d="M113 678 Q380 661 647 678 L647 696 Q380 682 113 696Z" fill="url(#walnut-side)"/>
-      <path d="M116 677 Q380 661 644 677 L644 686 Q380 671 116 686Z" fill="url(#walnut-face)"/>
-      <path d="M120 670 Q380 654 640 670" fill="none" stroke="#f0c39b" stroke-width="2" opacity=".66"/>
-      <path d="M122 690 Q380 675 638 690" fill="none" stroke="#3b241b" stroke-width="2.4" opacity=".56"/>
-    </g>
-  </g>
-
-  <!-- Small countersunk dowels at selected intersections suggest real joinery. -->
-  <g>
-    <g fill="#503020" stroke="#d39b70" stroke-width="1" opacity=".8">
-      <ellipse cx="235" cy="148" rx="3.1" ry="2.2"/><ellipse cx="380" cy="119" rx="3.1" ry="2.2"/><ellipse cx="525" cy="148" rx="3.1" ry="2.2"/>
-      <ellipse cx="235" cy="294" rx="3.1" ry="2.2"/><ellipse cx="380" cy="265" rx="3.1" ry="2.2"/><ellipse cx="525" cy="294" rx="3.1" ry="2.2"/>
-      <ellipse cx="235" cy="440" rx="3.1" ry="2.2"/><ellipse cx="380" cy="411" rx="3.1" ry="2.2"/><ellipse cx="525" cy="440" rx="3.1" ry="2.2"/>
-      <ellipse cx="235" cy="585" rx="3.1" ry="2.2"/><ellipse cx="380" cy="557" rx="3.1" ry="2.2"/><ellipse cx="525" cy="585" rx="3.1" ry="2.2"/>
-    </g>
-    <g fill="#e5b58c" opacity=".65">
-      <circle cx="234" cy="147" r=".8"/><circle cx="379" cy="118" r=".8"/><circle cx="524" cy="147" r=".8"/>
-      <circle cx="234" cy="293" r=".8"/><circle cx="379" cy="264" r=".8"/><circle cx="524" cy="293" r=".8"/>
-      <circle cx="234" cy="439" r=".8"/><circle cx="379" cy="410" r=".8"/><circle cx="524" cy="439" r=".8"/>
-      <circle cx="234" cy="584" r=".8"/><circle cx="379" cy="556" r=".8"/><circle cx="524" cy="584" r=".8"/>
-    </g>
-  </g>
-</svg>
-
-            <div class="bookshelf-books">
-              <button class="shelf-volume shelf-volume--fadh" id="book-select" type="button" aria-label="Open FADH — FUNDANICS Atomic Decoupling Hypothesis, volume 001">
-                <span class="shelf-volume-pages" aria-hidden="true"></span>
-                <span class="shelf-volume-spine">
-                  <span class="shelf-spine-top">FUNDANICS</span>
-                  <span class="shelf-spine-title">FADH</span>
-                  <span class="shelf-spine-subtitle">ATOMIC DECOUPLING HYPOTHESIS</span>
-                  <span class="shelf-spine-number">VOL. 001 · 2026</span>
-                </span>
-                <span class="shelf-volume-cover" aria-hidden="true">
-                  <span class="shelf-cover-mark">FUNDANICS · RESEARCH</span>
-                  <span class="shelf-cover-emblem" aria-hidden="true">◉</span>
-                  <span class="shelf-cover-title">FADH</span>
-                  <small>ATOMIC DECOUPLING<br>HYPOTHESIS</small>
-                  <span class="shelf-cover-edition">VOL. 001 · 2026</span>
-                </span>
-                  <small>ATOMIC DECOUPLING<br>HYPOTHESIS</small>
-                </span>
-              </button>
-
-              <a class="shelf-volume shelf-volume--index" href="./research/" aria-label="Open the research catalogue">
-                <span class="shelf-volume-pages" aria-hidden="true"></span>
-                <span class="shelf-volume-spine">
-                  <span class="shelf-spine-top">FUNDANICS</span>
-                  <span class="shelf-spine-title">RESEARCH INDEX</span>
-                  <span class="shelf-spine-number">CATALOGUE</span>
-                </span>
-              </a>
+          <div class="bookshelf3d-stage" id="bookshelf3d-stage">
+            <canvas id="bookshelf-3d-canvas" aria-label="Three-dimensional walnut research bookshelf. Select a book spine to open its research."></canvas>
+            <div class="bookshelf3d-loading" id="bookshelf3d-loading">BUILDING THE RESEARCH LIBRARY…</div>
+            <div class="bookshelf3d-fallback" id="bookshelf3d-fallback" hidden>
+              <p>THE 3D LIBRARY COULD NOT START IN THIS BROWSER.</p>
+              <button type="button" id="bookshelf-fallback-open">OPEN FADH RESEARCH</button>
             </div>
-            <div class="bookshelf-empty-label bookshelf-empty-label--top">RESEARCH ARCHIVE</div>
-            <div class="bookshelf-empty-label bookshelf-empty-label--bottom">NEW VOLUMES ADDED AFTER PUBLICATION</div>
           </div>
-          <div class="shelf-caption">SELECT THE TITLE ON A BOOK SPINE TO OPEN THAT RESEARCH VOLUME.</div>
+          <button type="button" id="book-select" class="book-select-accessible">Open FADH — FUNDANICS Atomic Decoupling Hypothesis</button>
+          <a id="research-index-select" class="book-select-accessible" href="./research/">Open the research catalogue</a>
+          <p class="shelf-caption">SELECT A BOOK SPINE TO OPEN THAT RESEARCH VOLUME.</p>
         </div>
+      </div>
+
       <div class="book-reader-overlay" id="book-reader-overlay" data-reader-state="hidden" aria-hidden="true">
         <div class="reader-backdrop" id="book-reader-backdrop"></div>
         <div class="reader-shell" role="dialog" aria-modal="true" aria-label="FADH research volume reader">
@@ -299,6 +131,6 @@
 <script src="./assets/js/fundanics-db.js?v=20261220-db4" defer></script>
 <script src="./assets/js/nav.js?v=fundanics-research-book-v30-20261220" defer></script>
 
-<script src="./assets/js/research-bookshelf-v36.js?v=20261220-admin2" defer></script>
+<script src="./assets/js/research-bookshelf-v37.js?v=20261220-admin2" defer></script>
 </body>
 </html>
