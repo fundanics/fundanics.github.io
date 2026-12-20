@@ -1,11 +1,11 @@
 // FUNDANICS content model. Edit this file, then run: node tools/build.mjs
 // Rule: never add equations, results, or citations that the research does not contain.
 
-export const SITE = 'https://fundanics.github.io/';
+export const SITE = 'https://fundanics.pages.dev/';
 export const REPO = 'https://github.com/fundanics/fundanics.github.io';
 export const ZENODO = 'https://zenodo.org/records/24654528';
 export const DOI = 'https://doi.org/10.5281/zenodo.24654528';
-export const BUILD_DATE = '2026-12-16';
+export const BUILD_DATE = '2026-12-20';
 
 export const STATUSES = [
   { key: 'VERIFIED', cls: 'verified', def: 'Supported by established evidence.' },
