@@ -13,8 +13,10 @@
 
   function localPath(path, root) {
     if (typeof path !== 'string' || !path || path.charAt(0) === '/' ||
-        path.split('/').some(function (part) { return part === '..'; }) ||
-        /[<>"'\\]/.test(path)) return root;
+        /[<>"'\\\\]/.test(path)) return root;
+    var dynamic = path.match(/^record\\.html\\?slug=([a-z0-9-]+)$/);
+    if (dynamic) return root + 'record.html?slug=' + encodeURIComponent(dynamic[1]);
+    if (path.split('/').some(function (part) { return part === '..'; })) return root;
     return root + path.split('/').map(encodeURIComponent).join('/');
   }
 
