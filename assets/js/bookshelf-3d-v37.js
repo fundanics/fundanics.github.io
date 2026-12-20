@@ -241,27 +241,31 @@
       var c=document.createElement('canvas');c.width=256;c.height=768;
       var x=c.getContext('2d');
       var colors=['#193a5d','#53372b','#294238','#3a4055','#725034','#274664'];
-      var g=x.createLinearGradient(0,0,256,768);
-      g.addColorStop(0,colors[index%colors.length]);
-      g.addColorStop(.55,'#101e2b');g.addColorStop(1,'#081521');
+      var g=x.createLinearGradient(0,0,256,0);
+      g.addColorStop(0,'#071727');g.addColorStop(.22,colors[index%colors.length]);
+      g.addColorStop(.75,'#122a40');g.addColorStop(1,'#071521');
       x.fillStyle=g;x.fillRect(0,0,256,768);
-      x.strokeStyle='rgba(223,198,158,.62)';x.lineWidth=2;x.strokeRect(13,14,230,740);
-      x.strokeStyle='rgba(223,198,158,.2)';x.lineWidth=1;x.strokeRect(21,22,214,724);
+      x.strokeStyle='rgba(223,198,158,.72)';x.lineWidth=3;x.strokeRect(14,12,228,744);
+      x.strokeStyle='rgba(223,198,158,.25)';x.lineWidth=1;x.strokeRect(22,20,212,728);
       x.fillStyle='#e1cfad';x.textAlign='center';
-      x.font='bold 14px Georgia';x.fillText('FUNDANICS',128,52);
-      x.font='10px monospace';x.fillStyle='rgba(225,211,184,.8)';
-      x.fillText('RESEARCH ARCHIVE',128,72);
-      x.beginPath();x.arc(128,190,42,0,Math.PI*2);x.strokeStyle='rgba(212,225,238,.54)';x.stroke();
-      x.beginPath();x.ellipse(128,190,63,23,-.6,0,Math.PI*2);x.stroke();
-      x.beginPath();x.ellipse(128,190,63,23,.6,0,Math.PI*2);x.stroke();
-      x.fillStyle='#f2eadb';
+      x.font='bold 13px Georgia';x.fillText('FUNDANICS',128,46);
+      x.font='10px monospace';x.fillStyle='rgba(225,211,184,.82)';
+      x.fillText('RESEARCH',128,65);
+      x.strokeStyle='rgba(220,193,155,.38)';x.lineWidth=1;
+      x.beginPath();x.moveTo(55,88);x.lineTo(201,88);x.stroke();
       var title=String(record.slug||record.record_code||'RESEARCH').replace(/[-_]/g,' ').toUpperCase();
-      x.font='bold 39px Georgia';x.fillText(title.slice(0,18),128,302);
-      x.font='15px monospace';x.fillStyle='#d1c2a6';
-      var code=String(record.record_code||'FUNDANICS');
-      x.fillText(code,128,342);
-      x.font='12px monospace';x.fillText('VOLUME '+String(index+1).padStart(3,'0'),128,700);
-      x.fillText(String(record.version_label||'2026').toUpperCase().slice(0,24),128,720);
+      x.save();
+      x.translate(128,390);
+      x.rotate(-Math.PI/2);
+      x.fillStyle='#f3ead7';
+      x.font='bold 34px Georgia';
+      x.textBaseline='middle';
+      x.fillText(title.slice(0,24),0,0,610);
+      x.restore();
+      x.strokeStyle='rgba(220,193,155,.38)';x.beginPath();x.moveTo(55,690);x.lineTo(201,690);x.stroke();
+      x.font='10px monospace';x.fillStyle='#d1c2a6';
+      x.fillText(String(record.record_code||'FUNDANICS'),128,715);
+      x.font='9px monospace';x.fillText('VOL. '+String(index+1).padStart(3,'0')+' · '+String(record.version_label||'2026').toUpperCase(),128,733);
       var tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;
       tex.anisotropy=renderer.capabilities.getMaxAnisotropy();
       return tex;
@@ -270,24 +274,57 @@
     var hitMeshes=[];
     function makeBook(record,index,row,xPos){
       var group=new T.Group();
-      var width=.34,height=1.02,depth=.18;
-      var block=new T.Mesh(new T.BoxGeometry(width-.035,height-.035,depth-.025),pageMaterial);
-      block.position.set(.015,0,0);block.castShadow=true;block.receiveShadow=true;group.add(block);
-      var coverMat=new T.MeshStandardMaterial({
-        map:coverTexture(record,index),color:coverPalette[index%coverPalette.length],
-        roughness:.45,metalness:.035
+      var width=.34,height=1.02,depth=.2;
+      // The page block is a solid volume; its top and side grain lines read as paper edges.
+      var block=new T.Mesh(
+        new T.BoxGeometry(width-.026,height-.032,depth-.024),
+        pageMaterial
+      );
+      block.position.set(.012,0,0);
+      block.castShadow=true;block.receiveShadow=true;group.add(block);
+
+      // Two rigid cover boards wrap around the block. The spine is the visible face.
+      var coverColor=coverPalette[index%coverPalette.length];
+      var boardMaterial=new T.MeshStandardMaterial({color:coverColor,roughness:.58,metalness:.025});
+      var frontBoard=new T.Mesh(new T.BoxGeometry(width,height,.022),boardMaterial);
+      frontBoard.position.z=depth/2-.006;frontBoard.castShadow=true;group.add(frontBoard);
+      var backBoard=new T.Mesh(new T.BoxGeometry(width,height,.022),boardMaterial);
+      backBoard.position.z=-depth/2+.006;backBoard.castShadow=true;group.add(backBoard);
+
+      // A separate rounded spine shell and embossed, vertically oriented title label.
+      var spineMaterial=new T.MeshPhysicalMaterial({
+        color:coverColor,roughness:.4,metalness:.035,clearcoat:.22,clearcoatRoughness:.55
       });
-      var front=new T.Mesh(new T.BoxGeometry(width,height,.024),coverMat);
-      front.position.set(0,0,depth/2+.004);front.castShadow=true;group.add(front);
-      var back=new T.Mesh(new T.BoxGeometry(width,height,.024),
-        new T.MeshStandardMaterial({color:coverPalette[index%coverPalette.length],roughness:.68}));
-      back.position.set(0,0,-depth/2-.004);group.add(back);
-      var spine=new T.Mesh(new T.BoxGeometry(.045,height+.008,depth+.018),
-        new T.MeshStandardMaterial({color:coverPalette[index%coverPalette.length],roughness:.54}));
-      spine.position.x=-width/2+.018;spine.castShadow=true;group.add(spine);
-      group.position.set(xPos,shelfLevels[row]+shelfCurve(xPos)+height/2+.015,.62+(index%3)*.018);
-      group.rotation.y=-.13+(index%3)*.055;
-      group.rotation.z=(index%2?-.025:.018);
+      var spine=new T.Mesh(new T.BoxGeometry(.045,height+.015,depth+.018),spineMaterial);
+      spine.position.x=-width/2-.004;
+      spine.castShadow=true;group.add(spine);
+      var spineFace=new T.Mesh(
+        new T.PlaneGeometry(depth-.025,height-.055),
+        new T.MeshStandardMaterial({
+          map:coverTexture(record,index),roughness:.48,metalness:.025,
+          side:T.DoubleSide
+        })
+      );
+      spineFace.position.x=-width/2-.028;
+      spineFace.rotation.y=-Math.PI/2;
+      group.add(spineFace);
+
+      // Raised headbands and footbands are small separate pieces, not painted lines.
+      [-.405,.405].forEach(function(y){
+        var band=new T.Mesh(
+          new T.BoxGeometry(.052,.018,depth+.027),
+          new T.MeshStandardMaterial({color:0x9a7850,roughness:.42,metalness:.38})
+        );
+        band.position.set(-width/2-.006,y,0);group.add(band);
+      });
+      group.position.set(
+        xPos,
+        shelfLevels[row]+shelfCurve(xPos)+height/2+.015,
+        .62+(index%3)*.018
+      );
+      // Turn the spine outward to the camera, like a real book standing on a shelf.
+      group.rotation.y=Math.PI/2+(index%3-.9)*.035;
+      group.rotation.z=(index%2?-.022:.016);
       group.userData.record=record;
       group.userData.targetScale=1;
       scene.add(group);
