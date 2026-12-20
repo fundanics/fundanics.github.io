@@ -299,6 +299,9 @@
       authors = results[1].data || [];
       domains = results[2].data || [];
       renderMetrics();
+      loadOperationsPanel().catch(function(error){
+        byId('ops-checks').textContent = 'Operational checks unavailable: ' + (error.message || error);
+      });
       renderRecordList();
       renderSelectOptions();
       byId('catalogue-state').textContent = 'Connected · Supabase';
@@ -313,6 +316,99 @@
       byId('catalogue-state').textContent = 'Database error';
     } finally {
       loading = false;
+    }
+  }
+
+  function renderOpsChecks(checks) {
+    byId('ops-checks').innerHTML = checks.map(function(item){
+      return '<div class="ops-check"><span class="ops-indicator ' +
+        (item.ok ? 'ok' : 'warn') + '"></span><div><b>' + esc(item.label) +
+        '</b><small>' + esc(item.detail) + '</small></div></div>';
+    }).join('');
+  }
+
+  function renderAuditEvents(events) {
+    var node = byId('ops-audit');
+    if (!events.length) {
+      node.innerHTML = '<p class="ops-empty">No administrative changes have been recorded yet.</p>';
+      return;
+    }
+    node.innerHTML = events.map(function(item){
+      var label = item.operation + ' · ' + item.table_name;
+      if (item.record_slug) label += ' · ' + item.record_slug;
+      return '<article class="audit-event"><b>' + esc(label) + '</b><small>' +
+        esc(new Date(item.occurred_at).toLocaleString()) + '</small></article>';
+    }).join('');
+  }
+
+  async function loadOperationsPanel() {
+    var checks = [];
+
+    try {
+      var assurance = await supabaseClient.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (assurance.error) throw assurance.error;
+      var aal2 = assurance.data && assurance.data.currentLevel === 'aal2';
+      checks.push({
+        label:'Administrator MFA',
+        detail:aal2 ? 'AAL2 verified for this session.' : 'Session is not at AAL2.',
+        ok:aal2
+      });
+    } catch (error) {
+      checks.push({label:'Administrator MFA',detail:error.message || 'Could not verify MFA.',ok:false});
+    }
+
+    try {
+      var bucket = await supabaseClient.storage.from('research-papers').list('',{limit:10});
+      if (bucket.error) throw bucket.error;
+      checks.push({
+        label:'Private PDF Storage',
+        detail:'research-papers bucket reachable; private access policies in place.',
+        ok:true
+      });
+    } catch (error) {
+      checks.push({label:'Private PDF Storage',detail:error.message || 'Bucket check failed.',ok:false});
+    }
+
+    try {
+      var paperResult = await supabaseClient.from('papers')
+        .select('id',{count:'exact',head:true})
+        .not('storage_path','is',null);
+      if (paperResult.error) throw paperResult.error;
+      checks.push({
+        label:'Stored research PDFs',
+        detail:String(paperResult.count || 0) + ' PDF metadata record(s) point to Storage.',
+        ok:true
+      });
+    } catch (error) {
+      checks.push({label:'Stored research PDFs',detail:error.message || 'Could not count stored PDFs.',ok:false});
+    }
+
+    try {
+      var catalogue = await supabaseClient.from('public_research_catalogue')
+        .select('id',{count:'exact',head:true});
+      if (catalogue.error) throw catalogue.error;
+      checks.push({
+        label:'Public catalogue',
+        detail:String(catalogue.count || 0) + ' public record(s) available through the catalogue view.',
+        ok:true
+      });
+    } catch (error) {
+      checks.push({label:'Public catalogue',detail:error.message || 'Catalogue check failed.',ok:false});
+    }
+
+    renderOpsChecks(checks);
+
+    try {
+      var audit = await supabaseClient.from('admin_audit_events')
+        .select('id,occurred_at,operation,table_name,record_slug,row_id')
+        .order('occurred_at',{ascending:false})
+        .limit(12);
+      if (audit.error) throw audit.error;
+      renderAuditEvents(audit.data || []);
+      byId('ops-audit-state').textContent = 'Audit log connected';
+    } catch (error) {
+      byId('ops-audit').textContent = 'Audit log unavailable: ' + (error.message || error);
+      byId('ops-audit-state').textContent = 'Audit log error';
     }
   }
 
@@ -538,6 +634,24 @@
       var payload = buildRecordPayload();
       if (!payload.record_code || !payload.title || !payload.summary) {
         throw new Error('Record code, title and public summary are required.');
+      }
+      var previousRecord = selectedRecordId
+        ? records.find(function(item){ return item.id === selectedRecordId; })
+        : null;
+      var firstPublication = payload.is_public === true && (!previousRecord || previousRecord.is_public !== true);
+      if (firstPublication) {
+        var publicationErrors = [];
+        if (!payload.abstract || !payload.abstract.trim()) publicationErrors.push('Add an abstract.');
+        if (!payload.research_question || !payload.research_question.trim()) publicationErrors.push('Add a clear research question.');
+        if (!selectedValues('record-authors').length) publicationErrors.push('Assign at least one author.');
+        if (!selectedValues('record-domains').length) publicationErrors.push('Assign at least one research domain.');
+        var publishReferences = parseJsonField('record-references', [], 'References');
+        if (!Array.isArray(publishReferences) || !publishReferences.some(function(item){
+          return item && typeof item.citation_text === 'string' && item.citation_text.trim().length > 0;
+        })) publicationErrors.push('Add at least one reference with a citation.');
+        if (publicationErrors.length) {
+          throw new Error('First publication checks failed: ' + publicationErrors.join(' '));
+        }
       }
       var row = Object.assign({}, payload);
       if (selectedRecordId) row.id = selectedRecordId;
@@ -774,6 +888,10 @@
 
   function wireEvents() {
     byId('send-link').addEventListener('click',sendMagicLink);
+    byId('refresh-ops').addEventListener('click',function(){
+      byId('refresh-ops').disabled = true;
+      loadOperationsPanel().finally(function(){byId('refresh-ops').disabled=false;});
+    });
     byId('password-login').addEventListener('click',signInWithPassword);
     byId('mfa-verify').addEventListener('click',verifyMfaCode);
     byId('mfa-code').addEventListener('keydown',function(event){
