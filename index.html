@@ -1008,6 +1008,7 @@ function createScene(T){
   return true;
  };
  // INDEX sits beside FADH on the same middle shelf, upright as its support.
+ const indexSlot=sceneState.slots.find(slot=>slot.reserved&&slot.reserveKind==='index');indexSlot.used=true;indexSlot.recordId=INDEX_VOLUME.id;
  const indexBook=makeShelfBook(INDEX_VOLUME,indexSlot.x,indexSlot.y,99,indexSlot);indexBook.userData.record=INDEX_VOLUME;
  // Add a soft lower bounce and warm recess lighting.
  const recessLight=new T.PointLight(0xb87546,3.2,4.8,2);recessLight.position.set(cx,cy,-1.42);scene.add(recessLight);
