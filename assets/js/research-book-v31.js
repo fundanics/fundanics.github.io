@@ -336,7 +336,7 @@
       var volumeSubtitle=volumeIndex.querySelector('small');
       var volumeStatus=volumeIndex.querySelector('.library-index-status');
       if(volumeTitle)volumeTitle.textContent=record.title||'FADH';
-      if(volumeSubtitle)volumeSubtitle.textContent=record.full_title||'FUNDANICS research record';
+      if(volumeSubtitle)volumeSubtitle.textContent=record.slug==='fadh'?'FUNDANICS Atomic Decoupling Hypothesis':(record.title||'FUNDANICS research record');
       if(volumeStatus)volumeStatus.textContent=record.record_code+' · '+record.scientific_status+' · VERSION '+version;
     }
 
