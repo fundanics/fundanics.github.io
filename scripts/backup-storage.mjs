@@ -58,7 +58,7 @@ async function listPage(prefix, offset) {
 async function downloadObject(objectPath, relativePath) {
   const encodedPath = objectPath.split('/').map(encodeURIComponent).join('/');
   const response = await fetch(
-    `${baseUrl}/storage/v1/object/${encodeURIComponent(BUCKET)}/${encodedPath}`,
+    `${baseUrl}/storage/v1/object/authenticated/${encodeURIComponent(BUCKET)}/${encodedPath}`,
     {
       headers: {
         apikey: SERVICE_KEY,
