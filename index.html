@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#211813">
-<meta name="fundanics-build" content="reader-cover-frontmatter-v4-20261220">
+<meta name="fundanics-build" content="remove-2d-loading-fallback-v5-20261220">
 <title>FUNDANICS — Knowledge is built brick by brick</title>
 <meta name="description" content="FUNDANICS is an independent scientific research archive for theories, hypotheses, investigations and evidence-led work.">
 <style>
@@ -39,14 +39,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   -webkit-mask-image:radial-gradient(ellipse 112% 112% at 68% 48%,#000 48%,rgba(0,0,0,.92) 72%,transparent 106%);
   mask-image:radial-gradient(ellipse 112% 112% at 68% 48%,#000 48%,rgba(0,0,0,.92) 72%,transparent 106%);
 }
-.world-fallback{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:
-  radial-gradient(ellipse at 72% 43%,rgba(0,0,0,.15),transparent 39%),
-  repeating-linear-gradient(0deg,transparent 0 17px,rgba(17,11,8,.56) 17px 20px,transparent 20px 22px),
-  repeating-linear-gradient(90deg,#653827 0 38px,#34231c 38px 41px,#78422e 41px 79px,#34231c 79px 82px);
-  background-size:100% 100%,82px 44px,82px 44px;background-position:0 0,0 0,41px 22px;
-}
-.world-fallback:after{content:none}
-.world-fallback[hidden]{display:none}.world-fallback canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;-webkit-mask-image:radial-gradient(ellipse 112% 108% at 53% 48%,#000 60%,transparent 108%);mask-image:radial-gradient(ellipse 112% 108% at 53% 48%,#000 60%,transparent 108%)}
 .site-header{position:fixed;z-index:30;inset:0 0 auto;width:100%;max-width:100%;display:flex;align-items:center;justify-content:space-between;gap:28px;padding:18px clamp(20px,5vw,76px);background:linear-gradient(180deg,rgba(22,15,11,.58),rgba(22,15,11,.08));transition:background .35s,backdrop-filter .35s,box-shadow .35s}
 .site-header.scrolled{background:rgba(28,20,15,.62);backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px);box-shadow:0 12px 32px rgba(0,0,0,.15)}
 .brand{display:flex;align-items:center;gap:12px;white-space:nowrap;font:600 14px/1 var(--sans);letter-spacing:.28em;text-transform:uppercase}
@@ -215,8 +207,7 @@ main,.site-footer{position:relative;z-index:2}
 </header>
 <main>
 <section class="hero" id="home">
-  <div class="world-fallback" id="worldFallback" aria-hidden="true"><canvas id="fallback2dCanvas"></canvas></div>
-  <canvas id="worldCanvas" aria-label="Three-dimensional broken brick arch with recessed oak shelves and research volumes"></canvas>
+    <canvas id="worldCanvas" aria-label="Three-dimensional broken brick arch with recessed oak shelves and research volumes"></canvas>
   <div class="hero-copy">
     <div class="eyebrow">Independent scientific research · Est. 2026</div>
     <h1>Knowledge is built <em>brick by brick.</em></h1>
@@ -297,46 +288,6 @@ main,.site-footer{position:relative;z-index:2}
 'use strict';
 const $=id=>document.getElementById(id);
 const STORAGE_KEY='fundanics_hypotheses_v1';
-function drawFallbackLibrary(){
- const canvas=$('fallback2dCanvas');if(!canvas)return;const dpr=Math.min(devicePixelRatio||1,1.5),w=innerWidth,h=innerHeight;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);const c=canvas.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
- const wall=c.createLinearGradient(0,0,w,h);wall.addColorStop(0,'#74422f');wall.addColorStop(.46,'#4d3024');wall.addColorStop(1,'#291c17');c.fillStyle=wall;c.fillRect(0,0,w,h);
- const rand=(n)=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);};
- const bw=w<700?34:46,bh=w<700?15:19,gap=3;
- for(let row=-1;row<h/bh+2;row++){
-  const y=row*bh;
-  for(let col=-1;col<w/(bw+gap)+2;col++){
-   const x=col*(bw+gap)+(row%2)*(bw+gap)*.5,seed=row*91+col*17+99;
-   const g=c.createLinearGradient(x,y,x+bw,y+bh);g.addColorStop(0,'#a35c42');g.addColorStop(.18,'#824530');g.addColorStop(.56,rand(seed)>.5?'#713b2d':'#945139');g.addColorStop(1,'#492b21');
-   c.fillStyle='rgba(12,8,6,.42)';c.fillRect(x+1,y+2,bw,bh);
-   c.fillStyle=g;c.fillRect(x,y,bw,bh);
-   c.fillStyle='rgba(231,175,128,.13)';c.fillRect(x+1,y+1,bw-3,1);
-   for(let k=0;k<8;k++){const px=x+rand(seed+k)*bw,py=y+rand(seed+k+8)*bh;c.fillStyle=rand(seed+k+20)>.5?'rgba(31,15,9,.12)':'rgba(241,190,142,.09)';c.fillRect(px,py,1+rand(seed+k+30)*3,1);}
-  }
- }
- const mobile=w<700,cx=(w<700?w*.5:w*.72),cy=h*.51,rx=mobile?w*.43:Math.min(w*.255,360),spring=cy-h*.04,rise=mobile?h*.19:Math.min(h*.22,190),floor=cy+(mobile?h*.25:h*.28);
- function roofX(x){const u=Math.max(-1,Math.min(1,(x-cx)/rx));return spring-rise*Math.sqrt(Math.max(0,1-u*u));}
- function archPath(){c.beginPath();c.moveTo(cx-rx,floor);c.lineTo(cx+rx,floor);c.lineTo(cx+rx,spring);for(let i=0;i<=80;i++){const u=1-2*i/80,x=cx+rx*u,y=spring-rise*Math.sqrt(Math.max(0,1-u*u))+(rand(i+801)-.5)*3;if(i===0)c.lineTo(x,y);else c.lineTo(x,y);}c.lineTo(cx-rx,floor);c.closePath();}
- c.save();c.shadowColor='rgba(0,0,0,.88)';c.shadowBlur=38;c.fillStyle='#100b08';archPath();c.fill();c.restore();
- c.save();archPath();c.clip();
- const cavity=c.createLinearGradient(cx,spring-rise,cx,floor);cavity.addColorStop(0,'#130d09');cavity.addColorStop(.5,'#21150f');cavity.addColorStop(1,'#100b08');c.fillStyle=cavity;c.fillRect(cx-rx-10,spring-rise-10,rx*2+20,floor-spring+rise+30);
- for(let row=0;row<Math.ceil((floor-(spring-rise))/(bh+3));row++){const y=spring-rise+row*(bh+3);for(let col=0;col<Math.ceil(rx*2/(bw+3));col++){const x=cx-rx+col*(bw+3)+(row%2)*bw*.5;if(y<roofX(x)||y>floor||Math.abs(x-cx)>rx)continue;const g=c.createLinearGradient(x,y,x+bw,y+bh);g.addColorStop(0,'#653a2a');g.addColorStop(.55,'#43271e');g.addColorStop(1,'#291a14');c.fillStyle=g;c.fillRect(x,y,bw-2,bh-2);}}
- const levels=[spring-rise*.22,spring+rise*.18,spring+rise*.57,floor-18];
- levels.forEach((y,idx)=>{const glow=c.createRadialGradient(cx,y+14,1,cx,y+14,rx*.75);glow.addColorStop(0,'rgba(255,178,100,.22)');glow.addColorStop(1,'rgba(255,178,100,0)');c.fillStyle=glow;c.fillRect(cx-rx,y-65,rx*2,145);});
- // Four flat oak planks, with visible front fascia and a separate dark underside.
- levels.forEach((y,idx)=>{const half=rx*.91,depth=mobile?12:17;c.save();c.shadowColor='rgba(0,0,0,.78)';c.shadowBlur=15;c.shadowOffsetY=9;const wood=c.createLinearGradient(0,y,0,y+depth);wood.addColorStop(0,'#d0a075');wood.addColorStop(.15,'#a86f4a');wood.addColorStop(.62,'#74452e');wood.addColorStop(1,'#382118');c.fillStyle=wood;c.fillRect(cx-half,y,half*2,depth);c.fillStyle='rgba(235,190,143,.44)';c.fillRect(cx-half,y,half*2,2);c.fillStyle='rgba(28,15,9,.54)';c.fillRect(cx-half,y+depth-3,half*2,3);c.restore();});
- function book(x,base,height,width,color,title){const top=base-height;c.save();c.shadowColor='rgba(0,0,0,.7)';c.shadowBlur=7;c.shadowOffsetX=4;c.shadowOffsetY=5;const g=c.createLinearGradient(x-width/2,0,x+width/2,0);g.addColorStop(0,'#100e0d');g.addColorStop(.18,color);g.addColorStop(.75,color);g.addColorStop(1,'#17100d');c.fillStyle=g;c.fillRect(x-width/2,top,width,height);c.restore();c.fillStyle='rgba(245,219,177,.27)';c.fillRect(x-width/2+2,top+2,1,height-4);c.fillStyle='#d3b487';c.fillRect(x-width/2+3,top+height*.1,width-6,2);c.fillRect(x-width/2+3,top+height*.88,width-6,2);if(title){c.save();c.translate(x,base-height*.5);c.rotate(-Math.PI/2);c.fillStyle='rgba(246,228,196,.92)';c.textAlign='center';c.font='600 '+Math.max(6,width*.33)+'px Georgia';c.fillText(title.slice(0,18),0,2);c.restore();}}
- const palettes=['#2b6070','#864633','#425d43','#8a5939','#4f536b','#ad6644','#36566a','#765341'];
- levels.forEach((y,ri)=>{const base=y-2;const total=mobile?7:9;for(let i=0;i<total;i++){if(ri===2&&i===Math.floor(total/2))continue;if(ri===3&&i>=Math.floor(total/2)-2&&i<=Math.floor(total/2)+1)continue;const x=cx-rx*.75+i*(rx*1.5/(total-1));const ww=mobile?10+rand(i+ri*13)*8:14+rand(i+ri*13)*8;const hh=(mobile?36:58)+rand(i*3+ri)*(mobile?28:45);book(x,base,hh,ww,palettes[(i+ri*2)%palettes.length],null);}});
- const fadhX=cx,fadhBase=levels[2]-2;book(fadhX,fadhBase,mobile?78:122,mobile?29:40,'#183a55','FADH');
- // Small open research volume on a low, angled stand.
- const ox=cx,oy=levels[3]-5;c.save();c.translate(ox,oy);c.rotate(-.05);c.fillStyle='#4b2d1e';c.beginPath();c.moveTo(-rx*.23,-10);c.lineTo(0,-3);c.lineTo(rx*.23,-10);c.lineTo(0,4);c.closePath();c.fill();c.shadowColor='rgba(0,0,0,.65)';c.shadowBlur=7;c.beginPath();c.moveTo(-rx*.25,-28);c.quadraticCurveTo(-rx*.12,-35,0,-23);c.quadraticCurveTo(rx*.12,-35,rx*.25,-28);c.lineTo(rx*.25,-3);c.quadraticCurveTo(rx*.12,-8,0,0);c.quadraticCurveTo(-rx*.12,-8,-rx*.25,-3);c.closePath();const paper=c.createLinearGradient(0,-35,0,0);paper.addColorStop(0,'#f8edd8');paper.addColorStop(1,'#cdbb9e');c.fillStyle=paper;c.fill();c.strokeStyle='rgba(75,52,33,.25)';for(let yy=-23;yy<-7;yy+=5){c.beginPath();c.moveTo(-rx*.2,yy);c.lineTo(-3,yy+4);c.moveTo(3,yy+4);c.lineTo(rx*.2,yy);c.stroke();}c.restore();
- c.restore();
- // torn plaster chips layered on the brick edge
- for(let i=0;i<95;i++){let x,y;if(i<62){const a=Math.PI*rand(i+333);const rr=1.01+rand(i+991)*.12;x=cx+Math.cos(a)*rx*rr;y=spring-Math.sin(a)*rise*rr;}else{const side=i%2?1:-1;x=cx+side*(rx+2+rand(i+991)*8);y=spring+rand(i+333)*(floor-spring);}const size=2+rand(i+44)*(mobile?5:9);c.save();c.translate(x,y);c.rotate(rand(i+4)*Math.PI);c.fillStyle=['#b9a99a','#d0c2b1','#80614d','#a47a60'][i%4];c.shadowColor='rgba(0,0,0,.38)';c.shadowBlur=4;c.beginPath();c.moveTo(-size,-size*.6);c.lineTo(size*.7,-size);c.lineTo(size,size*.15);c.lineTo(-size*.2,size*.8);c.closePath();c.fill();c.restore();}
- c.restore();
- const vignette=c.createRadialGradient(w*.5,h*.45,Math.min(w,h)*.2,w*.5,h*.45,Math.max(w,h)*.72);vignette.addColorStop(0,'rgba(0,0,0,0)');vignette.addColorStop(1,'rgba(6,4,3,.5)');c.fillStyle=vignette;c.fillRect(0,0,w,h);
-}
-drawFallbackLibrary();window.addEventListener('resize',drawFallbackLibrary,{passive:true});
 const MAX_FILE=8*1024*1024;
 const FADH={
  id:'FND-2026-002',title:'FADH',bindingColor:0x18334b,fullTitle:'FUNDANICS Atomic Decoupling Hypothesis',author:'Kratik Sharma (Ontological Cipher)',date:'2026-11-29',category:'Physics',version:'1.0',status:'Published hypothesis',
@@ -844,7 +795,7 @@ function createScene(T){
  const arch={cx,rx,spring:springY,rise:archRise,floor:floorY};
  const canvas=$('worldCanvas'),canvasRect=canvas.getBoundingClientRect(),canvasWidth=Math.max(1,canvasRect.width||innerWidth),canvasHeight=Math.max(1,canvasRect.height||innerHeight),scene=new T.Scene();scene.background=null;scene.fog=new T.FogExp2(0x211813,.018);sceneState.scene=scene;
  const camera=new T.PerspectiveCamera(39,canvasWidth/canvasHeight,.1,90);sceneState.camera=camera;sceneState.mobile=mobileLayout;camera.position.set(mobileLayout?cx:.15,mobileLayout?.95:.1,mobileLayout?15.5:16.8);camera.lookAt(mobileLayout?cx:cx*.38,mobileLayout?.85:0,0);
- const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance',premultipliedAlpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.55));renderer.setSize(canvasWidth,canvasHeight,false);renderer.setClearColor(0x000000,0);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.17;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;sceneState.renderer=renderer;canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(sceneState.raf)cancelAnimationFrame(sceneState.raf);sceneState.raf=0;$('fallbackNote').style.display='block';$('worldFallback').hidden=false;},{passive:false});
+ const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance',premultipliedAlpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.55));renderer.setSize(canvasWidth,canvasHeight,false);renderer.setClearColor(0x000000,0);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.17;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;sceneState.renderer=renderer;canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(sceneState.raf)cancelAnimationFrame(sceneState.raf);sceneState.raf=0;$('fallbackNote').style.display='block';},{passive:false});
  scene.add(new T.HemisphereLight(0xe6c9a9,0x24140e,1.55));scene.add(new T.AmbientLight(0xffffff,.32));
  const key=new T.DirectionalLight(0xffd3a6,2.7);key.position.set(-5,7,8);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.camera.left=-12;key.shadow.camera.right=12;key.shadow.camera.top=8;key.shadow.camera.bottom=-8;key.shadow.bias=-.00015;scene.add(key);
  const fill=new T.DirectionalLight(0xa7b5c6,.65);fill.position.set(7,2,6);scene.add(fill);
@@ -1068,11 +1019,11 @@ function createScene(T){
   sceneState.books.forEach((g,i)=>{if(sceneState.pullState&&g===sceneState.pullState.book)return;if(sceneState.returnState&&g===sceneState.returnState.book)return;const target=g.userData.hover?1.055:1;const k=.09;hoverScaleTarget.set(target,target,target);g.scale.lerp(hoverScaleTarget,k);g.position.y+=(g.userData.baseY-g.position.y)*.08;});
   renderer.render(scene,camera);
  }
- sceneState.baseBookY=true;sceneState.books.forEach(g=>g.userData.baseY=g.position.y);sceneState.animate=animate;sceneState.resize=handleResize;animate();$('worldFallback').hidden=true;
+ sceneState.baseBookY=true;sceneState.books.forEach(g=>g.userData.baseY=g.position.y);sceneState.animate=animate;sceneState.resize=handleResize;animate();
 }
 function addBookToScene(record){if(sceneState.addBook)sceneState.addBook(record);}
 function initialize(){if(!window.THREE)throw new Error('Three.js did not load');createScene(window.THREE);window.FUNDANICS3D={addBook:addBookToScene,removeBook:id=>sceneState.removeBook&&sceneState.removeBook(id)};}
-loadThree().then(initialize).catch(error=>{console.warn('3D scene unavailable:',error);$('fallbackNote').style.display='block';$('worldFallback').hidden=false;});
+loadThree().then(initialize).catch(error=>{console.warn('3D scene unavailable:',error);$('fallbackNote').style.display='block';});
 // Reader buttons remain available even if WebGL cannot be initialized; a graceful message is shown in that case.
 })();
 </script>
