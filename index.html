@@ -363,7 +363,7 @@ if('IntersectionObserver' in window){
  },{root:null,rootMargin:'-28% 0px -58% 0px',threshold:[0,.1,.25,.5,.75]});
  document.querySelectorAll('main section[id]').forEach(section=>navObserver.observe(section));
 }
-$('openFadhResearch').addEventListener('click',()=>openReader(FADH));$('publicationRead').addEventListener('click',()=>openReader(FADH));
+$('openFadhResearch').addEventListener('click',()=>openReader(FADH));
 
 function splitIntoPages(text,maxChars=750){
  const clean=String(text||'').replace(/\r/g,'').trim();if(!clean)return [];
