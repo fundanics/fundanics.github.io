@@ -61,7 +61,9 @@
       var paper = (record.papers || []).find(function (file) { return file.is_primary; }) ||
         (record.papers || [])[0];
       var links = '';
-      if (paper && paper.repository_path) {
+      if (paper && paper.storage_path) {
+        links += '<a class="go" href="' + localPath(record.page_path, root) + '#record-paper-block">PDF →</a> ';
+      } else if (paper && paper.repository_path) {
         links += '<a class="go" href="' + localPath(paper.repository_path, root) + '">PDF →</a> ';
       }
       if (publication.publication_url && /^https:\/\//i.test(publication.publication_url)) {
