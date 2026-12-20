@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#211813">
-<meta name="fundanics-build" content="3d-shelf-high-clarity-v8-20261220">
+<meta name="fundanics-build" content="3d-shelf-readable-spines-v9-20261220">
 <title>FUNDANICS — Knowledge is built brick by brick</title>
 <meta name="description" content="FUNDANICS is an independent scientific research archive for theories, hypotheses, investigations and evidence-led work.">
 <style>
@@ -296,7 +296,7 @@ const $=id=>document.getElementById(id);
 const STORAGE_KEY='fundanics_hypotheses_v1';
 const MAX_FILE=8*1024*1024;
 const FADH={
- id:'FND-2026-002',title:'FADH',bindingColor:0x18334b,fullTitle:'FUNDANICS Atomic Decoupling Hypothesis',author:'Kratik Sharma (Ontological Cipher)',date:'2026-11-29',category:'Physics',version:'1.0',status:'Published hypothesis',
+ id:'FND-2026-002',title:'FADH',bindingColor:0x18334b,fullTitle:'FUNDANICS Atomic Decoupling Hypothesis',author:'Kratik Sharma (Ontological Cipher)',date:'2026-11-29',category:'Physics',version:'1.0',status:'Published hypothesis',_height:1.08,_thickness:.42,
  abstract:'Theoretical foundations, Floquet-engineered coupling modulation, and an experimental verification roadmap. The Floquet baseline is established physics; the proposed extension remains an unverified hypothesis.',
  pages:[
   {title:'FADH',body:'FUNDANICS ATOMIC DECOUPLING HYPOTHESIS\n\nTheoretical foundations, Floquet-engineered coupling modulation, and an experimental verification roadmap.\n\nResearch record: FND-2026-002\nAuthor: Kratik Sharma (Ontological Cipher)\nVersion: 1.0 · 29 November 2026\n\nStatus: hypothesis. The established Floquet baseline is distinguished from the unverified extension proposed in this manuscript.'},
@@ -315,7 +315,7 @@ const FADH={
  ]
 };
 if(FADH.pages.length%2!==0){FADH.pages.push({title:'References · continuation',body:'This final page completes the volume layout. Refer to the original manuscript for the complete bibliography and publication record.\n\nFUNDANICS · FND-2026-002'});}
-const INDEX_VOLUME={id:'FUNDANICS-INDEX',title:'INDEX',fullTitle:'FUNDANICS Research Index',author:'FUNDANICS',date:'2026',category:'Research archive',version:'LIVE',status:'Research directory',kind:'index',bindingColor:0x705338,_height:1.02,_thickness:.30,abstract:'The live directory of FUNDANICS research records, publications, domains and investigations.',pages:[{title:'Research index',body:'FUNDANICS RESEARCH ARCHIVE\n\nBrowse published papers, research records, research domains and ongoing investigations.\n\nThe current catalogue is available from the Research Index.'}]};
+const INDEX_VOLUME={id:'FUNDANICS-INDEX',title:'INDEX',fullTitle:'FUNDANICS Research Index',author:'FUNDANICS',date:'2026',category:'Research archive',version:'LIVE',status:'Research directory',kind:'index',bindingColor:0x705338,_height:1.05,_thickness:.40,abstract:'The live directory of FUNDANICS research records, publications, domains and investigations.',pages:[{title:'Research index',body:'FUNDANICS RESEARCH ARCHIVE\n\nBrowse published papers, research records, research domains and ongoing investigations.\n\nThe current catalogue is available from the Research Index.'}]};
 function buildReaderPages(record){
  const source=Array.isArray(record.pages)?record.pages.slice():[];
  let chapters=source;
@@ -786,7 +786,7 @@ let dragStart=null;$('readerCanvas').addEventListener('pointerdown',e=>{dragStar
 /* Main Three.js brick world */
 const sceneState={renderer:null,scene:null,camera:null,raycaster:null,books:[],interactive:[],raf:0,clock:null,visible:true,worldObserver:null,visibilityHandler:null,bookMeshes:[],targetCamera:null,parallax:{x:0,y:0},mobile:false,pullState:null,activePulledBook:null,returnState:null,addBook:null,homeCameraPosition:null,homeCameraLook:null,resizeObserver:null};
 function loadThree(){if(window.THREE)return Promise.resolve(window.THREE);return new Promise((resolve,reject)=>{const tag=document.querySelector('script[data-three-fallback]');if(tag){tag.addEventListener('load',()=>resolve(window.THREE),{once:true});tag.addEventListener('error',reject,{once:true});return;}const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js';s.async=true;s.dataset.threeFallback='1';s.onload=()=>window.THREE?resolve(window.THREE):reject(new Error('Three.js unavailable'));s.onerror=reject;document.head.appendChild(s);});}
-function makeCanvasTexture(draw,w=512,h=512){const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d');draw(ctx,w,h);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.anisotropy=Math.min(8,sceneState.renderer?sceneState.renderer.capabilities.getMaxAnisotropy():8);return tex;}
+function makeCanvasTexture(draw,w=512,h=512){const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d');draw(ctx,w,h);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.anisotropy=Math.min(16,sceneState.renderer?sceneState.renderer.capabilities.getMaxAnisotropy():16);tex.magFilter=THREE.LinearFilter;tex.minFilter=THREE.LinearMipmapLinearFilter;tex.generateMipmaps=true;tex.needsUpdate=true;return tex;}
 function noiseTexture(base,seed=19){return makeCanvasTexture((ctx,w,h)=>{ctx.fillStyle=base;ctx.fillRect(0,0,w,h);let n=seed;const rnd=()=>{n=(n*1664525+1013904223)>>>0;return n/4294967296;};for(let i=0;i<42000;i++){const x=rnd()*w,y=rnd()*h,a=.018+rnd()*.11;ctx.fillStyle=rnd()>.5?'rgba(255,225,191,'+a+')':'rgba(25,12,7,'+a+')';ctx.fillRect(x,y,.5+rnd()*2,.5+rnd()*2);}for(let i=0;i<75;i++){const x=rnd()*w,y=rnd()*h;ctx.strokeStyle='rgba(35,18,10,.12)';ctx.lineWidth=.5+rnd()*1.5;ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+20+rnd()*35,y-5+rnd()*10,x+45+rnd()*55,y+rnd()*12);ctx.stroke();}},1024,1024);}
 function roundedBrickGeometry(){const w=1,h=1,r=.08,s=new THREE.Shape();s.moveTo(-w/2+r,-h/2);s.lineTo(w/2-r,-h/2);s.quadraticCurveTo(w/2,-h/2,w/2,-h/2+r);s.lineTo(w/2,h/2-r);s.quadraticCurveTo(w/2,h/2,w/2-r,h/2);s.lineTo(-w/2+r,h/2);s.quadraticCurveTo(-w/2,h/2,-w/2,h/2-r);s.lineTo(-w/2,-h/2+r);s.quadraticCurveTo(-w/2,-h/2,-w/2+r,-h/2);const g=new THREE.ExtrudeGeometry(s,{depth:.30,steps:1,bevelEnabled:false,curveSegments:5});g.translate(0,0,-.15);g.computeVertexNormals();return g;}
 function flatBoardGeometry(width,thickness,depth,radius=.07){const x=width/2,y=thickness/2,r=Math.min(radius,thickness*.42),extrusionDepth=Math.max(.05,depth-.05);const s=new THREE.Shape();s.moveTo(-x+r,-y);s.lineTo(x-r,-y);s.quadraticCurveTo(x,-y,x,-y+r);s.lineTo(x,y-r);s.quadraticCurveTo(x,y,x-r,y);s.lineTo(-x+r,y);s.quadraticCurveTo(-x,y,-x,y-r);s.lineTo(-x,-y+r);s.quadraticCurveTo(-x,-y,-x+r,-y);const g=new THREE.ExtrudeGeometry(s,{depth:extrusionDepth,steps:1,bevelEnabled:true,bevelSegments:4,bevelSize:.035,bevelThickness:.025,curveSegments:8});g.translate(0,0,-extrusionDepth/2);g.computeVertexNormals();return g;}
@@ -794,20 +794,22 @@ function createWoodTexture(){return makeCanvasTexture((ctx,w,h)=>{const grd=ctx.
 function makeLabelTexture(title,sub){
  return makeCanvasTexture((ctx,w,h)=>{
   const panel=ctx.createLinearGradient(0,0,w,h);
-  panel.addColorStop(0,'#342116');panel.addColorStop(.48,'#1f1510');panel.addColorStop(1,'#49301f');
+  panel.addColorStop(0,'#3b2619');panel.addColorStop(.48,'#21150f');panel.addColorStop(1,'#573725');
   ctx.fillStyle=panel;ctx.fillRect(0,0,w,h);
-  ctx.strokeStyle='rgba(225,193,145,.9)';ctx.lineWidth=5;ctx.strokeRect(18,18,w-36,h-36);
-  ctx.strokeStyle='rgba(225,193,145,.3)';ctx.lineWidth=2;ctx.strokeRect(34,34,w-68,h-68);
+  ctx.strokeStyle='rgba(236,204,151,.96)';ctx.lineWidth=7;ctx.strokeRect(14,14,w-28,h-28);
+  ctx.strokeStyle='rgba(236,204,151,.38)';ctx.lineWidth=3;ctx.strokeRect(29,29,w-58,h-58);
   ctx.save();ctx.translate(w/2,h/2);ctx.rotate(-Math.PI/2);
-  ctx.textAlign='center';ctx.textBaseline='middle';ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=8;
-  const heading=String(title||'ARCHIVE').toUpperCase().slice(0,30);
-  const size=Math.max(48,Math.min(86,1500/Math.max(heading.length,1)));
-  ctx.fillStyle='#f2dfc1';ctx.font='700 '+size+'px Georgia';ctx.fillText(heading,0,-84,1800);
-  ctx.shadowBlur=0;ctx.fillStyle='#ceb18a';ctx.font='600 34px monospace';
-  ctx.fillText(String(sub||'FUNDANICS').toUpperCase().slice(0,30),0,94,1800);
-  ctx.strokeStyle='rgba(225,193,145,.6)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-670,166);ctx.lineTo(670,166);ctx.stroke();
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  const heading=String(title||'ARCHIVE').toUpperCase().replace(/\s+/g,' ').slice(0,22);
+  const size=Math.max(116,Math.min(198,3200/Math.max(heading.length,1)));
+  ctx.shadowColor='rgba(0,0,0,.72)';ctx.shadowBlur=5;ctx.shadowOffsetY=2;
+  ctx.fillStyle='#fff0cf';ctx.font='900 '+size+'px Georgia';
+  ctx.fillText(heading,0,-22,1860);
+  ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+  ctx.strokeStyle='rgba(236,204,151,.78)';ctx.lineWidth=4;
+  ctx.beginPath();ctx.moveTo(-720,190);ctx.lineTo(720,190);ctx.stroke();
   ctx.restore();
- },512,2048);
+ },1024,4096);
 }
 function archInside(x,y,arch){const dx=x-arch.cx;if(Math.abs(dx)>arch.rx||y<arch.floor)return false;const u=dx/arch.rx;const top=arch.spring+arch.rise*Math.sqrt(Math.max(0,1-u*u));const angle=Math.atan2(y-arch.spring,dx);const irregular=.035*Math.sin(angle*11)+.018*Math.sin(angle*23+1.1);return y<top+irregular;}
 function createScene(T){
@@ -926,7 +928,7 @@ function createScene(T){
   [-1,1].forEach(side=>{const panel=new T.Mesh(new T.BoxGeometry(.045,h+.012,depth+.025),leather);panel.position.set(side*(thick/2-.01),0,0);panel.castShadow=true;panel.receiveShadow=true;g.add(panel);});
   // Raised cloth/leather spine is on the camera-facing Z edge, and uses the same leather material.
   const spine=new T.Mesh(new T.BoxGeometry(thick+.025,h+.035,.065),leather);spine.position.set(0,0,depth/2+.024);spine.castShadow=true;g.add(spine);
-  const label=new T.Mesh(new T.PlaneGeometry(thick-.035,h-.09),new T.MeshStandardMaterial({map:makeLabelTexture(record.title||'ARCHIVE',record.id||'FUNDANICS'),transparent:true,alphaTest:.015,depthWrite:false,roughness:.95,side:T.DoubleSide}));label.position.set(0,0,depth/2+.059);g.add(label);
+  const label=new T.Mesh(new T.PlaneGeometry(Math.max(.18,thick-.018),h-.055),new T.MeshStandardMaterial({map:makeLabelTexture(record.title||'ARCHIVE',record.id||'FUNDANICS'),roughness:.82,metalness:.04,side:T.DoubleSide}));label.position.set(0,0,depth/2+.061);label.renderOrder=3;g.add(label);
   const bandMat=new T.MeshStandardMaterial({color:0xb08a56,metalness:.42,roughness:.5});[-.43,.43].forEach(v=>{const band=new T.Mesh(new T.BoxGeometry(thick+.035,.016,.012),bandMat);band.position.set(0,v*h,depth/2+.067);g.add(band);});
   // Gold head caps and paper signatures create the small details of a handled volume.
   const capMat=new T.MeshStandardMaterial({color:0xc8b18a,roughness:.72});[-1,1].forEach(side=>{const cap=new T.Mesh(new T.BoxGeometry(thick-.012,.018,depth-.018),capMat);cap.position.set(0,side*(h/2-.012),0);g.add(cap);});
