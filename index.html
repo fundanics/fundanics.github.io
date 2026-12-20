@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#211813">
-<meta name="fundanics-build" content="3d-fractured-brick-opening-v13-20261220">
+<meta name="fundanics-build" content="3d-clean-finished-masonry-arch-v14-20261220">
 <title>FUNDANICS — Knowledge is built brick by brick</title>
 <meta name="description" content="FUNDANICS is an independent scientific research archive for theories, hypotheses, investigations and evidence-led work.">
 <style>
@@ -793,11 +793,13 @@ function noiseTexture(base,seed=19){return makeCanvasTexture((ctx,w,h)=>{ctx.fil
 function roundedBrickGeometry(){const w=1,h=1,r=.08,s=new THREE.Shape();s.moveTo(-w/2+r,-h/2);s.lineTo(w/2-r,-h/2);s.quadraticCurveTo(w/2,-h/2,w/2,-h/2+r);s.lineTo(w/2,h/2-r);s.quadraticCurveTo(w/2,h/2,w/2-r,h/2);s.lineTo(-w/2+r,h/2);s.quadraticCurveTo(-w/2,h/2,-w/2,h/2-r);s.lineTo(-w/2,-h/2+r);s.quadraticCurveTo(-w/2,-h/2,-w/2+r,-h/2);const g=new THREE.ExtrudeGeometry(s,{depth:.30,steps:1,bevelEnabled:false,curveSegments:5});g.translate(0,0,-.15);g.computeVertexNormals();return g;}
 function flatBoardGeometry(width,thickness,depth,radius=.07){const x=width/2,y=thickness/2,r=Math.min(radius,thickness*.42),extrusionDepth=Math.max(.05,depth-.05);const s=new THREE.Shape();s.moveTo(-x+r,-y);s.lineTo(x-r,-y);s.quadraticCurveTo(x,-y,x,-y+r);s.lineTo(x,y-r);s.quadraticCurveTo(x,y,x-r,y);s.lineTo(-x+r,y);s.quadraticCurveTo(-x,y,-x,y-r);s.lineTo(-x,-y+r);s.quadraticCurveTo(-x,-y,-x+r,-y);const g=new THREE.ExtrudeGeometry(s,{depth:extrusionDepth,steps:1,bevelEnabled:true,bevelSegments:4,bevelSize:.035,bevelThickness:.025,curveSegments:8});g.translate(0,0,-extrusionDepth/2);g.computeVertexNormals();return g;}
 function createWoodTexture(){return makeCanvasTexture((ctx,w,h)=>{const grd=ctx.createLinearGradient(0,0,w,0);grd.addColorStop(0,'#56331f');grd.addColorStop(.18,'#9a6442');grd.addColorStop(.42,'#bc8960');grd.addColorStop(.7,'#8b5638');grd.addColorStop(1,'#4a2b1c');ctx.fillStyle=grd;ctx.fillRect(0,0,w,h);let seed=102;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};for(let i=0;i<500;i++){const y=rnd()*h;ctx.beginPath();ctx.moveTo(0,y);ctx.bezierCurveTo(w*.25,y+(rnd()-.5)*12,w*.7,y+(rnd()-.5)*8,w,y+(rnd()-.5)*10);ctx.strokeStyle=rnd()>.45?'rgba(246,197,147,.12)':'rgba(33,16,8,.17)';ctx.lineWidth=.5+rnd()*3;ctx.stroke();}for(let i=0;i<8;i++){const x=rnd()*w,y=rnd()*h;ctx.beginPath();ctx.ellipse(x,y,8+rnd()*18,2+rnd()*6,rnd()*.1,0,Math.PI*2);ctx.strokeStyle='rgba(50,26,13,.24)';ctx.lineWidth=2;ctx.stroke();}},1024,512);}
-function archChipDrop(angle){
- const chips=[[2.67,.085,.22],[2.28,.055,.12],[1.91,.105,.19],[1.43,.075,.13],[.92,.095,.23],[.43,.07,.16]];
- let drop=0;for(const [centre,width,depth] of chips){const d=Math.abs(angle-centre);if(d<width){const f=1-d/width;drop+=depth*f*f;}}return drop;
+function archInside(x,y,arch){
+ const dx=x-arch.cx;
+ if(Math.abs(dx)>arch.rx||y<arch.floor)return false;
+ const u=dx/arch.rx;
+ const top=arch.spring+arch.rise*Math.sqrt(Math.max(0,1-u*u));
+ return y<top;
 }
-function archInside(x,y,arch){const dx=x-arch.cx;if(Math.abs(dx)>arch.rx||y<arch.floor)return false;const u=dx/arch.rx;const angle=Math.atan2(y-arch.spring,dx);const top=arch.spring+arch.rise*Math.sqrt(Math.max(0,1-u*u));const irregular=.045*Math.sin(angle*13)+.022*Math.sin(angle*27+1.1)-archChipDrop(angle);return y<top+irregular;}
 function createScene(T){
  const mobileLayout=innerWidth<=700;
  const wallWidth=mobileLayout?12:26,wallHeight=13,wallZ=0,cx=mobileLayout?0:4.05,cy=0,rx=mobileLayout?1.94:3.45,springY=mobileLayout?1.14:1.48,floorY=mobileLayout?-2.20:-3.05,archRise=mobileLayout?1.52:1.98;
@@ -811,13 +813,16 @@ function createScene(T){
  const mortarTex=noiseTexture('#7e6e61',37);const mortar=new T.MeshStandardMaterial({color:0x988778,map:mortarTex,bumpMap:mortarTex,bumpScale:.055,roughness:1});
  const wallShape=new T.Shape();wallShape.moveTo(-wallWidth/2,-wallHeight/2);wallShape.lineTo(wallWidth/2,-wallHeight/2);wallShape.lineTo(wallWidth/2,wallHeight/2);wallShape.lineTo(-wallWidth/2,wallHeight/2);wallShape.closePath();
  const wallHole=new T.Path();wallHole.moveTo(cx-rx,floorY);
- // Chipped jambs and crown form a visibly fractured masonry silhouette.
- for(let i=0;i<=22;i++){const t=i/22,y=floorY+(springY-floorY)*t;const x=cx-rx-.07*Math.sin(i*2.15+1)-.025*Math.sin(i*4.9);wallHole.lineTo(x,y);}
- for(let i=0;i<=120;i++){const a=Math.PI-i/120*Math.PI,chip=archChipDrop(a);const x=cx+rx*Math.cos(a)+.035*Math.sin(a*19)+chip*.24*Math.sign(Math.cos(a*7));const y=springY+archRise*Math.sin(a)+.045*Math.sin(a*13)+.022*Math.sin(a*27)-chip;wallHole.lineTo(x,y);}
- for(let i=22;i>=0;i--){const t=i/22,y=floorY+(springY-floorY)*t;const x=cx+rx+.065*Math.sin(i*2.35)+.027*Math.sin(i*5.25);wallHole.lineTo(x,y);}
+ // Clean vertical jambs with a continuous rounded arch and level sill.
+ wallHole.lineTo(cx-rx,springY);
+ for(let i=0;i<=128;i++){
+  const angle=Math.PI-(i/128)*Math.PI;
+  wallHole.lineTo(cx+rx*Math.cos(angle),springY+archRise*Math.sin(angle));
+ }
+ wallHole.lineTo(cx+rx,floorY);
  wallHole.closePath();wallShape.holes.push(wallHole);
  const wallGeom=new T.ExtrudeGeometry(wallShape,{depth:.30,steps:1,bevelEnabled:false,curveSegments:120});wallGeom.translate(0,0,-.36);
- const wallBase=new T.Mesh(wallGeom,mortar);wallBase.receiveShadow=true;scene.add(wallBase);
+ const wallBase=new T.Mesh(wallGeom,mortar);wallBase.receiveShadow=true;wallBase.castShadow=true;scene.add(wallBase);
  const brickTex=noiseTexture('#a75e43',23);brickTex.repeat.set(1,1);
  const brickMat=new T.MeshStandardMaterial({color:0xffffff,map:brickTex,bumpMap:brickTex,bumpScale:.055,roughness:.96,metalness:0});
  const brickGeo=roundedBrickGeometry();
@@ -830,51 +835,44 @@ function createScene(T){
  const cavityTex=noiseTexture('#30231c',51);const cavityMat=new T.MeshStandardMaterial({color:0x4b3024,map:cavityTex,bumpMap:cavityTex,bumpScale:.075,roughness:1});
  const cavityShape=new T.Shape();cavityShape.moveTo(-rx+.06,floorY+.04);cavityShape.lineTo(rx-.06,floorY+.04);cavityShape.lineTo(rx-.06,springY);cavityShape.quadraticCurveTo(0,springY+archRise*1.03,-rx+.06,springY);cavityShape.closePath();
  const cavity=new T.Mesh(new T.ShapeGeometry(cavityShape,96),cavityMat);cavity.position.set(cx,0,-1.65);cavity.receiveShadow=true;scene.add(cavity);
- // Stepped exposed-brick jambs and crown create a real recessed arch, not an oval ring.
- const innerGeo=roundedBrickGeometry();const innerMat=new T.MeshStandardMaterial({color:0x8b4c35,map:brickTex,bumpMap:brickTex,bumpScale:.05,roughness:.96});
- const innerCount=3*(44+2*13);const innerMesh=new T.InstancedMesh(innerGeo,innerMat,innerCount);const innerTemp=new T.Object3D();let innerIndex=0;
+ // Finished exposed-brick reveal: three aligned courses with consistent joints and a clean inner edge.
+ const innerGeo=roundedBrickGeometry();
+ const innerMat=new T.MeshStandardMaterial({color:0x8b4c35,map:brickTex,bumpMap:brickTex,bumpScale:.035,roughness:.96});
+ const innerCount=3*(44+2*13);
+ const innerMesh=new T.InstancedMesh(innerGeo,innerMat,innerCount);
+ const innerTemp=new T.Object3D();let innerIndex=0;
+ const revealPalette=[0x8c4b34,0x79432f,0x99573e,0x854a35];
  for(let course=0;course<3;course++){
   const inset=course*.105,depthZ=[-.25,-.85,-1.45][course];
   for(let i=0;i<44;i++){
-   const damaged=(course===0&&(i===7||i===8||i===29))||(course===1&&(i===18||i===19||i===20))||(course===2&&(i===3||i===4||i===36));if(damaged)continue;
-   const a=Math.PI-i/43*Math.PI,x=cx+(rx-inset)*Math.cos(a),y=springY+(archRise-inset*.42)*Math.sin(a)-archChipDrop(Math.PI-i/43*Math.PI)*.58;
-   const tangent=Math.atan2((archRise-inset*.42)*Math.cos(a),-(rx-inset)*Math.sin(a))+Math.PI;
-   innerTemp.position.set(x+(rnd()-.5)*.045,y+(rnd()-.5)*.045,depthZ+(rnd()-.5)*.08);
-   innerTemp.rotation.set(0,0,tangent+(rnd()-.5)*.055);
-   innerTemp.scale.set(.36+rnd()*.13,.18+rnd()*.07,.82+rnd()*.3);
+   const angle=Math.PI-i/43*Math.PI;
+   const x=cx+(rx-inset)*Math.cos(angle);
+   const y=springY+(archRise-inset*.42)*Math.sin(angle);
+   const tangent=Math.atan2((archRise-inset*.42)*Math.cos(angle),-(rx-inset)*Math.sin(angle))+Math.PI;
+   innerTemp.position.set(x,y,depthZ);
+   innerTemp.rotation.set(0,0,tangent);
+   innerTemp.scale.set(.37,.19,.88);
    innerTemp.updateMatrix();innerMesh.setMatrixAt(innerIndex,innerTemp.matrix);
-   const shade=new T.Color([0x8c4b34,0x6d3d2d,0xa15d43,0x77432f][Math.floor(rnd()*4)]);shade.multiplyScalar(.84+rnd()*.28);innerMesh.setColorAt(innerIndex,shade);innerIndex++;
+   const shade=new T.Color(revealPalette[(i+course*2)%revealPalette.length]);
+   shade.multiplyScalar(.96+((i+course)%3)*.025);
+   innerMesh.setColorAt(innerIndex,shade);innerIndex++;
   }
-  for(let side of [-1,1])for(let i=0;i<13;i++){
-   if((course===0&&((side<0&&i===9)||(side>0&&i===5)))||(course===1&&((side<0&&i===3)||(side>0&&i===10))))continue;
-   const y=floorY+.14+i*((springY-floorY-.2)/12),x=cx+side*(rx-inset);
-   innerTemp.position.set(x+(rnd()-.5)*.05,y+(rnd()-.5)*.04,depthZ+(rnd()-.5)*.07);
-   innerTemp.rotation.set(0,0,Math.PI/2+(rnd()-.5)*.06);
-   innerTemp.scale.set(.35+rnd()*.1,.19+rnd()*.06,.82+rnd()*.3);
+  for(const side of [-1,1])for(let i=0;i<13;i++){
+   const y=floorY+.12+i*((springY-floorY-.24)/12);
+   const x=cx+side*(rx-inset);
+   innerTemp.position.set(x,y,depthZ);
+   innerTemp.rotation.set(0,0,Math.PI/2);
+   innerTemp.scale.set(.37,.19,.88);
    innerTemp.updateMatrix();innerMesh.setMatrixAt(innerIndex,innerTemp.matrix);
-   const shade=new T.Color([0x824631,0x6d3d2d,0xa15d43][Math.floor(rnd()*3)]);shade.multiplyScalar(.84+rnd()*.26);innerMesh.setColorAt(innerIndex,shade);innerIndex++;
+   const shade=new T.Color(revealPalette[(i+course+1)%revealPalette.length]);
+   shade.multiplyScalar(.97+((i+course)%3)*.02);
+   innerMesh.setColorAt(innerIndex,shade);innerIndex++;
   }
  }
- innerMesh.count=innerIndex;innerMesh.instanceMatrix.needsUpdate=true;if(innerMesh.instanceColor)innerMesh.instanceColor.needsUpdate=true;innerMesh.castShadow=true;innerMesh.receiveShadow=true;scene.add(innerMesh);
- // Torn plaster and broken masonry fragments at the cavity rim, batched as instances.
- const plasterMat=new T.MeshStandardMaterial({color:0x9f8b78,roughness:1,bumpMap:mortarTex,bumpScale:.09});const plasterGeo=new T.DodecahedronGeometry(1,0);const plasterMesh=new T.InstancedMesh(plasterGeo,plasterMat,130);const plasterTemp=new T.Object3D();
- for(let i=0;i<130;i++){let px,py;if(i<82){const a=rnd()*Math.PI;px=cx+(rx+.05+rnd()*.17)*Math.cos(a);py=springY+(archRise+.04+rnd()*.16)*Math.sin(a);}else{const side=i%2?1:-1;px=cx+side*(rx+.05+rnd()*.17);py=floorY+rnd()*(springY-floorY);}plasterTemp.position.set(px,py,-.05);plasterTemp.rotation.set(rnd()*Math.PI,rnd()*Math.PI,rnd()*Math.PI);const size=.08+rnd()*.17;plasterTemp.scale.set(size*(.55+rnd()*.9),size*(.45+rnd()*.9),size*(.3+rnd()*.8));plasterTemp.updateMatrix();plasterMesh.setMatrixAt(i,plasterTemp.matrix);const shade=new T.Color(rnd()>.55?0x9f8b78:0x6c5140);shade.multiplyScalar(.82+rnd()*.28);plasterMesh.setColorAt(i,shade);}
- plasterMesh.instanceMatrix.needsUpdate=true;if(plasterMesh.instanceColor)plasterMesh.instanceColor.needsUpdate=true;plasterMesh.castShadow=true;plasterMesh.receiveShadow=true;scene.add(plasterMesh);
- // Structural cracks radiate from the opening into surrounding brickwork.
- const fractureDark=new T.MeshStandardMaterial({color:0x2b1711,roughness:1});
- const fractureEdge=new T.MeshStandardMaterial({color:0xc18a62,roughness:1});
- const fracturePaths=[
-  [[cx-rx*.78,springY+archRise*.78],[cx-rx*.98,springY+archRise*.92],[cx-rx-.38,springY+archRise*.89],[cx-rx-.63,springY+archRise*.98]],
-  [[cx+rx*.66,springY+archRise*.75],[cx+rx*.91,springY+archRise*.88],[cx+rx+.30,springY+archRise*.84],[cx+rx+.48,springY+archRise*.94]],
-  [[cx-rx,springY-.12],[cx-rx-.22,springY-.35],[cx-rx-.18,springY-.62],[cx-rx-.42,springY-.81]],
-  [[cx+rx,springY-.02],[cx+rx+.22,springY-.25],[cx+rx+.18,springY-.48],[cx+rx+.38,springY-.66]]
- ];
- fracturePaths.forEach(path=>{
-  const curve=new T.CatmullRomCurve3(path.map(([x,y])=>new T.Vector3(x,y,.035)));
-  scene.add(new T.Mesh(new T.TubeGeometry(curve,24,.018,5,false),fractureDark));
-  const lit=path.map(([x,y])=>new T.Vector3(x-.025,y+.018,.039));
-  scene.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(lit),24,.006,4,false),fractureEdge));
- });
+ innerMesh.count=innerIndex;
+ innerMesh.instanceMatrix.needsUpdate=true;
+ if(innerMesh.instanceColor)innerMesh.instanceColor.needsUpdate=true;
+ innerMesh.castShadow=true;innerMesh.receiveShadow=true;scene.add(innerMesh);
  // Inner side-wall darkness behind the shelves.
  const sideGlow=new T.PointLight(0x9b5634,5,5,2);sideGlow.position.set(cx,cy,-1.25);scene.add(sideGlow);
  // Weathered oak: visible grain canvas, bump relief, rounded extruded shelf boards.
