@@ -384,6 +384,8 @@
     byId('record-sections').value = '{}';
     byId('record-references').value = '[]';
     byId('paper-mime').value = 'application/pdf';
+    byId('paper-upload').value = '';
+    byId('paper-storage-status').textContent = 'No PDF uploaded to private storage yet.';
     setEditorEnabled(true);
     setStatus('editor-status', 'New draft. Save it to create a database record.', 'info');
     byId('last-saved').textContent = 'Not saved yet';
