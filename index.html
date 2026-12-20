@@ -812,7 +812,7 @@ function createScene(T){
  const fill=new T.DirectionalLight(0xc49a75,.22);fill.position.set(7,2,6);scene.add(fill);
  const mortarTex=noiseTexture('#7e6e61',37);const mortar=new T.MeshStandardMaterial({color:0x988778,map:mortarTex,bumpMap:mortarTex,bumpScale:.055,roughness:1});
  const wallShape=new T.Shape();wallShape.moveTo(-wallWidth/2,-wallHeight/2);wallShape.lineTo(wallWidth/2,-wallHeight/2);wallShape.lineTo(wallWidth/2,wallHeight/2);wallShape.lineTo(-wallWidth/2,wallHeight/2);wallShape.closePath();
- const windowX=mobileLayout?3.35:10.0,windowY=1.42,windowW=mobileLayout?1.80:2.60,windowH=mobileLayout?2.05:2.35;
+ const windowX=mobileLayout?3.25:9.75,windowY=1.42,windowW=mobileLayout?2.25:3.45,windowH=mobileLayout?2.55:2.95;
  const windowBounds={left:windowX-windowW/2,right:windowX+windowW/2,bottom:windowY-windowH/2,top:windowY+windowH/2};
  const wallHole=new T.Path();wallHole.moveTo(cx-rx,floorY);
  // Clean vertical jambs with a continuous rounded arch and level sill.
