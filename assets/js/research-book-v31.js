@@ -323,7 +323,7 @@
     if(!record)throw new Error('FADH is not present in the public research catalogue');
 
     var authors=(record.authors||[]).map(function(item){
-      return item.display_name||item.full_name;
+      return item.full_name||item.display_name;
     }).filter(Boolean);
     var author=authors.join(', ')||'Author not listed';
     var domains=(record.domains||[]).map(function(item){return item.name;}).filter(Boolean).join(' · ')||'Research domains not assigned';
