@@ -28,7 +28,7 @@ The workflow runs every Sunday at 20:30 UTC (Monday 02:00 India time) after the 
 2. Verify checksums with `sha256sum -c SHA256SUMS.txt`.
 3. Restore to a separate test Supabase project first. Do not test restores against production.
 4. Use the Supabase CLI / PostgreSQL restore procedure appropriate to the target project's Postgres version. Restore roles, schema, then data in that order.
-5. Recreate Storage bucket settings and RLS policies if restoring to a new project, then upload files from `storage/research-papers`.
+5. Recreate the Storage bucket before uploading files: bucket ID `research-papers`, **private**, max size **52,428,800 bytes (50 MiB)**, allowed MIME type `application/pdf`. Reapply `supabase/migrations/20261220192000_restrict_published_pdf_reads_to_anon.sql` after restoring the public application schema, then upload files from `storage/research-papers`.
 6. Reconfigure Auth settings, API keys, redirect URLs, SMTP, MFA, and secrets. Supabase internal Auth and Storage schemas are not included in this application dump.
 7. Verify public catalogue reads, administrator MFA, private draft PDF access, published PDF links, and record counts before switching production traffic.
 
