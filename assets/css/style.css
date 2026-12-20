@@ -1637,3 +1637,202 @@ body:has(.dark-home) .fgrid{grid-template-columns:2fr 1fr 1fr!important;gap:2rem
   .book-cover{transition:none!important}
 }
 
+
+
+
+/* FUNDANICS HERITAGE THEME — shared visual language from the brick-world homepage.
+   Applies to all standard public pages; the 3D homepage keeps its own scene styling. */
+:root{
+  color-scheme:dark;
+  --bg:#241a15;--bg-soft:#30231c;--silver:#6a5140;--silver-2:#b99b7d;
+  --line:rgba(211,176,139,.19);--ink:#f3e9dc;--ink-2:#d2c1af;--ink-3:#a8947f;
+  --accent:#d3a47d;--accent-soft:rgba(141,73,52,.2);
+  --s-verified:#8fc59a;--s-plausible:#9fc5d6;--s-hypothesis:#e3bd70;
+  --s-investigating:#c5a7db;--s-disproven:#e39a8e;
+  --night:#1c1714;--night-text:#f3e9dc;--night-line:rgba(211,176,139,.19);
+}
+html:not(:has(.dark-home)),body:not(:has(.dark-home)){
+  background-color:#211813!important;color:#f3e9dc!important;
+}
+body:not(:has(.dark-home)){
+  background-image:
+    radial-gradient(ellipse at 52% 0%,rgba(167,91,58,.19),transparent 58%),
+    repeating-linear-gradient(0deg,transparent 0 20px,rgba(18,12,9,.34) 20px 22px,transparent 22px 24px),
+    repeating-linear-gradient(90deg,transparent 0 43px,rgba(18,12,9,.24) 43px 45px,transparent 45px 90px),
+    repeating-linear-gradient(90deg,transparent 0 43px,rgba(18,12,9,.24) 43px 45px,transparent 45px 90px)!important;
+  background-size:100% 100%,90px 48px,90px 48px,90px 48px!important;
+  background-position:0 0,0 0,0 0,45px 24px!important;
+  background-attachment:fixed!important;
+}
+body:not(:has(.dark-home)) #cosmic-backdrop{display:none!important}
+body:not(:has(.dark-home)) .site-header{
+  background:rgba(28,20,15,.88)!important;border-bottom:1px solid rgba(211,176,139,.17)!important;
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  box-shadow:0 10px 30px rgba(0,0,0,.15);
+}
+body:not(:has(.dark-home)) .brand{color:#f5ecdf!important}
+body:not(:has(.dark-home)) .nav a{color:#d1c2b2!important;border-color:transparent!important}
+body:not(:has(.dark-home)) .nav a:hover,
+body:not(:has(.dark-home)) .nav a[aria-current=page]{color:#fff1dc!important;border-color:#c7a77a!important}
+body:not(:has(.dark-home)) .menu-btn{
+  color:#f3e9dc!important;border-color:rgba(211,176,139,.3)!important;background:rgba(199,167,122,.08)!important;
+}
+@media(max-width:960px){
+  body:not(:has(.dark-home)) .nav{
+    background:rgba(28,20,15,.98)!important;border:1px solid rgba(211,176,139,.2)!important;
+    box-shadow:0 20px 50px rgba(0,0,0,.42);
+  }
+  body:not(:has(.dark-home)) .nav a{border-bottom:1px solid rgba(211,176,139,.13)!important}
+}
+body:not(:has(.dark-home)) main{background:transparent!important;color:#f3e9dc!important}
+body:not(:has(.dark-home)) .pagehead{
+  background:radial-gradient(ellipse at 75% 10%,rgba(157,91,58,.2),transparent 48%),linear-gradient(180deg,rgba(45,30,22,.72),rgba(33,24,19,.18))!important;
+  border-bottom:1px solid rgba(211,176,139,.17)!important;
+}
+body:not(:has(.dark-home)) .pagehead h1,
+body:not(:has(.dark-home)) h1,body:not(:has(.dark-home)) h2,
+body:not(:has(.dark-home)) h3,body:not(:has(.dark-home)) h4,
+body:not(:has(.dark-home)) h5,body:not(:has(.dark-home)) h6{color:#f2e7d8!important}
+body:not(:has(.dark-home)) .pagehead .lead{color:#d1c0ae!important}
+body:not(:has(.dark-home)) .eyebrow,
+body:not(:has(.dark-home)) .crumbs,
+body:not(:has(.dark-home)) .live-eyebrow,
+body:not(:has(.dark-home)) .live-section-label{color:#c39169!important}
+body:not(:has(.dark-home)) p,
+body:not(:has(.dark-home)) li,
+body:not(:has(.dark-home)) dd,
+body:not(:has(.dark-home)) td,
+body:not(:has(.dark-home)) th,
+body:not(:has(.dark-home)) blockquote,
+body:not(:has(.dark-home)) figcaption{color:#d0c0af}
+body:not(:has(.dark-home)) strong,body:not(:has(.dark-home)) b{color:#f3e9dc}
+body:not(:has(.dark-home)) a{
+  color:#e0bd98;text-decoration-color:rgba(211,164,125,.4);text-underline-offset:3px;
+}
+body:not(:has(.dark-home)) a:hover{color:#fff1df;text-decoration-color:currentColor}
+body:not(:has(.dark-home)) hr{border:0;border-top:1px solid rgba(211,176,139,.2)}
+body:not(:has(.dark-home)) .entry,
+body:not(:has(.dark-home)) .row,
+body:not(:has(.dark-home)) .tool,
+body:not(:has(.dark-home)) .stat,
+body:not(:has(.dark-home)) .presence li,
+body:not(:has(.dark-home)) .news,
+body:not(:has(.dark-home)) .banner,
+body:not(:has(.dark-home)) .pending,
+body:not(:has(.dark-home)) .note,
+body:not(:has(.dark-home)) .pubinfo,
+body:not(:has(.dark-home)) .cols>*,
+body:not(:has(.dark-home)) .cols a.cell,
+body:not(:has(.dark-home)) .out,
+body:not(:has(.dark-home)) .empty,
+body:not(:has(.dark-home)) .meta,
+body:not(:has(.dark-home)) .toc ol{
+  background:linear-gradient(145deg,rgba(57,38,27,.92),rgba(35,25,19,.96))!important;
+  border-color:rgba(211,176,139,.2)!important;color:#d2c1af!important;
+  box-shadow:0 14px 40px rgba(0,0,0,.13);
+}
+body:not(:has(.dark-home)) .entry,
+body:not(:has(.dark-home)) .row,
+body:not(:has(.dark-home)) .tool,
+body:not(:has(.dark-home)) .banner,
+body:not(:has(.dark-home)) .pending,
+body:not(:has(.dark-home)) .empty,
+body:not(:has(.dark-home)) .out,
+body:not(:has(.dark-home)) .pubinfo,
+body:not(:has(.dark-home)) .cols>*{
+  border:1px solid rgba(211,176,139,.2)!important;border-radius:9px;
+}
+body:not(:has(.dark-home)) .entry{padding:clamp(1.1rem,2.5vw,1.8rem)!important;margin:1rem 0!important}
+body:not(:has(.dark-home)) .entry h2 a,
+body:not(:has(.dark-home)) .row h2 a,
+body:not(:has(.dark-home)) .row h3 a{color:#f3e9dc!important}
+body:not(:has(.dark-home)) .entry p,
+body:not(:has(.dark-home)) .row p,
+body:not(:has(.dark-home)) .desc{color:#c7b6a4!important}
+body:not(:has(.dark-home)) .entry .no,
+body:not(:has(.dark-home)) .row .id{color:#b39172!important}
+body:not(:has(.dark-home)) .cols{border-color:rgba(211,176,139,.18)!important;background:transparent!important;gap:1px!important}
+body:not(:has(.dark-home)) .cols a.cell:hover{background:rgba(141,73,52,.24)!important}
+body:not(:has(.dark-home)) .stats{background:rgba(43,29,22,.86)!important;border-color:rgba(211,176,139,.2)!important}
+body:not(:has(.dark-home)) .stat{border-color:rgba(211,176,139,.2)!important}
+body:not(:has(.dark-home)) .stat b{color:#f2e7d8!important}
+body:not(:has(.dark-home)) .badge{
+  background:rgba(199,167,122,.08)!important;border:1px solid rgba(211,176,139,.23)!important;color:#ead9c5!important;
+}
+body:not(:has(.dark-home)) .badge.verified{color:#a8d4ad!important;background:rgba(83,139,89,.12)!important}
+body:not(:has(.dark-home)) .badge.plausible{color:#a9cbdc!important}
+body:not(:has(.dark-home)) .badge.hypothesis{color:#e3bd70!important}
+body:not(:has(.dark-home)) .badge.investigating{color:#d0b4e2!important;background:rgba(127,88,151,.13)!important}
+body:not(:has(.dark-home)) .badge.disproven{color:#e39a8e!important}
+body:not(:has(.dark-home)) .tag{
+  border-color:rgba(211,176,139,.2)!important;background:rgba(199,167,122,.07)!important;color:#dfcbb5!important;
+}
+body:not(:has(.dark-home)) a.tag:hover{background:rgba(141,73,52,.2)!important}
+body:not(:has(.dark-home)) table.data{
+  width:100%;border:1px solid rgba(211,176,139,.2)!important;border-collapse:collapse;
+  background:rgba(34,24,18,.82)!important;color:#d2c1af!important;
+}
+body:not(:has(.dark-home)) table.data th,
+body:not(:has(.dark-home)) table.data td{
+  border:1px solid rgba(211,176,139,.18)!important;padding:.65rem .8rem;color:#d2c1af!important;background:transparent!important;
+}
+body:not(:has(.dark-home)) table.data th{background:rgba(141,73,52,.22)!important;color:#f3e9dc!important}
+body:not(:has(.dark-home)) table.data tr:nth-child(even){background:rgba(199,167,122,.035)!important}
+body:not(:has(.dark-home)) .meta{display:grid;border:1px solid rgba(211,176,139,.2)!important;background:rgba(44,30,22,.84)!important}
+body:not(:has(.dark-home)) .meta div{border-color:rgba(211,176,139,.17)!important;background:transparent!important}
+body:not(:has(.dark-home)) pre,
+body:not(:has(.dark-home)) pre.eq,
+body:not(:has(.dark-home)) code{
+  background:rgba(18,13,10,.72)!important;color:#eadbc9!important;border-color:rgba(211,176,139,.18)!important;
+}
+body:not(:has(.dark-home)) input[type=text],
+body:not(:has(.dark-home)) input[type=search],
+body:not(:has(.dark-home)) input[type=email],
+body:not(:has(.dark-home)) input[type=number],
+body:not(:has(.dark-home)) select,
+body:not(:has(.dark-home)) textarea,
+body:not(:has(.dark-home)) input:not([type]){
+  background:rgba(23,16,12,.88)!important;color:#f3e9dc!important;border:1px solid rgba(211,176,139,.27)!important;border-radius:5px!important;
+}
+body:not(:has(.dark-home)) input::placeholder,
+body:not(:has(.dark-home)) textarea::placeholder{color:#9d8874!important}
+body:not(:has(.dark-home)) input:focus,
+body:not(:has(.dark-home)) textarea:focus,
+body:not(:has(.dark-home)) select:focus,
+body:not(:has(.dark-home)) button:focus-visible,
+body:not(:has(.dark-home)) a:focus-visible{
+  outline:2px solid #d3a47d!important;outline-offset:3px!important;
+}
+body:not(:has(.dark-home)) .btn{
+  background:linear-gradient(145deg,#b97b53,#81482f)!important;color:#fff1df!important;
+  border:1px solid rgba(232,194,158,.4)!important;border-radius:3px 13px 4px 10px;
+}
+body:not(:has(.dark-home)) .btn:hover{background:linear-gradient(145deg,#c98a61,#965639)!important;color:#fff8ee!important}
+body:not(:has(.dark-home)) .btn.ghost{
+  background:rgba(199,167,122,.07)!important;color:#ead6bd!important;border:1px solid rgba(211,176,139,.32)!important;
+}
+body:not(:has(.dark-home)) .out{background:rgba(23,16,12,.82)!important}
+body:not(:has(.dark-home)) .out dt{color:#c6b49f!important}
+body:not(:has(.dark-home)) .out dd{color:#f3e9dc!important}
+body:not(:has(.dark-home)) .simp{
+  border:1px solid rgba(211,176,139,.22)!important;border-radius:99px!important;color:#d4b18f!important;background:rgba(199,167,122,.06)!important;
+}
+body:not(:has(.dark-home)) .empty{color:#eadbc9!important;border:1px dashed rgba(211,176,139,.35)!important}
+body:not(:has(.dark-home)) .toc ol{border-color:rgba(211,176,139,.2)!important}
+body:not(:has(.dark-home)) .toc a{color:#d1c0ae!important}
+body:not(:has(.dark-home)) .toc a:hover{color:#fff1df!important;background:rgba(141,73,52,.16)!important}
+body:not(:has(.dark-home)) .site-footer{
+  background:linear-gradient(180deg,rgba(29,20,15,.2),rgba(13,9,7,.94))!important;
+  border-top:1px solid rgba(211,176,139,.17)!important;color:#b5a18c!important;
+}
+body:not(:has(.dark-home)) .site-footer h2{color:#f2e7d8!important}
+body:not(:has(.dark-home)) .site-footer a{color:#e0bd98!important}
+body:not(:has(.dark-home)) .site-footer p,
+body:not(:has(.dark-home)) .site-footer li{color:#aa9681!important}
+body:not(:has(.dark-home)) .legal{border-color:rgba(211,176,139,.18)!important;color:#927d69!important}
+body:not(:has(.dark-home)) .skip:focus,
+body:not(:has(.dark-home)) .skip:focus-visible{
+  background:#2b1d15!important;color:#fff1df!important;border:1px solid #c7a77a!important;outline:2px solid #d3a47d!important;
+}
+body:not(:has(.dark-home)) canvas:not(.orbital-canvas){border-color:rgba(211,176,139,.2)!important;background:rgba(22,16,12,.82)!important}
+body:not(:has(.dark-home)) ::selection{background:rgba(199,167,122,.34);color:#fff6e9}
