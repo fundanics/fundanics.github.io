@@ -70,6 +70,8 @@
   async function authorizeSession(session) {
     if (!session || !session.user) {
       currentUser = null;
+      pendingMfaFactorId = null;
+      pendingMfaChallengeId = null;
       setLoginVisible(true);
       setEditorEnabled(false);
       return;
@@ -80,6 +82,22 @@
       currentUser = null;
       setLoginVisible(true);
       setStatus('login-status', 'This account is not authorized for FUNDANICS administration.', 'error');
+      return;
+    }
+
+    var assurance = await supabaseClient.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (assurance.error) throw assurance.error;
+    if (!assurance.data || assurance.data.currentLevel !== 'aal2') {
+      var factorResult = await supabaseClient.auth.mfa.listFactors();
+      if (factorResult.error) throw factorResult.error;
+      var verifiedFactors = (factorResult.data.totp || []).filter(function (factor) {
+        return factor.status === 'verified';
+      });
+      if (verifiedFactors.length) {
+        await showMfaChallenge(verifiedFactors[0]);
+      } else {
+        await showMfaEnrollment();
+      }
       return;
     }
 
@@ -119,6 +137,99 @@
     } finally {
       button.disabled = false;
       button.innerHTML = 'Send secure sign-in link <span>↗</span>';
+    }
+  }
+
+  var pendingMfaFactorId = null;
+  var pendingMfaChallengeId = null;
+  var pendingMfaMode = null;
+
+  function setMfaVisible() {
+    byId('login-view').hidden = true;
+    byId('dashboard-view').hidden = true;
+    byId('mfa-view').hidden = false;
+  }
+
+  async function showMfaEnrollment() {
+    pendingMfaMode = 'enroll';
+    setMfaVisible();
+    byId('mfa-enroll-panel').hidden = false;
+    byId('mfa-challenge-panel').hidden = true;
+    byId('mfa-qr-image').hidden = true;
+    byId('mfa-secret').textContent = '';
+    setStatus('mfa-status','Creating your private authenticator setup…','info');
+    try {
+      var enrolled = await supabaseClient.auth.mfa.enroll({
+        factorType:'totp',
+        friendlyName:'FUNDANICS administrator authenticator'
+      });
+      if (enrolled.error) throw enrolled.error;
+      pendingMfaFactorId = enrolled.data.id;
+      var totp = enrolled.data.totp || {};
+      if (!totp.qr_code || !totp.secret) throw new Error('Supabase did not return the authenticator QR code and secret.');
+      byId('mfa-qr-image').src = totp.qr_code;
+      byId('mfa-qr-image').hidden = false;
+      byId('mfa-secret').textContent = totp.secret;
+      var challenge = await supabaseClient.auth.mfa.challenge({factorId:pendingMfaFactorId});
+      if (challenge.error) throw challenge.error;
+      pendingMfaChallengeId = challenge.data.id;
+      byId('mfa-heading').textContent = 'Set up your authenticator.';
+      byId('mfa-copy').textContent = 'Scan this QR code with an authenticator app, such as Google Authenticator, Microsoft Authenticator or 1Password. Then enter the current six-digit code.';
+      setStatus('mfa-status','Authenticator setup created. Keep the secret private and do not share screenshots of this screen.','info');
+    } catch (error) {
+      setStatus('mfa-status','Could not start authenticator setup: ' + (error.message || error) + '. Use Retry setup after resolving the issue.','error');
+    }
+  }
+
+  async function showMfaChallenge(factor) {
+    pendingMfaMode = 'challenge';
+    pendingMfaFactorId = factor.id;
+    setMfaVisible();
+    byId('mfa-enroll-panel').hidden = true;
+    byId('mfa-challenge-panel').hidden = false;
+    byId('mfa-heading').textContent = 'Verify your identity.';
+    byId('mfa-copy').textContent = 'Enter the current six-digit code from your registered FUNDANICS authenticator app.';
+    setStatus('mfa-status','Preparing a secure verification challenge…','info');
+    try {
+      var challenge = await supabaseClient.auth.mfa.challenge({factorId:pendingMfaFactorId});
+      if (challenge.error) throw challenge.error;
+      pendingMfaChallengeId = challenge.data.id;
+      setStatus('mfa-status','Enter the code from your authenticator app.','info');
+      byId('mfa-code').focus();
+    } catch (error) {
+      setStatus('mfa-status','Could not prepare verification: ' + (error.message || error),'error');
+    }
+  }
+
+  async function verifyMfaCode() {
+    var code = byId('mfa-code').value.replace(/\\s/g,'');
+    if (!/^\\d{6}$/.test(code)) {
+      setStatus('mfa-status','Enter the six-digit code shown by your authenticator app.','error');
+      return;
+    }
+    if (!pendingMfaFactorId || !pendingMfaChallengeId) {
+      setStatus('mfa-status','The verification challenge is missing. Reload the page and sign in again.','error');
+      return;
+    }
+    var button = byId('mfa-verify');
+    button.disabled = true;
+    setStatus('mfa-status','Verifying authenticator code…','info');
+    try {
+      var verified = await supabaseClient.auth.mfa.verify({
+        factorId:pendingMfaFactorId,
+        challengeId:pendingMfaChallengeId,
+        code:code
+      });
+      if (verified.error) throw verified.error;
+      byId('mfa-code').value = '';
+      setStatus('mfa-status','Second factor verified. Opening the administration workspace…','success');
+      var session = await supabaseClient.auth.getSession();
+      if (session.error) throw session.error;
+      await authorizeSession(session.data.session);
+    } catch (error) {
+      setStatus('mfa-status','Verification failed: ' + (error.message || error) + '. Check your device time and use the newest code.','error');
+    } finally {
+      button.disabled = false;
     }
   }
 
@@ -598,6 +709,21 @@
   function wireEvents() {
     byId('send-link').addEventListener('click',sendMagicLink);
     byId('password-login').addEventListener('click',signInWithPassword);
+    byId('mfa-verify').addEventListener('click',verifyMfaCode);
+    byId('mfa-code').addEventListener('keydown',function(event){
+      if(event.key==='Enter'){event.preventDefault();verifyMfaCode();}
+    });
+    byId('mfa-retry').addEventListener('click',function(){
+      if(pendingMfaMode==='enroll') showMfaEnrollment();
+      else {
+        var factors= supabaseClient.auth.mfa.listFactors();
+        factors.then(function(result){
+          var factor=(result.data && result.data.totp || []).find(function(item){return item.status==='verified';});
+          if(factor) showMfaChallenge(factor);
+          else showMfaEnrollment();
+        }).catch(function(error){setStatus('mfa-status',error.message||'Could not reload MFA factors.','error');});
+      }
+    });
     byId('admin-password').addEventListener('keydown',function(event){
       if(event.key==='Enter'){event.preventDefault();signInWithPassword();}
     });
@@ -689,14 +815,14 @@
 
     // Subscribe after callback processing so INITIAL_SESSION cannot race the
     // explicit PKCE exchange above.
-    supabaseClient.auth.onAuthStateChange(function (event, session) {
-      if (event === 'INITIAL_SESSION') return;
-      window.setTimeout(function () {
-        authorizeSession(session).catch(function (error) {
-          setLoginVisible(true);
-          setStatus('login-status',error.message || 'Could not verify administrator session.','error');
-        });
-      },0);
+    supabaseClient.auth.onAuthStateChange(function (event) {
+      if (event === 'SIGNED_OUT') {
+        currentUser = null;
+        pendingMfaFactorId = null;
+        pendingMfaChallengeId = null;
+        setLoginVisible(true);
+        setEditorEnabled(false);
+      }
     });
   }
 
