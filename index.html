@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#211813">
-<meta name="fundanics-build" content="3d-paired-books-rotating-quote-rail-v16-20261220">
+<meta name="fundanics-build" content="3d-readable-quote-plank-v17-20261220">
 <title>FUNDANICS — Knowledge is built brick by brick</title>
 <meta name="description" content="FUNDANICS is an independent scientific research archive for theories, hypotheses, investigations and evidence-led work.">
 <style>
@@ -936,19 +936,25 @@ function createScene(T){
  const quoteRail=new T.Mesh(flatBoardGeometry(quoteRailWidth,.32,.20,.055),woodMat);
  quoteRail.position.set(cx,quoteRailY,quoteRailZ);
  quoteRail.castShadow=true;quoteRail.receiveShadow=true;scene.add(quoteRail);
+ // Match the drawing canvas to the physical plank face so its type is never stretched.
+ const quoteFaceWidth=quoteRailWidth-.10,quoteFaceHeight=.255;
+ const quoteFaceAspect=quoteFaceWidth/quoteFaceHeight;
+ const quoteMaxTexture=Math.min(8192,renderer.capabilities.maxTextureSize||4096);
+ const quoteCanvasHeight=Math.min(420,Math.floor(quoteMaxTexture/quoteFaceAspect));
  const quoteFaceCanvas=document.createElement('canvas');
- quoteFaceCanvas.width=1536;quoteFaceCanvas.height=300;
- const quoteFaceCtx=quoteFaceCanvas.getContext('2d');
+ quoteFaceCanvas.width=Math.max(1024,Math.round(quoteCanvasHeight*quoteFaceAspect));
+ quoteFaceCanvas.height=Math.max(180,quoteCanvasHeight);
+ const quoteFaceCtx=quoteFaceCanvas.getContext('2d',{alpha:false});
  const quoteFaceTexture=new T.CanvasTexture(quoteFaceCanvas);
  quoteFaceTexture.colorSpace=T.SRGBColorSpace;
- quoteFaceTexture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+ quoteFaceTexture.anisotropy=Math.min(16,renderer.capabilities.getMaxAnisotropy());
  quoteFaceTexture.magFilter=T.LinearFilter;
  quoteFaceTexture.minFilter=T.LinearMipmapLinearFilter;
  quoteFaceTexture.generateMipmaps=true;
  quoteFaceTexture.needsUpdate=true;
  sceneState.quoteTexture=quoteFaceTexture;
  const quoteFaceMaterial=new T.MeshBasicMaterial({map:quoteFaceTexture,transparent:false,toneMapped:false});
- const quoteFace=new T.Mesh(new T.PlaneGeometry(quoteRailWidth-.10,.255),quoteFaceMaterial);
+ const quoteFace=new T.Mesh(new T.PlaneGeometry(quoteFaceWidth,quoteFaceHeight),quoteFaceMaterial);
  quoteFace.position.set(cx,quoteRailY,quoteRailZ+.103);
  quoteFace.renderOrder=5;scene.add(quoteFace);
  const archiveQuotes=[
@@ -962,24 +968,21 @@ function createScene(T){
   const ctx=quoteFaceCtx,w=quoteFaceCanvas.width,h=quoteFaceCanvas.height;
   ctx.clearRect(0,0,w,h);
   const bg=ctx.createLinearGradient(0,0,w,h);
-  bg.addColorStop(0,'#352116');bg.addColorStop(.48,'#21150f');bg.addColorStop(1,'#49301e');
+  bg.addColorStop(0,'#302016');bg.addColorStop(.5,'#1b120d');bg.addColorStop(1,'#3e291b');
   ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
-  ctx.strokeStyle='rgba(221,184,128,.9)';ctx.lineWidth=5;ctx.strokeRect(15,14,w-30,h-28);
-  ctx.strokeStyle='rgba(221,184,128,.35)';ctx.lineWidth=2;ctx.strokeRect(27,26,w-54,h-52);
+  ctx.strokeStyle='rgba(232,197,143,.95)';ctx.lineWidth=Math.max(3,h*.012);ctx.strokeRect(10,10,w-20,h-20);
+  ctx.strokeStyle='rgba(232,197,143,.42)';ctx.lineWidth=Math.max(2,h*.006);ctx.strokeRect(23,23,w-46,h-46);
   ctx.textAlign='center';ctx.textBaseline='middle';
-  ctx.fillStyle='#d4b384';ctx.font='600 19px Georgia,serif';
-  ctx.fillText('F U N D A N I C S   /   RESEARCH PRINCIPLE',w/2,64);
-  ctx.strokeStyle='rgba(221,184,128,.42)';ctx.lineWidth=2;
-  ctx.beginPath();ctx.moveTo(110,91);ctx.lineTo(w-110,91);ctx.stroke();
-  ctx.fillStyle='#fff0d2';ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=5;
   const quote=archiveQuotes[activeQuote];
-  let fontSize=58;
-  ctx.font='italic 600 '+fontSize+'px Georgia,serif';
-  while(ctx.measureText(quote).width>w-170&&fontSize>38){fontSize-=2;ctx.font='italic 600 '+fontSize+'px Georgia,serif';}
-  ctx.fillText(quote,w/2,178,w-170);
-  ctx.shadowBlur=0;
-  ctx.fillStyle='#c5a173';ctx.font='500 17px Georgia,serif';
-  ctx.fillText('FUNDANICS  ·  INDEPENDENT SCIENTIFIC RESEARCH',w/2,246);
+  let fontSize=Math.min(220,h*.66);
+  ctx.font='italic 700 '+fontSize+'px Georgia,serif';
+  while(ctx.measureText(quote).width>w*.84&&fontSize>54){
+   fontSize-=4;ctx.font='italic 700 '+fontSize+'px Georgia,serif';
+  }
+  ctx.fillStyle='#fff0d2';
+  ctx.shadowColor='rgba(0,0,0,.82)';ctx.shadowBlur=Math.max(3,h*.018);ctx.shadowOffsetY=Math.max(1,h*.006);
+  ctx.fillText(quote,w/2,h*.52,w*.84);
+  ctx.shadowBlur=0;ctx.shadowOffsetY=0;
   quoteFaceTexture.needsUpdate=true;
  }
  paintArchiveQuote();
