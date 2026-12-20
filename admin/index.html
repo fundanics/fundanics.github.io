@@ -28,7 +28,7 @@
         <input id="admin-email" type="email" value="thefundanics@gmail.com" readonly autocomplete="username">
         <button id="send-link" class="primary-button" type="button">Send secure sign-in link <span>↗</span></button>
         <p id="login-status" class="status-line" role="status" aria-live="polite">Only the designated mailbox is authorized.</p>
-        <p class="login-foot">Protected by Supabase Auth and PostgreSQL Row Level Security.</p>
+        <p class="login-foot">Protected by Supabase Auth and PostgreSQL Row Level Security. Sign-in redirect: add <code>https://fundanics.pages.dev/admin/</code> in Supabase Authentication → URL Configuration.</p>
       </div>
     </section>
 
@@ -101,8 +101,8 @@
             <section class="form-section">
               <div class="section-heading"><span>03</span><h3>Research organization</h3><small>Authors and scientific domains</small></div>
               <div class="field-grid two">
-                <div class="field"><label for="record-authors">Authors</label><select id="record-authors" multiple size="5" aria-describedby="author-help"></select><small id="author-help" class="field-help">Use Ctrl / Cmd to select multiple authors.</small></div>
-                <div class="field"><label for="record-domains">Domains</label><select id="record-domains" multiple size="5" aria-describedby="domain-help"></select><small id="domain-help" class="field-help">Use Ctrl / Cmd to select multiple domains.</small></div>
+                <div class="field"><label for="record-authors">Authors</label><select id="record-authors" multiple size="5" aria-describedby="author-help"></select><button id="add-author" class="inline-add" type="button">＋ Add author</button><small id="author-help" class="field-help">Use Ctrl / Cmd to select multiple authors.</small></div>
+                <div class="field"><label for="record-domains">Domains</label><select id="record-domains" multiple size="5" aria-describedby="domain-help"></select><button id="add-domain" class="inline-add" type="button">＋ Add domain</button><small id="domain-help" class="field-help">Use Ctrl / Cmd to select multiple domains.</small></div>
               </div>
             </section>
 
