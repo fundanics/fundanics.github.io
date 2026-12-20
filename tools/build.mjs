@@ -55,6 +55,8 @@ ${(crumbs + body).replace(/<pre class="eq"/g, '<pre class="eq" tabindex="0"')}
 </div>
 <p class="legal">FUNDANICS is an independent research initiative. It holds no institutional accreditation and claims none. Content is research in progress unless a page states otherwise. Licence: see the ${ext(REPO + '/blob/main/LICENSE', 'repository licence')}.</p>
 </div></footer>
+<script src="${r}assets/js/fundanics-db.js?v=20261220-db1" defer></script>
+<script src="${r}assets/js/catalogue-pages.js?v=20261220-db1" defer></script>
 <script src="${r}assets/js/nav.js?v=fundanics-earth-visibility-fallback-v23-20261216" defer></script>
 ${scripts.map(s => `<script src="${r}assets/js/${s}" defer></script>`).join('\n')}
 </body>
@@ -98,16 +100,7 @@ const rowHtml = (r, rel, hl = 3) => `<article class="row"><div class="id">${r.id
           <a class="dark-outline" href="./about/">Our Approach</a>
         </div>
       </div>
-      <div class="orbital-stage orbital-interactive" id="orbital-stage" aria-label="Interactive three-dimensional Earth. Drag to rotate, scroll to zoom, or use the controls." tabindex="0">
-        <div class="orbital-cross" aria-hidden="true"></div>
-        <div class="orbital-core" aria-hidden="true"><span class="core-texture"></span><span class="core-glint"></span></div>
-        <span class="orbit orbit-a" aria-hidden="true"></span><span class="orbit orbit-b" aria-hidden="true"></span><span class="orbit orbit-c" aria-hidden="true"></span>
-        <span class="orbital-node node-a" aria-hidden="true"></span><span class="orbital-node node-b" aria-hidden="true"></span><span class="orbital-node node-c" aria-hidden="true"></span>
-        <canvas class="orbital-canvas" id="orbital-canvas" aria-hidden="true"></canvas>
-        <div class="orbital-controls"><button type="button" id="orbit-reset" aria-label="Reset Earth view" title="Reset view">↺</button><button type="button" id="orbit-pause" aria-label="Pause Earth rotation" title="Pause rotation">Ⅱ</button></div>
-        <p class="orbital-hint">DRAG TO ROTATE <span>·</span> SCROLL TO ZOOM</p>
-        <div class="orbital-caption"><span>FIG. 001</span><span>FIELD / MATTER / MOTION</span></div>
-      </div>
+      
     </div>
     <div class="dark-bottom">
       <a href="./research/"><span class="dark-symbol">⌘</span><span><b>Research</b><small>Indexed papers and records</small></span></a>
@@ -144,7 +137,7 @@ const entryHtml = (e, rel) => {
 };
 {
   const body = head('Repository', 'Research Repository', 'Indexed research papers, theoretical investigations and scientific publications. Each entry links to its research page and, where one exists, its document.') + `
-<div class="wrap" id="research-app" data-root="../"><div class="entries" id="entries">${INDEX.filter(e => e.document && e.document.path).map(e => entryHtml(e, '../')).join('') || '<p class="empty">No research papers have been added yet.</p>'}</div></div><div style="height:4rem"></div>`;
+<div class="wrap" id="research-app" data-root="../"><p id="research-db-status" class="cite" role="status">Connecting to the live research catalogue…</p><div class="entries" id="entries">${INDEX.filter(e => e.document && e.document.path).map(e => entryHtml(e, '../')).join('') || '<p class="empty">No research papers have been added yet.</p>'}</div></div><div style="height:4rem"></div>`;
   write('research/index.html', layout({ title: 'Research Repository', desc: 'Index of FUNDANICS research papers, theoretical investigations and scientific publications, with links to each document and its publication details.', depth: 1, page: 'research/', body, scripts: ['research.js'] }));
 }
 
@@ -152,7 +145,7 @@ const entryHtml = (e, rel) => {
 {
   const steps = ['Original question', 'Existing scientific knowledge', 'Proposed mechanism', 'Mathematical formulation', 'Assumptions', 'Physical constraints', 'Contradictions and limitations', 'Testable predictions', 'Experimental requirements', 'Current conclusion'];
   const body = head('Theoretical investigations', 'Investigations', 'Developing unconventional scientific ideas under a fixed structure, so that every idea states what would count against it.') + `
-<div class="wrap" style="padding-top:2rem"><div class="rows">${RECORDS.map(r => rowHtml(r, '../', 2)).join('')}</div>
+<div class="wrap" style="padding-top:2rem"><div class="rows" data-db-list="investigations" data-db-root="../">${RECORDS.map(r => rowHtml(r, '../', 2)).join('')}</div>
 <section class="block" style="margin-top:3rem"><div class="two"><div><h2>The investigation structure</h2><p>Every investigation page uses the same ten fields, plus evidence, references and a version history. A field that has not been developed says so plainly and lists what is needed; nothing is filled in to look complete.</p></div>
 <ol>${steps.map(s => `<li>${s}</li>`).join('')}</ol></div></section></div>`;
   write('investigations/index.html', layout({ title: 'Theoretical Investigations', desc: 'FUNDANICS theoretical investigations: structured development of unconventional scientific ideas with explicit assumptions, constraints and testable predictions.', depth: 1, page: 'investigations/', body }));
@@ -180,8 +173,9 @@ for (const r of RECORDS) {
   const pubinfo = ent ? `<section class="pubinfo" aria-labelledby="pi"><h2 id="pi">Publication information</h2><dl class="meta"><div><dt>Platform</dt><dd>${pb && pb.platform ? (pb.url ? `<a href="${esc(pb.url)}">${esc(pb.platform)}</a>` : esc(pb.platform)) : ph('To be updated')}</dd></div><div><dt>DOI</dt><dd>${pb && pb.doi ? `<a href="https://doi.org/${esc(pb.doi)}">${esc(pb.doi)}</a>` : ph('To be assigned')}</dd></div><div><dt>Publication date</dt><dd>${pb && pb.date ? esc(pb.date) : ph('To be updated')}</dd></div><div><dt>Document</dt><dd>${ent.document ? `<a href="${ent.document.path.replace('hypothesis/' + r.slug + '/', '')}">PDF</a>` : ph('To be added')}</dd></div><div style="grid-column:1/-1"><dt>Citation</dt><dd>${pb && pb.citation ? esc(pb.citation) : ph('To be updated')}</dd></div></dl></section>` : '';
   const links = r.links ? `<p class="actions" style="margin:.8rem 0 0">${r.links.map(([t, h]) => `<a class="btn ghost" href="${h}">${esc(t)}</a>`).join('')}</p>` : '';
   const body = head('Research record · ' + r.id, esc(r.title), esc(r.short), crumb(rel, [[rel + 'investigations/', 'Investigations'], [null, r.acronym || r.title]])) + `
-<div class="wrap"><div style="padding-top:1.4rem">${badge(r.status)}</div>
+<div class="wrap" data-db-record="${r.slug}"><div style="padding-top:1.4rem">${badge(r.status)}</div>
 <dl class="meta"><div><dt>Identifier</dt><dd>${r.id}</dd></div><div><dt>Domain</dt><dd>${r.domains.map(d => `<a href="${rel}domains/${domSlug(d)}/">${esc(d)}</a>`).join(', ')}</dd></div><div><dt>Evidence class</dt><dd>${r.cls}</dd></div><div><dt>Author</dt><dd>${esc(r.author)}</dd></div><div><dt>Date</dt><dd>${r.date}</dd></div><div><dt>Version</dt><dd>${r.version}</dd></div></dl>
+<p id="db-live-state" class="cite" role="status">Checking live research catalogue…</p>
 ${r.banner ? `<div class="banner" role="note">${r.banner}</div>` : (r.needs ? `<div class="banner" role="note">This record is a structured scaffold. Fields marked “not yet developed” are intentionally empty rather than filled with unsupported content.</div>` : '')}
 ${pubinfo}
 <div class="rec"><nav class="toc" aria-label="On this page"><ol>${toc}</ol></nav><article>${secHtml}</article></div></div>`;
@@ -191,12 +185,12 @@ ${pubinfo}
 // ================= DOMAINS =================
 {
   const recsFor = n => RECORDS.filter(r => r.domains.includes(n));
-  const idx = head('Scientific domains', 'Domains', 'Ten areas of science and engineering in which FUNDANICS records are organized.') + `<div class="wrap" style="padding:2rem var(--pad) 4rem"><div class="cols">${DOMAINS.map(d => `<a class="cell" href="./${d.slug}/"><h2>${d.name}</h2><p>${d.scope}</p><p style="margin-top:.6rem;color:var(--ink-3)">${recsFor(d.name).length} record${recsFor(d.name).length === 1 ? '' : 's'}</p></a>`).join('')}</div></div>`;
+  const idx = head('Scientific domains', 'Domains', 'Ten areas of science and engineering in which FUNDANICS records are organized.') + `<div class="wrap" style="padding:2rem var(--pad) 4rem"><div class="cols" data-db-list="domains" data-db-root="../">${DOMAINS.map(d => `<a class="cell" href="./${d.slug}/"><h2>${d.name}</h2><p>${d.scope}</p><p style="margin-top:.6rem;color:var(--ink-3)">${recsFor(d.name).length} record${recsFor(d.name).length === 1 ? '' : 's'}</p></a>`).join('')}</div></div>`;
   write('domains/index.html', layout({ title: 'Scientific Domains', desc: 'FUNDANICS scientific domains: physics, mathematics, aerospace, mechanical engineering, chemistry, biology, energy, materials, AI and interdisciplinary research.', depth: 1, page: 'domains/', body: idx }));
   for (const d of DOMAINS) {
     const rs = recsFor(d.name);
     const body = head('Scientific domain', d.name, d.scope, crumb('../../', [['../', 'Domains'], [null, d.name]])) + `<div class="wrap" style="padding:2rem var(--pad) 4rem"><div class="two"><div><h2>Questions that belong here</h2><ul>${d.q.map(q => `<li>${q}</li>`).join('')}</ul><p style="color:var(--ink-3);font-size:.9rem">These are scope examples, not research results.</p></div>
-<div><h2>FUNDANICS records in this domain</h2>${rs.length ? `<div class="rows">${rs.map(r => rowHtml(r, '../../')).join('')}</div>` : `<p class="empty">No FUNDANICS record is assigned to ${d.name} yet.</p>`}</div></div></div>`;
+<div><h2>FUNDANICS records in this domain</h2><div class="rows" data-db-domain="${d.slug}" data-db-root="../../">${rs.length ? rs.map(r => rowHtml(r, '../../')).join('') : `<p class="empty">No FUNDANICS record is assigned to ${d.name} yet.</p>`}</div></div></div></div>`;
     write(`domains/${d.slug}/index.html`, layout({ title: d.name, desc: `FUNDANICS ${d.name}: ${d.scope}`, depth: 2, page: `domains/${d.slug}/`, body }));
   }
 }
@@ -205,7 +199,7 @@ ${pubinfo}
 {
   const pubs = INDEX.filter(e => e.publication && e.publication.platform);
   const items = pubs.map(e => { const p = e.publication; return `<article class="entry" id="${esc(e.slug)}"><h2>${esc(e.full_title)}</h2><p class="desc">${esc(e.author)}</p><p class="desc">${esc(e.description)}</p><p class="pubmeta">${esc(p.platform)}${p.date ? ' · ' + esc(p.date) : ''}${p.doi ? ` · DOI <a href="https://doi.org/${esc(p.doi)}">${esc(p.doi)}</a>` : ''}</p><p class="doc">${e.document ? `<a class="go" href="../${e.document.path}">PDF →</a> ` : ''}${p.url ? `<a class="go" href="${esc(p.url)}">${esc(p.platform)} record →</a> ` : ''}<a class="go" href="../${e.page}">Research page →</a></p>${p.citation ? `<h3>Citation</h3><pre class="eq" id="cite-${esc(e.slug)}">${esc(p.citation)}</pre><button class="btn ghost" type="button" data-copy="cite-${esc(e.slug)}">Copy citation</button>` : ''}</article>`; }).join('');
-  const body = head('Archive', 'Publications', 'Documents that have a formal publication record. An entry appears here only when its publication details exist.') + `<div class="wrap"><div class="entries">${items || '<p class="empty">No formally published documents yet.</p>'}</div><p style="padding:2rem 0 4rem"><a class="go" href="../research/">All research →</a></p></div>`;
+  const body = head('Archive', 'Publications', 'Documents that have a formal publication record. An entry appears here only when its publication details exist.') + `<div class="wrap"><div class="entries" data-db-list="publications" data-db-root="../">${items || '<p class="empty">No formally published documents yet.</p>'}</div><p style="padding:2rem 0 4rem"><a class="go" href="../research/">All research →</a></p></div>`;
   write('publications/index.html', layout({ title: 'Publications', desc: 'FUNDANICS documents with a formal publication record.', depth: 1, page: 'publications/', body }));
 }
 
