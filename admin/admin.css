@@ -232,3 +232,18 @@ input::placeholder,textarea::placeholder{color:#9d8874}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
   outline:2px solid #d3a47d;outline-offset:3px;
 }
+
+
+/* Operations health cards use the same warm surfaces as the rest of the control room. */
+.ops-card{
+  border-color:var(--line)!important;
+  border-radius:8px!important;
+  background:linear-gradient(145deg,rgba(57,38,27,.92),rgba(35,25,19,.96))!important;
+}
+.ops-card h2{color:#f2e7d8!important}
+.ops-card .eyebrow{color:#c39169!important}
+.ops-check b,.audit-event b{color:#f3e9dc!important}
+.ops-check small,.audit-event small{color:#b6a18c!important}
+.ops-indicator{background:#a8927f}
+.ops-indicator.ok{background:#8fc59a;box-shadow:0 0 0 3px rgba(143,197,154,.12)}
+.ops-indicator.warn{background:#e3bd70;box-shadow:0 0 0 3px rgba(227,189,112,.12)}
