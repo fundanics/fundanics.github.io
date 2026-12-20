@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#211813">
-<meta name="fundanics-build" content="3d-clean-finished-masonry-arch-v14-20261220">
+<meta name="fundanics-build" content="3d-paired-fadh-index-spines-v15-20261220">
 <title>FUNDANICS — Knowledge is built brick by brick</title>
 <meta name="description" content="FUNDANICS is an independent scientific research archive for theories, hypotheses, investigations and evidence-led work.">
 <style>
@@ -296,7 +296,7 @@ const $=id=>document.getElementById(id);
 const STORAGE_KEY='fundanics_hypotheses_v1';
 const MAX_FILE=8*1024*1024;
 const FADH={
- id:'FND-2026-002',title:'FADH',bindingColor:0x465442,fullTitle:'FUNDANICS Atomic Decoupling Hypothesis',author:'Kratik Sharma (Ontological Cipher)',date:'2026-11-29',category:'Physics',version:'1.0',status:'Published hypothesis',_height:1.08,_thickness:.42,
+ id:'FND-2026-002',title:'FADH',bindingColor:0x63362e,fullTitle:'FUNDANICS Atomic Decoupling Hypothesis',author:'Kratik Sharma (Ontological Cipher)',date:'2026-11-29',category:'Physics',version:'1.0',status:'Published hypothesis',_height:1.08,_thickness:.42,_lean:-.34,
  abstract:'Theoretical foundations, Floquet-engineered coupling modulation, and an experimental verification roadmap. The Floquet baseline is established physics; the proposed extension remains an unverified hypothesis.',
  pages:[
   {title:'FADH',body:'FUNDANICS ATOMIC DECOUPLING HYPOTHESIS\n\nTheoretical foundations, Floquet-engineered coupling modulation, and an experimental verification roadmap.\n\nResearch record: FND-2026-002\nAuthor: Kratik Sharma (Ontological Cipher)\nVersion: 1.0 · 29 November 2026\n\nStatus: hypothesis. The established Floquet baseline is distinguished from the unverified extension proposed in this manuscript.'},
@@ -315,7 +315,7 @@ const FADH={
  ]
 };
 if(FADH.pages.length%2!==0){FADH.pages.push({title:'References · continuation',body:'This final page completes the volume layout. Refer to the original manuscript for the complete bibliography and publication record.\n\nFUNDANICS · FND-2026-002'});}
-const INDEX_VOLUME={id:'FUNDANICS-INDEX',title:'INDEX',fullTitle:'FUNDANICS Research Index',author:'FUNDANICS',date:'2026',category:'Research archive',version:'LIVE',status:'Research directory',kind:'index',bindingColor:0x705338,_height:1.05,_thickness:.40,abstract:'The live directory of FUNDANICS research records, publications, domains and investigations.',pages:[{title:'Research index',body:'FUNDANICS RESEARCH ARCHIVE\n\nBrowse published papers, research records, research domains and ongoing investigations.\n\nThe current catalogue is available from the Research Index.'}]};
+const INDEX_VOLUME={id:'FUNDANICS-INDEX',title:'INDEX',fullTitle:'FUNDANICS Research Index',author:'FUNDANICS',date:'2026',category:'Research archive',version:'LIVE',status:'Research directory',kind:'index',bindingColor:0x405443,_height:1.05,_thickness:.40,_lean:0,abstract:'The live directory of FUNDANICS research records, publications, domains and investigations.',pages:[{title:'Research index',body:'FUNDANICS RESEARCH ARCHIVE\n\nBrowse published papers, research records, research domains and ongoing investigations.\n\nThe current catalogue is available from the Research Index.'}]};
 function buildReaderPages(record){
  const source=Array.isArray(record.pages)?record.pages.slice():[];
  let chapters=source;
@@ -913,8 +913,8 @@ function createScene(T){
  const shelfWidths=shelfLevels.map((y,row)=>row===0?Math.min(shelfBaseWidth,topAllowedHalf*2):shelfBaseWidth);
  // The display shelf has exactly two reserved volumes and no decorative book positions.
  sceneState.slots=[
-  {row:1,col:4,x:cx,y:shelfLevels[1],used:true,reserved:true,reserveKind:'fadh',recordId:FADH.id,width:.42},
-  {row:3,col:4,x:cx,y:shelfLevels[3],used:true,reserved:true,reserveKind:'index',recordId:INDEX_VOLUME.id,width:.40}
+  {row:1,col:3,x:cx-.32,y:shelfLevels[1],used:true,reserved:true,reserveKind:'fadh',recordId:FADH.id,width:.42},
+  {row:1,col:4,x:cx+.27,y:shelfLevels[1],used:true,reserved:true,reserveKind:'index',recordId:INDEX_VOLUME.id,width:.40}
  ];
  const flatShelfGeoByRow=shelfWidths.map(width=>flatBoardGeometry(width,.25,shelfDepth,.075));
  shelfLevels.forEach((y,index)=>{
@@ -930,13 +930,13 @@ function createScene(T){
   fascia.position.set(cx,y-.085,-.345);fascia.castShadow=true;scene.add(fascia);
  });
  // One recessed brass puck and focused warm spotlight illuminate the lectern rather than every shelf.
- const spotlightShelfY=shelfLevels[2];
+ const spotlightShelfY=shelfLevels[1];
  const puckMaterial=new T.MeshStandardMaterial({color:0xb58a55,metalness:.72,roughness:.32});
  const puck=new T.Mesh(new T.CylinderGeometry(.105,.105,.045,28),puckMaterial);
  puck.position.set(cx,spotlightShelfY-.145,-.86);puck.castShadow=true;scene.add(puck);
  const puckInset=new T.Mesh(new T.CylinderGeometry(.071,.071,.008,24),new T.MeshStandardMaterial({color:0xead0a0,metalness:.35,roughness:.42,emissive:0x4b2c13,emissiveIntensity:.12}));
  puckInset.position.set(cx,spotlightShelfY-.171,-.86);scene.add(puckInset);
- const lecternTarget=new T.Object3D();lecternTarget.position.set(cx,shelfLevels[3]+.45,-.83);scene.add(lecternTarget);
+ const lecternTarget=new T.Object3D();lecternTarget.position.set(cx,shelfLevels[1]+.45,-.83);scene.add(lecternTarget);
  const lecternSpot=new T.SpotLight(0xffc58b,21,4.4,Math.PI/5.2,.72,2);
  lecternSpot.position.set(cx,spotlightShelfY-.20,-.86);lecternSpot.target=lecternTarget;lecternSpot.castShadow=true;
  lecternSpot.shadow.mapSize.set(768,768);lecternSpot.shadow.bias=-.00025;scene.add(lecternSpot);
@@ -944,6 +944,24 @@ function createScene(T){
  const shelfPalette=[0x3d5946,0x6f3a30,0x875536,0x4b6461,0x665239,0x4d4d39,0x513b32,0x394b5a];
  const shelfLeatherMaterials=new Map();
  function getShelfLeather(color){if(!shelfLeatherMaterials.has(color))shelfLeatherMaterials.set(color,new T.MeshPhysicalMaterial({color,roughness:.68,metalness:.01,clearcoat:.12,clearcoatRoughness:.72}));return shelfLeatherMaterials.get(color);}
+ function makeBookSpineName(title){
+  return makeCanvasTexture((ctx,w,h)=>{
+   const shade=ctx.createLinearGradient(0,0,w,0);
+   shade.addColorStop(0,'rgba(9,6,4,.52)');shade.addColorStop(.22,'rgba(255,231,190,.08)');
+   shade.addColorStop(.72,'rgba(0,0,0,.03)');shade.addColorStop(1,'rgba(8,5,3,.48)');
+   ctx.fillStyle=shade;ctx.fillRect(0,0,w,h);
+   ctx.strokeStyle='rgba(238,207,155,.92)';ctx.lineWidth=5;ctx.strokeRect(16,16,w-32,h-32);
+   ctx.strokeStyle='rgba(238,207,155,.36)';ctx.lineWidth=2;ctx.strokeRect(30,30,w-60,h-60);
+   ctx.save();ctx.translate(w/2,h/2);ctx.rotate(-Math.PI/2);
+   ctx.textAlign='center';ctx.textBaseline='middle';
+   ctx.shadowColor='rgba(0,0,0,.8)';ctx.shadowBlur=9;ctx.shadowOffsetY=3;
+   const name=String(title||'').toUpperCase();
+   ctx.font='900 176px Georgia,serif';ctx.fillStyle='#fff0cf';
+   ctx.fillText(name,0,-4,h*.78);
+   ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+   ctx.restore();
+  },768,2048);
+ }
  function makeShelfBook(record,x,y,idx,slot){
   const g=new T.Group();
   const requestedHeight=Number(record._height)||(.72+rnd()*.38),row=slot?slot.row:1;
@@ -957,15 +975,20 @@ function createScene(T){
   [-1,1].forEach(side=>{const panel=new T.Mesh(new T.BoxGeometry(.045,h+.012,depth+.025),leather);panel.position.set(side*(thick/2-.01),0,0);panel.castShadow=true;panel.receiveShadow=true;g.add(panel);});
   // Raised cloth/leather spine is on the camera-facing Z edge, and uses the same leather material.
   const spine=new T.Mesh(new T.BoxGeometry(thick+.025,h+.035,.065),leather);spine.position.set(0,0,depth/2+.024);spine.castShadow=true;g.add(spine);
-  // Blank spines: no printed titles, badges or artificial text panels.
-  // A slight alternating lean gives the row a naturally handled, tightly packed feel.
-  const lean=THREE.MathUtils.clamp(Number(record._lean)||0,-.27,.27);
+  if(record.kind!=='prop'){
+   const nameTexture=makeBookSpineName(record.title);
+   const nameMaterial=new T.MeshBasicMaterial({map:nameTexture,transparent:true,depthWrite:false,toneMapped:false,side:T.DoubleSide});
+   const namePlate=new T.Mesh(new T.PlaneGeometry(thick-.035,h-.075),nameMaterial);
+   namePlate.position.set(0,0,depth/2+.061);namePlate.renderOrder=4;g.add(namePlate);
+  }
+  // A slight natural tilt can make one book rest against its neighbour.
+  const lean=THREE.MathUtils.clamp(Number(record._lean)||0,-.36,.36);
   g.position.set(x,y+h/2+.16,-.82+(idx%3)*.012);g.rotation.y=(rnd()-.5)*.07;g.rotation.z=lean;
   g.userData.record=record;g.userData.bindingColor=color;g.userData.slot=slot||null;g.userData.originalPosition=g.position.clone();g.userData.originalScale=g.scale.clone();g.userData.baseY=g.position.y;g.userData.hover=0;
   g.traverse(o=>{if(o.isMesh){o.castShadow=record.kind!=='prop'||idx%5===0;o.receiveShadow=record.kind!=='prop';o.userData.bookGroup=g;if(record.kind!=='prop')sceneState.interactive.push(o);}});
   scene.add(g);sceneState.books.push(g);return g;
  }
-  // The middle shelf carries the sole FADH volume.
+  // The middle shelf carries FADH leaning against INDEX.
  const fadhSlot=sceneState.slots.find(slot=>slot.reserved&&slot.reserveKind==='fadh');fadhSlot.used=true;fadhSlot.recordId=FADH.id;
  const fadhBook=makeShelfBook(FADH,fadhSlot.x,fadhSlot.y,90,fadhSlot);fadhBook.userData.record=FADH;
  sceneState.addBook=record=>{showToast('This display shelf is reserved for FADH and INDEX.');return false;};
@@ -984,8 +1007,7 @@ function createScene(T){
   if(sceneState.camera&&sceneState.homeCameraPosition){sceneState.camera.position.copy(sceneState.homeCameraPosition);sceneState.camera.lookAt(sceneState.homeCameraLook);sceneState.parallax.x=0;sceneState.parallax.y=0;}
   return true;
  };
- // The lowest shelf holds the upright INDEX volume.
- const indexSlot=sceneState.slots.find(slot=>slot.reserved&&slot.reserveKind==='index');indexSlot.used=true;indexSlot.recordId=INDEX_VOLUME.id;
+ // INDEX sits beside FADH on the same middle shelf, upright as its support.
  const indexBook=makeShelfBook(INDEX_VOLUME,indexSlot.x,indexSlot.y,99,indexSlot);indexBook.userData.record=INDEX_VOLUME;
  // Add a soft lower bounce and warm recess lighting.
  const recessLight=new T.PointLight(0xb87546,3.2,4.8,2);recessLight.position.set(cx,cy,-1.42);scene.add(recessLight);
