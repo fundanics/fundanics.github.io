@@ -927,3 +927,22 @@ body:has(.dark-home) .hero-visual{display:none!important}
   body:has(.dark-home) .dark-copy{max-width:100%!important}
 }
 
+
+
+/* FUNDANICS horizontal overflow repair v26 */
+/* The former 100vw main width includes the scrollbar width on desktop browsers. */
+html, body { max-width:100%; overflow-x:clip!important; }
+body:has(.dark-home)>main#main,
+body:has(.dark-home)>#main {
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  left:auto!important;
+  right:auto!important;
+  box-sizing:border-box!important;
+}
+body:has(.dark-home) .dark-home,
+body:has(.dark-home) .dark-hero {
+  max-width:100%!important;
+  box-sizing:border-box!important;
+}
