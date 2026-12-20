@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#211813">
-<meta name="fundanics-build" content="3d-readable-quote-plank-v17-20261220">
+<meta name="fundanics-build" content="3d-large-legible-quote-plank-v18-20261220">
 <title>FUNDANICS — Knowledge is built brick by brick</title>
 <meta name="description" content="FUNDANICS is an independent scientific research archive for theories, hypotheses, investigations and evidence-led work.">
 <style>
@@ -931,16 +931,16 @@ function createScene(T){
  });
  // A real oak quote rail sits immediately beneath the paired FADH / INDEX shelf.
  const quoteRailWidth=mobileLayout?3.05:4.55;
- const quoteRailY=shelfLevels[1]-.125-(mobileLayout?.16:.17);
+ const quoteRailY=shelfLevels[1]-.125-(mobileLayout?.24:.24);
  const quoteRailZ=-.10;
- const quoteRail=new T.Mesh(flatBoardGeometry(quoteRailWidth,.32,.20,.055),woodMat);
+ const quoteRail=new T.Mesh(flatBoardGeometry(quoteRailWidth,.48,.22,.065),woodMat);
  quoteRail.position.set(cx,quoteRailY,quoteRailZ);
  quoteRail.castShadow=true;quoteRail.receiveShadow=true;scene.add(quoteRail);
  // Match the drawing canvas to the physical plank face so its type is never stretched.
- const quoteFaceWidth=quoteRailWidth-.10,quoteFaceHeight=.255;
+ const quoteFaceWidth=quoteRailWidth-.09,quoteFaceHeight=.425;
  const quoteFaceAspect=quoteFaceWidth/quoteFaceHeight;
  const quoteMaxTexture=Math.min(8192,renderer.capabilities.maxTextureSize||4096);
- const quoteCanvasHeight=Math.min(420,Math.floor(quoteMaxTexture/quoteFaceAspect));
+ const quoteCanvasHeight=Math.min(720,Math.floor(quoteMaxTexture/quoteFaceAspect));
  const quoteFaceCanvas=document.createElement('canvas');
  quoteFaceCanvas.width=Math.max(1024,Math.round(quoteCanvasHeight*quoteFaceAspect));
  quoteFaceCanvas.height=Math.max(180,quoteCanvasHeight);
@@ -974,14 +974,14 @@ function createScene(T){
   ctx.strokeStyle='rgba(232,197,143,.42)';ctx.lineWidth=Math.max(2,h*.006);ctx.strokeRect(23,23,w-46,h-46);
   ctx.textAlign='center';ctx.textBaseline='middle';
   const quote=archiveQuotes[activeQuote];
-  let fontSize=Math.min(220,h*.66);
-  ctx.font='italic 700 '+fontSize+'px Georgia,serif';
-  while(ctx.measureText(quote).width>w*.84&&fontSize>54){
-   fontSize-=4;ctx.font='italic 700 '+fontSize+'px Georgia,serif';
+  let fontSize=Math.min(500,h*.76);
+  ctx.font='800 '+fontSize+'px Georgia,serif';
+  while(ctx.measureText(quote).width>w*.90&&fontSize>90){
+   fontSize-=6;ctx.font='800 '+fontSize+'px Georgia,serif';
   }
-  ctx.fillStyle='#fff0d2';
-  ctx.shadowColor='rgba(0,0,0,.82)';ctx.shadowBlur=Math.max(3,h*.018);ctx.shadowOffsetY=Math.max(1,h*.006);
-  ctx.fillText(quote,w/2,h*.52,w*.84);
+  ctx.fillStyle='#fff3d8';
+  ctx.shadowColor='rgba(0,0,0,.72)';ctx.shadowBlur=Math.max(2,h*.008);ctx.shadowOffsetY=Math.max(1,h*.003);
+  ctx.fillText(quote,w/2,h*.52,w*.90);
   ctx.shadowBlur=0;ctx.shadowOffsetY=0;
   quoteFaceTexture.needsUpdate=true;
  }
