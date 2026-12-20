@@ -55,3 +55,17 @@ The live catalogue powers the Research Repository, Investigations, Publications,
 Database project: `yxwvtwioyefnvopwbpfk` (Mumbai region, Free plan). Schema changes should be applied as reviewed Supabase migrations. Keep RLS enabled for every table in exposed schemas, and test public access as the `anon` role after changes.
 
 The GitHub Pages URL is retained only as a fallback until the production domain migration is fully complete.
+
+## Research administration
+
+The private administration console is available at **https://fundanics.pages.dev/admin/**.
+
+- Sign-in uses a one-time Supabase email link sent to the designated administrator mailbox.
+- In Supabase Dashboard → Authentication → URL Configuration, set the Site URL to `https://fundanics.pages.dev` and add `https://fundanics.pages.dev/admin/` to the Redirect URLs allow-list.
+- The database function `public.is_fundanics_admin()` authorizes only the signed-in `thefundanics@gmail.com` email claim. The check is performed again by PostgreSQL RLS on all nine research tables.
+- Anonymous users remain read-only. The browser uses only the Supabase publishable key; never add a service-role or secret key to this repository.
+- The console edits research records, authors, domains, paper metadata, publication metadata and references, and creates version snapshots.
+- New records use the shared dynamic detail route `record.html?slug=<slug>`. Existing hand-authored detail pages remain unchanged.
+- PDF files are not uploaded from the admin console. Add PDFs to the GitHub repository and enter their repository path in the paper metadata.
+
+After modifying database policies, run the Supabase Security Advisor and test that the designated administrator can write while other signed-in users cannot.
