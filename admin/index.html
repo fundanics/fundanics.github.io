@@ -10,7 +10,7 @@
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./admin.css?v=20261220-admin4">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
-  <script defer src="./admin.js?v=20261220-admin5"></script>
+  <script defer src="./admin.js?v=20261220-admin6"></script>
 </head>
 <body>
   <main class="admin-shell">
@@ -46,9 +46,10 @@
           <code id="mfa-secret" class="mfa-secret"></code>
         </div>
         <div id="mfa-challenge-panel" hidden>
-          <label for="mfa-code">Six-digit authenticator code</label>
-          <input id="mfa-code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000">
+          <p class="mfa-instruction">Enter the current code from your registered authenticator app.</p>
         </div>
+        <label for="mfa-code">Six-digit authenticator code</label>
+        <input id="mfa-code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000">
         <button id="mfa-verify" class="primary-button" type="button">Verify and continue</button>
         <button id="mfa-retry" class="secondary-button" type="button">Retry setup / challenge</button>
         <p id="mfa-status" class="status-line" role="status" aria-live="polite">MFA verification required.</p>
