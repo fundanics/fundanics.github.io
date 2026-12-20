@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#211813">
-<meta name="fundanics-build" content="3d-large-legible-quote-plank-v18-20261220">
+<meta name="fundanics-build" content="3d-clean-oak-shelves-no-vertical-streaks-v19-20261220">
 <title>FUNDANICS — Knowledge is built brick by brick</title>
 <meta name="description" content="FUNDANICS is an independent scientific research archive for theories, hypotheses, investigations and evidence-led work.">
 <style>
@@ -811,7 +811,26 @@ function makeCanvasTexture(draw,w=512,h=512){const c=document.createElement('can
 function noiseTexture(base,seed=19){return makeCanvasTexture((ctx,w,h)=>{ctx.fillStyle=base;ctx.fillRect(0,0,w,h);let n=seed;const rnd=()=>{n=(n*1664525+1013904223)>>>0;return n/4294967296;};for(let i=0;i<42000;i++){const x=rnd()*w,y=rnd()*h,a=.018+rnd()*.11;ctx.fillStyle=rnd()>.5?'rgba(255,225,191,'+a+')':'rgba(25,12,7,'+a+')';ctx.fillRect(x,y,.5+rnd()*2,.5+rnd()*2);}for(let i=0;i<75;i++){const x=rnd()*w,y=rnd()*h;ctx.strokeStyle='rgba(35,18,10,.12)';ctx.lineWidth=.5+rnd()*1.5;ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+20+rnd()*35,y-5+rnd()*10,x+45+rnd()*55,y+rnd()*12);ctx.stroke();}},1024,1024);}
 function roundedBrickGeometry(){const w=1,h=1,r=.08,s=new THREE.Shape();s.moveTo(-w/2+r,-h/2);s.lineTo(w/2-r,-h/2);s.quadraticCurveTo(w/2,-h/2,w/2,-h/2+r);s.lineTo(w/2,h/2-r);s.quadraticCurveTo(w/2,h/2,w/2-r,h/2);s.lineTo(-w/2+r,h/2);s.quadraticCurveTo(-w/2,h/2,-w/2,h/2-r);s.lineTo(-w/2,-h/2+r);s.quadraticCurveTo(-w/2,-h/2,-w/2+r,-h/2);const g=new THREE.ExtrudeGeometry(s,{depth:.30,steps:1,bevelEnabled:false,curveSegments:5});g.translate(0,0,-.15);g.computeVertexNormals();return g;}
 function flatBoardGeometry(width,thickness,depth,radius=.07){const x=width/2,y=thickness/2,r=Math.min(radius,thickness*.42),extrusionDepth=Math.max(.05,depth-.05);const s=new THREE.Shape();s.moveTo(-x+r,-y);s.lineTo(x-r,-y);s.quadraticCurveTo(x,-y,x,-y+r);s.lineTo(x,y-r);s.quadraticCurveTo(x,y,x-r,y);s.lineTo(-x+r,y);s.quadraticCurveTo(-x,y,-x,y-r);s.lineTo(-x,-y+r);s.quadraticCurveTo(-x,-y,-x+r,-y);const g=new THREE.ExtrudeGeometry(s,{depth:extrusionDepth,steps:1,bevelEnabled:true,bevelSegments:4,bevelSize:.035,bevelThickness:.025,curveSegments:8});g.translate(0,0,-extrusionDepth/2);g.computeVertexNormals();return g;}
-function createWoodTexture(){return makeCanvasTexture((ctx,w,h)=>{const grd=ctx.createLinearGradient(0,0,w,0);grd.addColorStop(0,'#56331f');grd.addColorStop(.18,'#9a6442');grd.addColorStop(.42,'#bc8960');grd.addColorStop(.7,'#8b5638');grd.addColorStop(1,'#4a2b1c');ctx.fillStyle=grd;ctx.fillRect(0,0,w,h);let seed=102;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};for(let i=0;i<500;i++){const y=rnd()*h;ctx.beginPath();ctx.moveTo(0,y);ctx.bezierCurveTo(w*.25,y+(rnd()-.5)*12,w*.7,y+(rnd()-.5)*8,w,y+(rnd()-.5)*10);ctx.strokeStyle=rnd()>.45?'rgba(246,197,147,.12)':'rgba(33,16,8,.17)';ctx.lineWidth=.5+rnd()*3;ctx.stroke();}for(let i=0;i<8;i++){const x=rnd()*w,y=rnd()*h;ctx.beginPath();ctx.ellipse(x,y,8+rnd()*18,2+rnd()*6,rnd()*.1,0,Math.PI*2);ctx.strokeStyle='rgba(50,26,13,.24)';ctx.lineWidth=2;ctx.stroke();}},1024,512);}
+function createWoodTexture(){return makeCanvasTexture((ctx,w,h)=>{
+ const base=ctx.createLinearGradient(0,0,0,h);
+ base.addColorStop(0,'#9b6541');base.addColorStop(.18,'#c18b60');base.addColorStop(.5,'#a97149');base.addColorStop(.82,'#c08a5c');base.addColorStop(1,'#835132');
+ ctx.fillStyle=base;ctx.fillRect(0,0,w,h);
+ let seed=102;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
+ // Fine, continuous horizontal grain only; no dark knots or hard streaks.
+ for(let i=0;i<260;i++){
+  const y=rnd()*h,amp=1.2+rnd()*3.2;
+  ctx.beginPath();ctx.moveTo(0,y);
+  ctx.bezierCurveTo(w*.28,y+(rnd()-.5)*amp,w*.72,y+(rnd()-.5)*amp,w,y+(rnd()-.5)*amp);
+  ctx.strokeStyle=rnd()>.5?'rgba(255,220,174,.10)':'rgba(63,35,20,.055)';
+  ctx.lineWidth=.45+rnd()*1.1;ctx.stroke();
+ }
+ // Long, low-contrast growth lines keep the oak texture natural at a distance.
+ for(let i=0;i<16;i++){
+  const y=(i+.5)*h/16;
+  ctx.strokeStyle='rgba(72,42,25,.045)';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y+(rnd()-.5)*3);ctx.stroke();
+ }
+},2048,1024);}
 function archInside(x,y,arch){
  const dx=x-arch.cx;
  if(Math.abs(dx)>arch.rx||y<arch.floor)return false;
@@ -923,8 +942,9 @@ function createScene(T){
  // Inner side-wall darkness behind the shelves.
  const sideGlow=new T.PointLight(0x9b5634,5,5,2);sideGlow.position.set(cx,cy,-1.25);scene.add(sideGlow);
  // Weathered oak: visible grain canvas, bump relief, rounded extruded shelf boards.
- const woodTex=createWoodTexture();const woodMat=new T.MeshPhysicalMaterial({color:0xffffff,map:woodTex,bumpMap:woodTex,bumpScale:.045,roughness:.59,metalness:.015,clearcoat:.12,clearcoatRoughness:.7});
- const woodDark=new T.MeshStandardMaterial({color:0x4b2c1d,map:woodTex,roughness:.72,bumpMap:woodTex,bumpScale:.04});
+ const woodTex=createWoodTexture();woodTex.wrapS=woodTex.wrapT=T.ClampToEdgeWrapping;woodTex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());woodTex.magFilter=T.LinearFilter;woodTex.minFilter=T.LinearMipmapLinearFilter;woodTex.generateMipmaps=true;woodTex.needsUpdate=true;
+ const woodMat=new T.MeshPhysicalMaterial({color:0xffffff,map:woodTex,roughness:.66,metalness:.005,clearcoat:.07,clearcoatRoughness:.78});
+ const woodDark=new T.MeshStandardMaterial({color:0x8b5938,roughness:.76});
  const shelfLevels=mobileLayout?[1.02,.02,-.98,-1.98]:[1.78,.24,-1.30,-2.72];
  const shelfBaseWidth=mobileLayout?3.45:6.35,shelfDepth=1.10;
  const topBookHeight=mobileLayout?.78:.82;
@@ -938,15 +958,15 @@ function createScene(T){
  const flatShelfGeoByRow=shelfWidths.map(width=>flatBoardGeometry(width,.25,shelfDepth,.075));
  shelfLevels.forEach((y,index)=>{
   const width=shelfWidths[index],board=new T.Mesh(flatShelfGeoByRow[index],woodMat);
-  board.position.set(cx,y,-.85);board.castShadow=true;board.receiveShadow=true;scene.add(board);
+  board.position.set(cx,y,-.85);board.castShadow=true;board.receiveShadow=false;scene.add(board);
   [-1,1].forEach(side=>{
    const cleat=new T.Mesh(new T.BoxGeometry(.34,.29,.62),woodDark);
-   cleat.position.set(cx+side*(width/2-.11),y-.18,-.85);cleat.castShadow=true;cleat.receiveShadow=true;scene.add(cleat);
+   cleat.position.set(cx+side*(width/2-.11),y-.18,-.85);cleat.castShadow=false;cleat.receiveShadow=false;scene.add(cleat);
    const peg=new T.Mesh(new T.CylinderGeometry(.028,.028,.02,14),new T.MeshStandardMaterial({color:0x6c452e,roughness:.75}));
    peg.rotation.x=Math.PI/2;peg.position.set(cx+side*(width/2-.16),y-.12,-.40);scene.add(peg);
   });
   const fascia=new T.Mesh(new T.BoxGeometry(width-.16,.075,.075),woodDark);
-  fascia.position.set(cx,y-.085,-.345);fascia.castShadow=true;scene.add(fascia);
+  fascia.position.set(cx,y-.085,-.345);fascia.castShadow=false;fascia.receiveShadow=false;scene.add(fascia);
  });
  // A real oak quote rail sits immediately beneath the paired FADH / INDEX shelf.
  const quoteRailWidth=mobileLayout?3.05:4.55;
@@ -954,7 +974,7 @@ function createScene(T){
  const quoteRailZ=-.10;
  const quoteRail=new T.Mesh(flatBoardGeometry(quoteRailWidth,.48,.22,.065),woodMat);
  quoteRail.position.set(cx,quoteRailY,quoteRailZ);
- quoteRail.castShadow=true;quoteRail.receiveShadow=true;scene.add(quoteRail);
+ quoteRail.castShadow=true;quoteRail.receiveShadow=false;scene.add(quoteRail);
  // Match the drawing canvas to the physical plank face so its type is never stretched.
  const quoteFaceWidth=quoteRailWidth-.09,quoteFaceHeight=.425;
  const quoteFaceAspect=quoteFaceWidth/quoteFaceHeight;
