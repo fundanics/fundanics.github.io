@@ -279,6 +279,74 @@ html{scrollbar-color:rgba(199,167,122,.42) #1c1714}
 }
 
 #navAdd[hidden],#heroAdd[hidden],#addHypothesis[hidden]{display:none!important}
+
+/* Responsive composition pass: keep the hero copy and 3D scene in separate bands. */
+@media (max-width:760px){
+  .hero{
+    min-height:max(940px,128svh);
+    padding:112px 24px 38px;
+    align-items:flex-start;
+  }
+  .hero:before{
+    inset:0 0 28%;
+    z-index:1;
+    background:linear-gradient(180deg,#211710 0%,rgba(33,23,16,.99) 72%,rgba(33,23,16,.90) 100%);
+  }
+  #worldCanvas{
+    top:70%;
+    left:0;
+    width:100%;
+    height:30%;
+    max-width:100%;
+    -webkit-mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.35) 8%,#000 22%);
+    mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.35) 8%,#000 22%);
+  }
+  .hero-copy{
+    width:100%;
+    max-width:600px;
+    min-width:0;
+    margin:0;
+    z-index:3;
+  }
+  .hero h1{
+    max-width:10.5ch;
+    font-size:clamp(47px,11.8vw,62px);
+    line-height:.94;
+    margin:22px 0 17px;
+    letter-spacing:-.065em;
+  }
+  .hero-lead{max-width:39ch;font-size:15px;line-height:1.72}
+  .hero-meta{max-width:100%;gap:9px 14px;margin-top:20px;font-size:8px;line-height:1.8}
+  .hero-actions{display:flex;align-items:center;flex-direction:row;gap:14px;margin-top:24px}
+  .hero-actions .action-primary{min-height:50px;padding:0 20px}
+  .hero-footnote,.scene-hint{display:none}
+}
+@media (max-width:420px){
+  .hero{padding-left:20px;padding-right:20px;min-height:max(940px,132svh)}
+  .hero h1{font-size:clamp(46px,12.2vw,56px);max-width:10.8ch}
+  .hero-lead{font-size:14px;max-width:38ch}
+  .hero-meta{gap:8px 12px;font-size:7.5px}
+  .hero-actions{flex-direction:row;align-items:center}
+}
+@media (max-width:760px) and (orientation:landscape){
+  .hero{min-height:820px;padding-top:104px}
+  .hero-copy{max-width:62%;margin-left:0}
+  .hero h1{font-size:clamp(42px,7vw,56px);max-width:9.5ch}
+  .hero-lead{max-width:40ch;font-size:13px}
+  #worldCanvas{top:8%;left:42%;width:58%;height:92%;-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 24%);mask-image:linear-gradient(90deg,transparent 0%,#000 24%)}
+  .hero:before{inset:0 35% 0 0;background:linear-gradient(90deg,#211710 0%,rgba(33,23,16,.94) 72%,transparent 100%)}
+}
+@media (min-width:761px) and (max-width:1100px){
+  .hero{min-height:100svh;padding-top:112px;padding-bottom:70px}
+  .hero-copy{width:48%;min-width:0;max-width:520px}
+  .hero h1{font-size:clamp(48px,6.4vw,72px);max-width:9ch}
+  .hero-lead{max-width:36ch;font-size:15px}
+}
+@media (min-width:1600px){
+  .hero{padding-left:max(7vw,120px);padding-right:max(7vw,120px)}
+  .hero-copy{width:min(42%,700px);max-width:700px}
+  .hero h1{font-size:clamp(100px,6.5vw,124px)}
+}
 </style>
 </head>
 <body>
@@ -914,7 +982,7 @@ function archInside(x,y,arch){
  return y<top;
 }
 function createScene(T){
- const mobileLayout=innerWidth<=700;
+ const mobileLayout=innerWidth<=760;
  const wallWidth=mobileLayout?12:26,wallHeight=13,wallZ=0,cx=mobileLayout?0:4.05,cy=0,rx=mobileLayout?1.94:3.45,springY=mobileLayout?1.14:1.48,floorY=mobileLayout?-2.20:-3.05,archRise=mobileLayout?1.52:1.98;
  const arch={cx,rx,spring:springY,rise:archRise,floor:floorY};
  const canvas=$('worldCanvas'),canvasRect=canvas.getBoundingClientRect(),canvasWidth=Math.max(1,canvasRect.width||innerWidth),canvasHeight=Math.max(1,canvasRect.height||innerHeight),scene=new T.Scene();scene.background=null;scene.fog=new T.FogExp2(0x211813,.018);sceneState.scene=scene;
@@ -1278,7 +1346,7 @@ function createScene(T){
  // Add a soft lower bounce and warm recess lighting.
  const recessLight=new T.PointLight(0xb87546,3.2,4.8,2);recessLight.position.set(cx,cy,-1.42);scene.add(recessLight);
  sceneState.raycaster=new T.Raycaster();sceneState.clock=new T.Clock();sceneState.targetCamera={position:camera.position.clone(),look:new T.Vector3(mobileLayout?cx:cx*.05,mobileLayout?.55:0,0)};sceneState.homeCameraPosition=camera.position.clone();sceneState.homeCameraLook=sceneState.targetCamera.look.clone();
- const handleResize=()=>{const rect=canvas.getBoundingClientRect(),w=Math.max(1,rect.width),h=Math.max(1,rect.height);renderer.setSize(w,h,false);camera.aspect=w/h;sceneState.mobile=w<=700;if(sceneState.mobile){camera.position.set(cx,.10,10.8);sceneState.targetCamera.position.copy(camera.position);sceneState.targetCamera.look.set(cx,-.25,0);}else{camera.position.set(-.35,.1,16.8);sceneState.targetCamera.position.copy(camera.position);sceneState.targetCamera.look.set(cx*.05,0,0);}camera.updateProjectionMatrix();sceneState.homeCameraPosition=camera.position.clone();sceneState.homeCameraLook=sceneState.targetCamera.look.clone();};if(sceneState.resizeObserver)sceneState.resizeObserver.disconnect();if(typeof ResizeObserver!=='undefined'){sceneState.resizeObserver=new ResizeObserver(handleResize);sceneState.resizeObserver.observe(canvas.parentElement);}else{sceneState.resizeListener=handleResize;window.addEventListener('resize',handleResize,{passive:true});}handleResize();
+ const handleResize=()=>{const rect=canvas.getBoundingClientRect(),w=Math.max(1,rect.width),h=Math.max(1,rect.height);renderer.setSize(w,h,false);camera.aspect=w/h;sceneState.mobile=w<=760;if(sceneState.mobile){camera.position.set(cx,.10,10.8);sceneState.targetCamera.position.copy(camera.position);sceneState.targetCamera.look.set(cx,-.25,0);}else{camera.position.set(-.35,.1,16.8);sceneState.targetCamera.position.copy(camera.position);sceneState.targetCamera.look.set(cx*.05,0,0);}camera.updateProjectionMatrix();sceneState.homeCameraPosition=camera.position.clone();sceneState.homeCameraLook=sceneState.targetCamera.look.clone();};if(sceneState.resizeObserver)sceneState.resizeObserver.disconnect();if(typeof ResizeObserver!=='undefined'){sceneState.resizeObserver=new ResizeObserver(handleResize);sceneState.resizeObserver.observe(canvas.parentElement);}else{sceneState.resizeListener=handleResize;window.addEventListener('resize',handleResize,{passive:true});}handleResize();
  const pointer=new T.Vector2(),hoverScaleTarget=new T.Vector3(1,1,1);let hovered=null;canvas.addEventListener('pointermove',e=>{const rect=canvas.getBoundingClientRect();pointer.x=(e.clientX-rect.left)/rect.width*2-1;pointer.y=-((e.clientY-rect.top)/rect.height*2-1);sceneState.parallax.x=pointer.x;sceneState.parallax.y=pointer.y;sceneState.raycaster.setFromCamera(pointer,camera);const hit=sceneState.raycaster.intersectObjects(sceneState.interactive,false)[0];const book=hit&&(hit.object.userData.bookGroup||hit.object.parent); if(book!==hovered){if(hovered)hovered.userData.hover=0;hovered=book;if(hovered)hovered.userData.hover=1;canvas.style.cursor=book?'pointer':'grab';}}, {passive:true});
  canvas.addEventListener('pointerleave',()=>{sceneState.parallax.x=0;sceneState.parallax.y=0;if(hovered)hovered.userData.hover=0;hovered=null;canvas.style.cursor='default';});
  canvas.addEventListener('click',e=>{const rect=canvas.getBoundingClientRect();const p=new T.Vector2((e.clientX-rect.left)/rect.width*2-1,-((e.clientY-rect.top)/rect.height*2-1));sceneState.raycaster.setFromCamera(p,camera);const hit=sceneState.raycaster.intersectObjects(sceneState.interactive,false)[0];if(!hit)return;const book=hit.object.userData.bookGroup||hit.object.parent;const record=book.userData.record||hit.object.userData.record;if(record&&record.kind==='index'){window.location.href='./research/';return;}if(!record||record.kind==='prop'){showToast('An archival volume.');return;}pullAndOpen(book,record);});
