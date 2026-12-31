@@ -275,3 +275,72 @@ The earlier isolated skip-link check asserted that the link had entered the view
 - Regression suite and animation-aware assertion: `d802b6c915db9d769869573c60f1248a96262fad`
 
 **Remaining limitation:** The browser-managed localhost block still prevents the complete Playwright suite from running end-to-end. No full browser pass, full visual test, or actual WebGL render is claimed.
+
+
+---
+
+## Stage 3 follow-up — Accessible modal dialogs and duplicate-submit protection
+
+**Date:** 31 December 2026  
+**Repository:** `fundanics/fundanics.github.io`  
+**Branch:** `main`
+
+### Source-of-truth decision
+
+The supplied `fundanics-stage2-repaired(1).zip` was inspected as the requested Stage 2 baseline. The live `main` branch contains later committed homepage work (including the 3D environment, theme bulb, bird and adaptive rendering changes), so the older archive was not copied over the branch. This follow-up was applied to the current branch without reverting those later changes.
+
+### Defects identified
+
+- The hypothesis intake overlay already had `role="dialog"` and `aria-modal`, but it lacked an accessible description reference, a programmatic focus target, focus trapping and return-focus handling.
+- The research reader overlay had no dialog role, modal semantics, accessible name/description relationship, focus trap or focus restoration.
+- Opening either overlay did not make the rest of the document inert, so keyboard and assistive-technology users could still reach background controls.
+- The reader and upload Escape behavior shared a compact global handler with no Tab-trap behavior.
+- The asynchronous manuscript-read path had no in-flight submission lock. Two submit events arriving while a file read was pending could create duplicate local records.
+
+### Changes implemented
+
+- Added `aria-describedby="uploadDescription"` and `tabindex="-1"` to the existing upload dialog, and assigned the existing dialog-introduction paragraph the matching ID.
+- Exposed `#readerOverlay` as an accessible modal dialog with `aria-modal`, `aria-labelledby="readerVolumeName"`, `aria-describedby="readerDescription"` and a programmatic focus target.
+- Added shared modal focusable-element discovery and Tab/Shift+Tab wrapping for both existing overlays.
+- Added an inert-state snapshot for body-level background elements. Opening a modal makes other page regions inert; closing it restores each element's original inert state.
+- Added return-focus restoration to the modal trigger, with the existing hero archive action as a fallback when the original trigger is no longer visible.
+- Unified Escape, Tab and reader-arrow handling in one modal key handler. Reader close animation keeps focus within the modal until cleanup is complete.
+- Added an in-flight submission guard around the existing local hypothesis form's asynchronous file-read and storage operation. Existing validation, file-size limits, localStorage format and shelf behavior remain unchanged.
+- Extended static, isolated Chromium and full-site Playwright regression assertions for dialog naming, focus, inertness, keyboard wrapping, form validation and rapid duplicate submissions.
+
+### Verification performed
+
+The patched working copy was based on the supplied Stage 3 repaired snapshot, rather than a byte-for-byte checkout of the newer live branch.
+
+- Python test syntax: **passed** (`python3 -m py_compile tools/test.py`).
+- JavaScript syntax: **16 files passed** under `assets/js/` and `tools/`.
+- Inline homepage JavaScript: **passed** syntax validation after the modal changes.
+- Backup Storage exporter syntax: **passed** (`node --check scripts/backup-storage.mjs`).
+- `tools/test.py`: **372 checks passed, 0 failed** among checks that could execute:
+  - Static repository checks: **189 passed, 0 failed**.
+  - HTTP route matrix: **150 passed, 0 failed** across the 24 sitemap pages plus `404.html`, for both root and `/fundanics/` path layouts.
+  - Isolated Chromium navigation/skip-link checks: **17 passed**.
+  - Isolated Chromium modal/focus checks: **16 passed**. These used the production modal helper and key-handler source in a self-contained browser page, without localhost navigation.
+- The test command exits with code **2** because managed Chromium blocks the full-site local HTTP preflight with `ERR_BLOCKED_BY_ADMINISTRATOR`. This is recorded as an environment block, not a product failure or a full browser pass.
+
+### Failed, blocked, skipped and unverified
+
+- **Failed:** none among the 372 executed checks.
+- **Blocked:** full-site Playwright navigation to the local test server. The browser's managed URL policy rejects localhost.
+- **Not executed because of that block:** deployed root/subdirectory browser interactions, full route-by-route browser assertions, all nine full-page responsive screenshots, browser-observed console/network errors, actual Three.js/WebGL rendering on the deployed branch, and deployed reader/upload interaction checks.
+- **Not attempted:** axe-core scan; no axe script was supplied. Firefox/WebKit verification was not performed.
+- **Not claimed:** a visual regression pass, a full-site browser pass, or a measured performance/FPS result.
+
+### Files changed in this follow-up
+
+- `index.html` — upload and reader dialog semantics, focus/inert management, unified modal keyboard handling, and duplicate-submit protection.
+- `tools/test.py` — static modal/form assertions, isolated Chromium modal smoke, and full-site reader/upload interaction assertions.
+- `IMPLEMENTATION_STATUS.md` — this follow-up record.
+
+No Stage 2 backup workflow, encryption/recovery procedure, Supabase version pin, retry/timeout logic, cleanup behavior, production secret, database, research paper, citation, equation or route content was modified.
+
+### Remaining manual verification
+
+Run `python3 tools/test.py` in an environment where Chromium is permitted to navigate to the local test server. Then inspect the existing responsive viewport matrix, root and subdirectory routes, the 3D/WebGL reader and fallback, and browser-based accessibility results. The committed test suite now contains the assertions; those full-site checks remain unverified until that environment restriction is removed.
+
+**Follow-up outcome:** Modal keyboard accessibility and duplicate-submit protection are implemented and syntax-checked. The supplied Stage 3 working-copy test run has 372 passed and 0 failed among executed checks; full-site browser and visual verification remain blocked by the managed localhost policy.
