@@ -359,3 +359,53 @@ The Stage 5 rendering work was ported onto the current `fundanics/fundanics.gith
 ### Validation and limits
 
 The Stage 5 audit script was added to the repository but has not yet been executed against this remote branch. Before push, source markers for the PBR registry, local SVG texture loader, Radiance decoder, PMREM conversion, theme controls, current procedural bird and reader were checked through the GitHub source view; all 15 map paths were present in the pushed tree. The locally generated 32×16 Radiance RGBE RLE file was validated separately and its Git blob SHA matches the local file byte-for-byte. The generated SVG assets are local and contain no third-party textures or models. The HDR decoder expects Radiance RGBE RLE with `-Y` / `+X` orientation. Browser rendering, visual comparisons, FPS, GPU-memory measurements and hardware performance remain unverified in this environment; do not interpret static checks as proof of photorealism or frame-rate improvement. Full visual acceptance still requires real WebGL browser testing at the listed viewports.
+
+
+---
+
+## WebGL interaction-stability follow-up — timer-paced homepage and on-demand reader
+
+**Date:** 31 December 2026  
+**Repository:** `fundanics/fundanics.github.io`  
+**Branch:** `main`
+
+### Changes implemented
+
+- Replaced the homepage's continuously queued requestAnimationFrame chain with a timer-paced scheduler. It requests the next browser animation frame only when the configured render interval is due.
+- Centralized homepage render-loop cancellation. The 3D hero stops rendering when its canvas leaves the viewport, the document is hidden, the WebGL context is lost, or the research reader opens. It resumes when the hero is visible and the reader closes.
+- Removed per-frame projection and inline style writes for the hanging bulb's HTML hit target. Its projected position is calculated on initial layout and canvas resize only, keeping the interactive button's DOM position stable while the 3D bulb animates.
+- Changed the 3D reader to render on demand. It draws on opening, continues only while the camera/cover is moving or a page is turning, and stops after those transitions settle. Opening the cover, turning a page and closing the reader explicitly request frames.
+- Added reader pause/resume behavior for document visibility changes and cleanup for pending timers, animation-frame IDs and the reader visibility listener.
+- Added source regression assertions for timer-paced homepage rendering, stable bulb DOM positioning, off-screen/hidden pausing and the reader idle-stop condition.
+- Updated the generated homepage script cache key so a future build does not restore the older script reference.
+
+### Source verification
+
+- Both inline homepage JavaScript blocks passed JavaScript syntax validation using the current GitHub `main` source.
+- Source-level checks passed for the homepage timer scheduler, removal of per-frame bulb DOM writes, resize-only bulb positioning, off-screen/hidden pause, reader stop/resume behavior, test assertions and generated script cache-key consistency.
+- The source checks were repeated after a concurrent Stage 5 PBR/HDR merge into `main`; the interaction-stability code and regression assertions remain present in the merged branch.
+- The test suite source was updated, but `python3 tools/test.py` was **not executed** against this exact merged branch in this environment. Do not claim the new regression checks have run.
+
+### TinyFish live browser verification
+
+Tested URL: [https://fundanics.github.io/](https://fundanics.github.io/)  
+Date reported by TinyFish: 31 December 2026.
+
+- **Passed:** homepage loaded; the hero WebGL canvas reported class `is-ready`; the 3D scene, theme bulb button and FADH reader launcher were present; no console-visible errors were reported.
+- **Blocked:** direct theme-bulb click and reader open/close journey. TinyFish's `elements_currently_on_page` result was empty, so its element-ID click interface could not target the controls. A separate attempt to use CSS selectors and runtime DOM evaluation was blocked because those capabilities are not exposed by the connected TinyFish browser tools.
+- **Not tested:** mobile viewport; the browser tool did not expose viewport resizing in the earlier run, and the latest direct-selector run was intentionally restricted to desktop actions.
+- **Not measured:** FPS, frame-time distribution, GPU memory and actual pause/resume behavior while off-screen. No performance metric is claimed.
+
+The earlier stale-element/page-context timeout was not repeated in the latest homepage-load observation, but direct control interaction remains unverified. The browser limitation is not evidence that the controls pass or fail.
+
+### Data and security boundaries
+
+- No hypothesis was submitted, no manuscript uploaded, no book removed and no production data changed during TinyFish QA.
+- The Stage 2 Supabase backup workflow and Storage exporter were not modified by this follow-up.
+- The concurrent Stage 5 PBR/HDR merge remains part of the branch; this follow-up did not overwrite it.
+
+### Remaining verification
+
+Run `python3 tools/test.py` from a full checkout of the current `main` branch in an environment where Playwright's Chromium can access its local test server. Then test the bulb and reader through a browser with supported DOM interaction, and measure frame pacing on the target 4 GB device. Full browser interaction, mobile rendering, actual WebGL pause/resume and measured performance remain unverified.
+
+**Outcome:** Interaction-stability fixes and regression assertions are present in the current `main` branch. Homepage WebGL initialization and initial desktop rendering passed TinyFish observation; bulb/reader interactions remain blocked by TinyFish's current control interface.
