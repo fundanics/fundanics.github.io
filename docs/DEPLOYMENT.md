@@ -87,3 +87,11 @@ The scene is not replaced with a flat or low-detail fallback: the same instanced
 
 For a fair performance check, compare the same viewport and camera position on the target device. Record frame pacing during initial load, idle animation, lamp interaction and book opening; check both steady frame rate and brief hitches. The page does not currently collect or upload visitor performance telemetry.
 
+
+
+## Songbird rendering and motion
+
+The shelf bird is constructed from shared sphere and custom feather geometries. Feather blades have tapered profiles and a raised centre line; wing and breast layers use instanced meshes rather than one draw call per feather. The low-memory profile reduces the number of primary, secondary and covert feathers and lowers sphere segment counts. The model remains real Three.js geometry and responds to the scene's existing lighting and shadows.
+
+At rest the bird uses low-amplitude breathing, head attention and blinking. Its existing fly/return cycle uses eased movement and stronger wing strokes. Feet include front and rear toes plus small claws, with the perch height set to bring toe tips to the top surface of the oak shelf.
+
