@@ -184,11 +184,13 @@ if home[0] is not None:
           and 'if(document.hidden)stopHomepageRenderLoop()' in source,
           'homepage: hero render loop stops when off-screen or document-hidden')
     reader_frame_start = source.find(' function frame(){', source.find('function createReaderScene(record,leatherColor)'))
-    reader_frame_end = source.find('function deformTurningPage', reader_frame_start)
-    reader_frame_source = source[reader_frame_start:reader_frame_end] if reader_frame_start >= 0 and reader_frame_end > reader_frame_start else ''
+    reader_scheduler_start = source.find(' function scheduleReaderFrame(){', reader_frame_start)
+    reader_frame_source = source[reader_frame_start:reader_scheduler_start] if reader_frame_start >= 0 and reader_scheduler_start > reader_frame_start else ''
+    reader_scheduler_end = source.find('reader.visibilityHandler=', reader_scheduler_start)
+    reader_scheduler_source = source[reader_scheduler_start:reader_scheduler_end] if reader_scheduler_start >= 0 and reader_scheduler_end > reader_scheduler_start else ''
     check(bool(reader_frame_source) and 'reader.raf=requestAnimationFrame(frame)' not in reader_frame_source
-          and 'function scheduleReaderFrame()' in reader_frame_source
-          and 'if(a.closing||a.turn||!cameraSettled||!coverSettled)scheduleReaderFrame()' in reader_frame_source,
+          and 'if(a.closing||a.turn||!cameraSettled||!coverSettled)scheduleReaderFrame()' in reader_frame_source
+          and 'reader.raf=requestAnimationFrame(frame)' in reader_scheduler_source,
           'homepage: 3D reader renders on demand and stops once camera, cover and page turn settle')
     check('reader.requestFrame();return;' in source and 'if(reader.requestFrame)reader.requestFrame();' in source,
           'homepage: opening cover, page turn and close explicitly request reader frames')
