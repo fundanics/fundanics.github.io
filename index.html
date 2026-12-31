@@ -18,6 +18,9 @@
   --mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace;
 }
 *{box-sizing:border-box}
+.skip-link{position:fixed;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));z-index:1000;padding:12px 16px;border:2px solid #c7a77a;border-radius:4px;background:#f6f0e6;color:#211813;box-shadow:0 8px 24px rgba(0,0,0,.42);font:700 14px/1.25 var(--sans);letter-spacing:.01em;transform:translateY(calc(-100% - 16px));transition:transform .18s ease}
+.skip-link:focus,.skip-link:focus-visible{transform:translateY(0);outline:3px solid #f6f0e6;outline-offset:3px}
+main:focus{outline:2px solid rgba(199,167,122,.62);outline-offset:-2px}
 html{scroll-behavior:smooth;background:var(--espresso);scroll-padding-top:86px;width:100%;max-width:100%;overflow-x:clip!important}
 body{
   margin:0;min-height:100vh;width:100%;max-width:100%;overflow-x:clip!important;color:var(--paper);font-family:var(--sans);
@@ -351,15 +354,16 @@ html{scrollbar-color:rgba(199,167,122,.42) #1c1714}
 </style>
 </head>
 <body>
+<a class="skip-link" id="skipToMain" href="#main">Skip to main content</a>
 <header class="site-header" id="siteHeader">
   <a class="brand" href="#home" aria-label="FUNDANICS home"><span class="brand-seal">F</span><span>FUNDANICS</span></a>
-  <button class="nav-toggle" id="navToggle" aria-label="Open navigation" aria-expanded="false">☰</button>
+  <button class="nav-toggle" id="navToggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="siteNav">☰</button>
   <nav class="nav" id="siteNav" aria-label="Main navigation">
     <a href="#home" class="active">Home</a><a href="#research">Research</a><a href="#investigations">Investigations</a><a href="#publications">Publications</a><a href="#about">About</a><a href="#contact">Contact</a>
     <a href="#addHypothesis" class="add-link" id="navAdd" hidden>+ Add hypothesis</a>
   </nav>
 </header>
-<main>
+<main id="main" tabindex="-1">
 <section class="hero" id="home">
     <canvas id="worldCanvas" aria-label="Three-dimensional broken brick arch with recessed oak shelves and research volumes"></canvas>
   <div class="hero-copy">
@@ -499,8 +503,26 @@ function closeUpload(){setModal(uploadDialog,false);}
 $('addHypothesis').addEventListener('click',openUpload);$('heroAdd').addEventListener('click',openUpload);$('navAdd').addEventListener('click',e=>{e.preventDefault();openUpload();});
 document.querySelector('[data-close-upload]').addEventListener('click',closeUpload);
 uploadDialog.addEventListener('click',e=>{if(e.target===uploadDialog)closeUpload();});
-$('navToggle').addEventListener('click',()=>{const open=$('siteNav').classList.toggle('open');$('navToggle').setAttribute('aria-expanded',String(open));});
-$('siteNav').querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{$('siteNav').classList.remove('open');$('navToggle').setAttribute('aria-expanded','false');}));
+const navToggle=$('navToggle'),siteNav=$('siteNav');
+const mobileNavigation=window.matchMedia('(max-width: 760px)');
+function setNavigationOpen(open,restoreFocus=false){
+ const next=Boolean(open&&mobileNavigation.matches);
+ siteNav.classList.toggle('open',next);
+ navToggle.setAttribute('aria-expanded',String(next));
+ navToggle.setAttribute('aria-label',next?'Close navigation':'Open navigation');
+ if(restoreFocus)navToggle.focus({preventScroll:true});
+}
+navToggle.addEventListener('click',()=>setNavigationOpen(navToggle.getAttribute('aria-expanded')!=='true'));
+siteNav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>setNavigationOpen(false)));
+document.addEventListener('keydown',event=>{
+ if(event.key==='Escape'&&navToggle.getAttribute('aria-expanded')==='true'){
+  event.preventDefault();setNavigationOpen(false,true);
+ }
+});
+document.addEventListener('click',event=>{
+ if(navToggle.getAttribute('aria-expanded')==='true'&&!siteNav.contains(event.target)&&!navToggle.contains(event.target))setNavigationOpen(false);
+});
+window.addEventListener('resize',()=>{if(!mobileNavigation.matches)setNavigationOpen(false);},{passive:true});
 window.addEventListener('scroll',()=>{$('siteHeader').classList.toggle('scrolled',window.scrollY>25);},{passive:true});
 const navSectionLinks=Array.from(document.querySelectorAll('.nav a[href^="#"]')).filter(a=>{const id=a.getAttribute('href').slice(1);return !!document.getElementById(id);});
 if('IntersectionObserver' in window){
