@@ -104,3 +104,13 @@ External link reachability from the build sandbox: github.com/ontologicalcipher 
 - Throttled book raycasts to 48 ms and bulb screen-position/layout work to 100 ms.
 - Added a soft pre-rendered bird contact shadow for the no-realtime-shadow tier, and a procedural feather-grain map. Low-memory bird surfaces use standard materials instead of more expensive physical shading.
 - Applied adaptive pixel ratio, antialiasing and shadow settings to both the hero renderer and the 3D book reader.
+
+
+## Interaction stability and on-demand WebGL (2026-12-31)
+
+- Replaced the homepage's perpetual requestAnimationFrame callback chain with a timer-paced frame scheduler. The scheduler requests a browser animation frame only when the next render interval is due.
+- Centralized homepage loop cancellation. The hero renderer now stops when the canvas leaves the viewport, the tab is hidden, WebGL context is lost, or the 3D research reader opens; it resumes only when the hero is visible and the reader closes.
+- Removed per-frame DOM projection and style writes for the hanging bulb hit target. The target is positioned on initial layout and recalculated on canvas resize only, making the interactive HTML button stable while the Three.js scene animates.
+- Changed the 3D reader from a perpetual animation loop to on-demand rendering. It draws on open, continues while cover/camera/page-turn animation is active, then stops when those transitions settle. Open-cover, page-turn and close actions explicitly restart it.
+- Added pause/resume handling for the reader while the document is hidden, plus cleanup of pending timers and animation-frame IDs when the reader closes or is rebuilt.
+- Extended repository regression checks for the scheduler, visibility pause, stable bulb target and idle reader stop condition.
