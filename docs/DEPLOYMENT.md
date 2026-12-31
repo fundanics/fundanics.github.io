@@ -125,3 +125,25 @@ The scheduler uses the same device profile frame interval as the homepage. Sourc
 
 The hero does not apply pointer-driven camera parallax. The camera therefore does not drift beneath the bulb's static projected HTML hit area while the visitor moves the pointer. Book hover highlighting is retained through throttled raycasting.
 
+
+
+## Demand-driven hero rendering
+
+The homepage's Three.js archive is **render-on-demand**, not an always-running animation loop. It renders once for an idle/initial state and schedules further frames only while an observable transition is active: camera easing, book hover scaling, book pull/return, bulb illumination changes, or a bird flight. The renderer stops when the page is hidden, the hero leaves the viewport, or the research reader opens. It wakes on pointer interaction, theme changes, resize, tab visibility and viewport re-entry.
+
+Idle bird breathing, head motion, feather flapping and bulb swinging are intentionally not updated continuously. The perched bird remains still and schedules an occasional flight using a timer; the timer respects `prefers-reduced-motion` and defers a flight while the hero is hidden or the reader is open. This keeps the environment alive without spending GPU time on perpetual idle animation.
+
+Pointer movement triggers a throttled book raycast and wakes the scene for the short hover transition. It does not move the camera, so the DOM bulb hit target stays fixed and is recalculated only on resize. The bulb button is layered above the canvas and receives its own pointer events. Opening the research reader cancels the homepage frame timer/request; the separate reader renderer only schedules frames while the cover, camera or page is moving.
+
+### Runtime frame diagnostics
+
+The homepage exposes a read-only diagnostic object in the browser developer console:
+
+```js
+window.FUNDANICS_PERF.getStats()
+```
+
+It returns the selected render tier, target FPS, observed FPS, average and p95 sampled frame interval, number of rendered frames, WebGL draw calls/triangles, actual pixel ratio, shadow state, and page/scene visibility. Samples are collected only across active render frames (gaps longer than 250 ms are excluded), so an idle page does not report the idle pause as a dropped frame. It is diagnostic data, not telemetry; nothing is uploaded.
+
+The low/medium/high device caps remain upper bounds, not FPS guarantees. Actual frame pacing depends on the browser, GPU, viewport and other open applications. Use the diagnostic result on the target device before changing quality settings.
+
