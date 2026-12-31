@@ -58,7 +58,7 @@ ${(crumbs + body).replace(/<pre class="eq"/g, '<pre class="eq" tabindex="0"')}
 </div></footer>
 <script src="${r}assets/js/fundanics-db.js?v=20261220-db4" defer></script>
 <script src="${r}assets/js/catalogue-pages.js?v=20261220-db2" defer></script>
-<script src="${r}assets/js/nav.js?v=fundanics-fast-stable-20261231" defer></script>
+<script src="${r}assets/js/nav.js?v=fundanics-interaction-stable-20261231" defer></script>
 ${scripts.map(s => `<script src="${r}assets/js/${s}?v=fundanics-db-live-v2" defer></script>`).join('\n')}
 </body>
 </html>
