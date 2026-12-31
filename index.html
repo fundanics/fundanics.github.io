@@ -966,8 +966,8 @@ const DEVICE_PROFILE=(()=>{
  const medium=!low&&((memory>0&&memory<=6)||(cores>0&&cores<=8));
  return {lowMemory:low,medium,pixelRatioCap:low?1.0:(medium?1.25:1.5),
   frameInterval:low?(1000/30):(medium?(1000/45):(1000/55)),
-  anisotropy:low?2:(medium?4:8),shadowMapSize:low?512:(medium?768:1024),
-  dynamicShadows:!low,antialias:!low,powerPreference:low?'low-power':'high-performance',
+  anisotropy:low?4:(medium?4:8),shadowMapSize:low?512:(medium?768:1024),
+  dynamicShadows:!low,antialias:true,powerPreference:low?'low-power':'high-performance',
   noiseSize:low?512:(medium?640:768),noiseDots:low?4500:(medium?8000:14000),
   woodWidth:low?1024:(medium?1536:2048),woodHeight:low?512:(medium?768:1024),
   quoteTextureMax:low?2048:(medium?4096:8192)};
@@ -1531,7 +1531,7 @@ function createScene(T){
  birdShadowGrad.addColorStop(0,'rgba(15,8,5,.32)');birdShadowGrad.addColorStop(.45,'rgba(15,8,5,.18)');birdShadowGrad.addColorStop(1,'rgba(15,8,5,0)');
  birdShadowCtx.fillStyle=birdShadowGrad;birdShadowCtx.fillRect(0,0,96,96);
  const birdShadowTexture=new T.CanvasTexture(birdShadowCanvas);
- const birdGroundShadow=new T.Mesh(new T.PlaneGeometry(.88,.34),new T.MeshBasicMaterial({map:birdShadowTexture,transparent:true,opacity:.32,depthWrite:false}));
+ const birdGroundShadow=new T.Mesh(new T.PlaneGeometry(.88,.34),new T.MeshBasicMaterial({map:birdShadowTexture,transparent:true,opacity:DEVICE_PROFILE.dynamicShadows?0:.32,depthWrite:false}));
  birdGroundShadow.rotation.x=-Math.PI/2;birdGroundShadow.position.set(birdPerch.x,shelfLevels[1]+.128,-.31);
  birdGroundShadow.renderOrder=1;scene.add(birdGroundShadow);
  birdRoot.traverse(o=>{if(o.isMesh&&!o.userData.noShadow){o.castShadow=true;o.receiveShadow=true;}});
@@ -1659,7 +1659,7 @@ function createScene(T){
  canvas.addEventListener('pointerleave',()=>{sceneState.parallax.x=0;sceneState.parallax.y=0;if(hovered)hovered.userData.hover=0;hovered=null;canvas.style.cursor='default';});
  canvas.addEventListener('click',e=>{const rect=canvas.getBoundingClientRect();const p=new T.Vector2((e.clientX-rect.left)/rect.width*2-1,-((e.clientY-rect.top)/rect.height*2-1));sceneState.raycaster.setFromCamera(p,camera);const hit=sceneState.raycaster.intersectObjects(sceneState.interactive,false)[0];if(!hit)return;const book=hit.object.userData.bookGroup||hit.object.parent;const record=book.userData.record||hit.object.userData.record;if(record&&record.kind==='index'){window.location.href='./research/';return;}if(!record||record.kind==='prop'){showToast('An archival volume.');return;}pullAndOpen(book,record);});
  function pullAndOpen(book,record){if(sceneState.pullState||sceneState.activePulledBook)return;sceneState.pullState={book,record,start:performance.now(),from:book.position.clone(),to:new T.Vector3(cx,.25,5.2),cameraTo:new T.Vector3(cx,.15,14.2),originalPosition:book.userData.originalPosition.clone(),originalScale:book.userData.originalScale.clone(),scale:book.scale.clone(),cam:camera.position.clone()};}
- let lastRenderedAt=0,lastBulbProjectionAt=0;
+ let lastRenderedAt=0,lastBulbProjectionAt=0,slowFrameCount=0,adaptiveQualityReduced=false;
  function animate(){
   if(document.hidden||!sceneState.visible){sceneState.raf=0;return;}
   sceneState.raf=requestAnimationFrame(animate);
@@ -1667,6 +1667,14 @@ function createScene(T){
   if(lastRenderedAt&&now-lastRenderedAt<DEVICE_PROFILE.frameInterval)return;
   const dt=Math.min(sceneState.clock.getDelta(),.05),t=sceneState.clock.elapsedTime;
   lastRenderedAt=now;
+  if(dt>.030)slowFrameCount=Math.min(90,slowFrameCount+1);else slowFrameCount=Math.max(0,slowFrameCount-2);
+  if(!DEVICE_PROFILE.lowMemory&&!adaptiveQualityReduced&&slowFrameCount>48){
+   adaptiveQualityReduced=true;
+   renderer.shadowMap.enabled=false;key.castShadow=false;
+   renderer.setPixelRatio(Math.max(1,renderer.getPixelRatio()*.86));
+   renderer.setSize(canvasWidth,canvasHeight,false);
+   document.documentElement.dataset.renderQuality='reduced';
+  }
   if(birdFlight.mode==='perched'&&t>=birdFlight.next)chooseBirdFlight(t);
   if(birdFlight.mode==='flying'||birdFlight.mode==='returning'){
    const bq=Math.min(1,(t-birdFlight.started)/birdFlight.duration),be=bq*bq*(3-2*bq);
@@ -1721,6 +1729,6 @@ loadThree().then(initialize).catch(error=>{console.error('FUNDANICS 3D startup f
 // Reader buttons remain available even if WebGL cannot be initialized; a graceful message is shown in that case.
 })();
 </script>
-<script src="./assets/js/nav.js?v=fundanics-smooth-sharp-20261231" defer></script>
+<script src="./assets/js/nav.js?v=fundanics-fast-stable-20261231" defer></script>
 </body>
 </html>
