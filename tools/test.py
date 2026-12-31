@@ -182,6 +182,24 @@ if home[0] is not None:
           'homepage: bulb hit target is recalculated on resize rather than every frame')
     check('sceneState.parallax.x=pointer.x' not in source and 'sceneState.parallax.y=pointer.y' not in source,
           'homepage: pointer hover does not shift the camera away from the stable bulb hit target')
+    check('if(moving&&!reader.record)scheduleHomepageRenderLoop(animate);' in main_animate_source
+          and 'else stopHomepageRenderLoop();' in main_animate_source,
+          'homepage: 3D scene schedules another frame only while a visual transition is active')
+    check('if(document.hidden||!sceneState.visible||reader.record)return;' in main_animate_source,
+          'homepage: scene animation exits while hidden, off-screen or behind the reader')
+    check('window.FUNDANICS_PERF=' in source and 'getStats:function()' in source
+          and 'averageFrameMs' in source and 'p95FrameMs' in source and 'renderedFrames' in source,
+          'homepage: bounded frame-time diagnostics expose average/p95 frame time and draw statistics')
+    check('function scheduleBirdFlight' in source
+          and "prefers-reduced-motion" in source
+          and 'scheduleBirdFlight(12000)' in source,
+          'homepage: ambient bird flight is timer-driven and respects reduced-motion preference')
+    check('sceneState.animate&&sceneState.animate();' in source
+          and 'sceneState.themeBulb.targetLit=!!lit' in source,
+          'homepage: pointer and theme interactions explicitly wake the demand-rendered scene')
+    check('setTimeout' in source and 'sceneState.timer' in source
+          and 'reader.record' in source[source.find('function openReader(record)'):source.find('function finalizeReaderClose()')],
+          'homepage: opening the reader stops the homepage render loop')
     check('else if(!sceneState.visible)stopHomepageRenderLoop()' in source
           and 'if(document.hidden)stopHomepageRenderLoop()' in source,
           'homepage: hero render loop stops when off-screen or document-hidden')
