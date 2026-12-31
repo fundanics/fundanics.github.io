@@ -80,8 +80,8 @@ External link reachability from the build sandbox: github.com/ontologicalcipher 
 
 ## Pendant bulb theme control (2026-12-31)
 
-- Replaced the navigation theme/language toolbar with an integrated, accessible 3D Edison bulb in the homepage hero.
-- The bulb is built in the existing Three.js scene: twisted hanging cord, aged brass screw holder, transparent glass envelope, internal supports and filament, warm glow and gentle swing.
-- The bulb cycles Night / Day / Auto; its transparent hit area follows the 3D projection as the scene moves. Secondary public pages retain a compact theme button.
-- Removed the Google Translate redirect and language selector completely.
-- Softened the brick-world lighting and material palette and added smoother transitions between theme states.
+- Replaced the short lead with a long, three-strand braided cloth cord that rises behind the sticky navigation to the top of the hero. Added a small ceiling canopy.
+- Anchored the lamp's gentle sway at the ceiling point, instead of rotating around the bulb's centre. Enlarged the glass envelope slightly and softened the filament and halo response.
+- Added a device-aware render budget for 4 GB-class systems: lower pixel ratio, 1024 px shadows, reduced procedural textures and anisotropy, smaller quote texture limits, disabled MSAA and low-power WebGL preference.
+- Applied the same render budget to the 3D book reader. Kept instanced brick geometry, the physical shelves, books, bird, window and bulb intact.
+- Preserved the existing Night / Day / Auto theme controller and full removal of Google Translate redirection.
