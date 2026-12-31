@@ -116,3 +116,13 @@ External link reachability from the build sandbox: github.com/ontologicalcipher 
 - Extended repository regression checks for the scheduler, visibility pause, stable bulb target and idle reader stop condition.
 
 - Removed hover-driven camera parallax from the hero so the resize-positioned bulb hit target remains aligned with the rendered pendant; book raycasting and hover highlighting remain active.
+
+
+## Demand-rendered WebGL interaction repair (2026-12-31)
+
+- Changed the homepage renderer from perpetual scheduled frames to an on-demand loop. The scene renders a frame when idle and schedules further frames only during active camera, book, bulb, pull/return or bird-flight transitions.
+- The loop stops when the hero is outside the viewport, the browser tab is hidden, or the 3D research reader opens. It restarts on pointer/hover interaction, resize, theme changes, tab visibility or viewport re-entry.
+- Removed perpetual idle bird breathing/head/tail animation and bulb swing. The bird now schedules occasional flights with a timer and respects `prefers-reduced-motion`; the perched state consumes no animation frames.
+- Kept pointer interaction independent of camera parallax. Hover raycasts are throttled; hover scaling wakes the renderer only for the transition. The bulb's DOM hit target is not repositioned in the animation loop and sits above the WebGL canvas with explicit pointer events.
+- Added `window.FUNDANICS_PERF.getStats()` to inspect observed FPS, average/p95 frame interval, frame count, draw calls, triangles, pixel ratio and visibility state without uploading telemetry.
+- Added regression assertions for idle-stop behavior, pause conditions, event wake-up, reduced-motion bird scheduling and performance diagnostics.
