@@ -170,6 +170,28 @@ if home[0] is not None:
           'homepage: one modal key handler coordinates Escape, Tab and reader page keys')
     check('let hypothesisSubmitting=false' in source and 'if(hypothesisSubmitting)return' in source,
           'homepage: hypothesis submission has a duplicate-submit guard')
+    check('function stopHomepageRenderLoop()' in source and 'function scheduleHomepageRenderLoop(frame)' in source
+          and 'sceneState.timer=window.setTimeout' in source,
+          'homepage: hero renderer uses an explicit timer-paced frame scheduler')
+    main_animate_start = source.find(' function animate(){', source.find('const birdFlight='))
+    main_animate_end = source.find('sceneState.baseBookY=true', main_animate_start)
+    main_animate_source = source[main_animate_start:main_animate_end] if main_animate_start >= 0 and main_animate_end > main_animate_start else ''
+    check(bool(main_animate_source) and 'updateThemeBulbControl' not in main_animate_source,
+          'homepage: animated frames do not reposition or mutate the bulb DOM control')
+    check('updateThemeBulbControl();};if(sceneState.resizeObserver)' in source,
+          'homepage: bulb hit target is recalculated on resize rather than every frame')
+    check('else if(!sceneState.visible)stopHomepageRenderLoop()' in source
+          and 'if(document.hidden)stopHomepageRenderLoop()' in source,
+          'homepage: hero render loop stops when off-screen or document-hidden')
+    reader_frame_start = source.find(' function frame(){', source.find('function createReaderScene(record,leatherColor)'))
+    reader_frame_end = source.find('function deformTurningPage', reader_frame_start)
+    reader_frame_source = source[reader_frame_start:reader_frame_end] if reader_frame_start >= 0 and reader_frame_end > reader_frame_start else ''
+    check(bool(reader_frame_source) and 'reader.raf=requestAnimationFrame(frame)' not in reader_frame_source
+          and 'function scheduleReaderFrame()' in reader_frame_source
+          and 'if(a.closing||a.turn||!cameraSettled||!coverSettled)scheduleReaderFrame()' in reader_frame_source,
+          'homepage: 3D reader renders on demand and stops once camera, cover and page turn settle')
+    check('reader.requestFrame();return;' in source and 'if(reader.requestFrame)reader.requestFrame();' in source,
+          'homepage: opening cover, page turn and close explicitly request reader frames')
     skip_css = re.search(r'\.skip-link\s*\{([^}]*)\}', source, flags=re.S)
     skip_focus_css = re.search(r'\.skip-link:focus(?:-visible)?\s*\{([^}]*)\}', source, flags=re.S)
     check(bool(skip_css and 'position:fixed' in skip_css.group(1) and 'transform:translateY' in skip_css.group(1)),
