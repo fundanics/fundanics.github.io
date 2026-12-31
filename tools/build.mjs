@@ -29,6 +29,7 @@ function layout({ title, desc, depth, page, body, scripts = [], crumbs = '', ld 
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>(function(){try{var m=localStorage.getItem("fundanics-theme")||"dark";var d=m==="dark"||(m==="system"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.setAttribute("data-theme",d?"dark":"light");}catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(fullTitle)}</title>
 <meta name="description" content="${esc(desc)}">
@@ -57,7 +58,7 @@ ${(crumbs + body).replace(/<pre class="eq"/g, '<pre class="eq" tabindex="0"')}
 </div></footer>
 <script src="${r}assets/js/fundanics-db.js?v=20261220-db4" defer></script>
 <script src="${r}assets/js/catalogue-pages.js?v=20261220-db2" defer></script>
-<script src="${r}assets/js/nav.js?v=fundanics-earth-visibility-fallback-v23-20261216" defer></script>
+<script src="${r}assets/js/nav.js?v=fundanics-theme-language-20261231" defer></script>
 ${scripts.map(s => `<script src="${r}assets/js/${s}?v=fundanics-db-live-v2" defer></script>`).join('\n')}
 </body>
 </html>
