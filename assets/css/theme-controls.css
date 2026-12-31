@@ -24,6 +24,11 @@ html[data-theme="light"]{color-scheme:light}
   .site-header .header-tools{margin-left:6px;gap:6px}
   .site-header .header-tools button,.site-header .header-tools select{padding:7px 8px;font-size:9px}
 }
+@media(max-width:960px){
+  .site-header .hbar{flex-wrap:wrap}
+  .site-header .hbar>.menu-btn{margin-left:0}
+  .site-header .hbar .header-tools{order:3;flex:1 0 100%;margin:0;justify-content:flex-end;padding:2px 0 5px}
+}
 @media(max-width:760px){
   .site-header:has(.nav-toggle){flex-wrap:wrap;gap:8px}
   .site-header:has(.nav-toggle) .brand{margin-right:auto}
