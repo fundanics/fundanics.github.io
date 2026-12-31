@@ -85,3 +85,12 @@ External link reachability from the build sandbox: github.com/ontologicalcipher 
 - Added a device-aware render budget for 4 GB-class systems: lower pixel ratio, 1024 px shadows, reduced procedural textures and anisotropy, smaller quote texture limits, disabled MSAA and low-power WebGL preference.
 - Applied the same render budget to the 3D book reader. Kept instanced brick geometry, the physical shelves, books, bird, window and bulb intact.
 - Preserved the existing Night / Day / Auto theme controller and full removal of Google Translate redirection.
+
+
+## Songbird realism pass (2026-12-31)
+
+- Rebuilt the shelf bird around a compact chestnut songbird silhouette with warmer body shading, mirrored eye/cheek details, a separated upper/lower bill, nostrils, crown feathers and a six-feather tail fan.
+- Added curved, tapered feather geometry with a central ridge. Wing primaries, secondaries, coverts and breast plumage are instanced and share geometry/materials to limit draw calls.
+- Added forward toes, rear toes and claws so the feet read as gripping the oak shelf. Lowered the perch target to bring the toe tips into contact with the shelf surface.
+- Added subtle breathing, head attention, blinking and shoulder-driven wing motion while preserving the existing smooth flight/return sequence.
+- Feather counts and sphere segment counts follow the 4 GB low-memory profile. The bird remains geometry-based and uses the existing scene lighting; no external texture or image asset is required.
