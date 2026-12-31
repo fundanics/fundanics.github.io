@@ -1021,7 +1021,7 @@ function createScene(T){
  const arch={cx,rx,spring:springY,rise:archRise,floor:floorY};
  const canvas=$('worldCanvas'),canvasRect=canvas.getBoundingClientRect(),canvasWidth=Math.max(1,canvasRect.width||innerWidth),canvasHeight=Math.max(1,canvasRect.height||innerHeight),scene=new T.Scene();scene.background=null;scene.fog=new T.FogExp2(0x211813,.018);sceneState.scene=scene;
  const camera=new T.PerspectiveCamera(39,canvasWidth/canvasHeight,.1,90);sceneState.camera=camera;sceneState.mobile=mobileLayout;camera.position.set(mobileLayout?cx:-.35,mobileLayout?.78:.1,mobileLayout?11.8:16.8);camera.lookAt(mobileLayout?cx:cx*.05,mobileLayout?.55:0,0);
- const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:DEVICE_PROFILE.antialias,powerPreference:DEVICE_PROFILE.powerPreference,premultipliedAlpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(canvasWidth,canvasHeight,false);renderer.setClearColor(0x000000,0);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;sceneState.renderer=renderer;canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(sceneState.raf)cancelAnimationFrame(sceneState.raf);sceneState.raf=0;$('fallbackNote').style.display='block';},{passive:false});
+ const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:DEVICE_PROFILE.antialias,powerPreference:DEVICE_PROFILE.powerPreference,premultipliedAlpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,DEVICE_PROFILE.pixelRatioCap));renderer.setSize(canvasWidth,canvasHeight,false);renderer.setClearColor(0x000000,0);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;sceneState.renderer=renderer;canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(sceneState.raf)cancelAnimationFrame(sceneState.raf);sceneState.raf=0;$('fallbackNote').style.display='block';},{passive:false});
  scene.add(new T.HemisphereLight(0xf1dcc0,0x302016,1.72));scene.add(new T.AmbientLight(0xffffff,.46));
  const key=new T.DirectionalLight(0xffd9b2,2.55);key.position.set(-5,7,8);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.camera.left=-12;key.shadow.camera.right=12;key.shadow.camera.top=8;key.shadow.camera.bottom=-8;key.shadow.bias=-.00015;scene.add(key);
  const fill=new T.DirectionalLight(0xd2b08c,.34);fill.position.set(7,2,6);scene.add(fill);
@@ -1380,10 +1380,14 @@ function createScene(T){
  // Add a soft lower bounce and warm recess lighting.
  const recessLight=new T.PointLight(0xb87546,3.2,4.8,2);recessLight.position.set(cx,cy,-1.42);scene.add(recessLight);
  // Suspended vintage Edison lamp: a real Three.js object, not a decorative icon.
+ const bulbCordTop=5.20,bulbScale=mobileLayout?.78:1.02;
+ const bulbHanger=new T.Group();
+ bulbHanger.position.set(mobileLayout?1.05:-.78,.18+bulbCordTop*bulbScale,2.55);
+ scene.add(bulbHanger);
  const bulbRoot=new T.Group();
- bulbRoot.position.set(mobileLayout?1.05:-.78,mobileLayout?.05:.18,2.55);
- bulbRoot.scale.setScalar(mobileLayout?.78:1.02);
- scene.add(bulbRoot);
+ bulbRoot.position.y=-bulbCordTop*bulbScale;
+ bulbRoot.scale.setScalar(bulbScale);
+ bulbHanger.add(bulbRoot);
 
  const bulbBrass=new T.MeshPhysicalMaterial({color:0xc39451,metalness:.88,roughness:.25,clearcoat:.45,clearcoatRoughness:.22});
  const bulbDarkBrass=new T.MeshStandardMaterial({color:0x654421,metalness:.82,roughness:.34});
@@ -1473,7 +1477,7 @@ function createScene(T){
  const bulbPointLight=new T.PointLight(0xffc37a,1.35,4.8,2);
  bulbPointLight.position.set(0,-.04,.16);bulbRoot.add(bulbPointLight);
 
- sceneState.themeBulb={root:bulbRoot,baseY:bulbRoot.position.y,pointLight:bulbPointLight,filament:filamentMaterial,glow:glowMaterial,targetLit:true};
+ sceneState.themeBulb={root:bulbRoot,hanger:bulbHanger,baseY:bulbHanger.position.y,pointLight:bulbPointLight,filament:filamentMaterial,glow:glowMaterial,targetLit:true};
  window.FUNDANICS_BULB_SET_LIT=function(lit){
   if(!sceneState.themeBulb)return;
   sceneState.themeBulb.targetLit=!!lit;
@@ -1520,8 +1524,8 @@ function createScene(T){
   sceneState.books.forEach((g,i)=>{if(sceneState.pullState&&g===sceneState.pullState.book)return;if(sceneState.returnState&&g===sceneState.returnState.book)return;const target=g.userData.hover?1.055:1;const dt=Math.min(sceneState.clock.getDelta(),.05);const hoverAlpha=1-Math.exp(-10*dt);const floatAlpha=1-Math.exp(-7*dt);hoverScaleTarget.set(target,target,target);g.scale.lerp(hoverScaleTarget,hoverAlpha);g.position.y+=(g.userData.baseY-g.position.y)*floatAlpha;});
   if(sceneState.themeBulb){
    const lamp=sceneState.themeBulb;
-   lamp.root.rotation.z=Math.sin(t*.64)*.018;
-   lamp.root.position.y=lamp.baseY+Math.sin(t*.78)*.008;
+   lamp.hanger.rotation.z=Math.sin(t*.64)*.018;
+   lamp.hanger.position.y=lamp.baseY+Math.sin(t*.78)*.008;
    const glowTarget=lamp.targetLit?1.35:.045;
    const filamentTarget=lamp.targetLit?1.85:.06;
    const haloTarget=lamp.targetLit?.24:.018;
@@ -1543,6 +1547,6 @@ loadThree().then(initialize).catch(error=>{console.error('FUNDANICS 3D startup f
 // Reader buttons remain available even if WebGL cannot be initialized; a graceful message is shown in that case.
 })();
 </script>
-<script src="./assets/js/nav.js?v=fundanics-pendant-lite-20261231" defer></script>
+<script src="./assets/js/nav.js?v=fundanics-pendant-lowmem-20261231" defer></script>
 </body>
 </html>
