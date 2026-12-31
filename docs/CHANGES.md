@@ -114,3 +114,5 @@ External link reachability from the build sandbox: github.com/ontologicalcipher 
 - Changed the 3D reader from a perpetual animation loop to on-demand rendering. It draws on open, continues while cover/camera/page-turn animation is active, then stops when those transitions settle. Open-cover, page-turn and close actions explicitly restart it.
 - Added pause/resume handling for the reader while the document is hidden, plus cleanup of pending timers and animation-frame IDs when the reader closes or is rebuilt.
 - Extended repository regression checks for the scheduler, visibility pause, stable bulb target and idle reader stop condition.
+
+- Removed hover-driven camera parallax from the hero so the resize-positioned bulb hit target remains aligned with the rendered pendant; book raycasting and hover highlighting remain active.
