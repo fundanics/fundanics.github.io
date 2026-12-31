@@ -17,7 +17,7 @@ html[data-theme="light"]{color-scheme:light}
 
 /* Invisible hit area follows the projected 3D bulb in the home scene. */
 .hero-bulb-control{
-  position:absolute;left:50%;top:50%;z-index:8;
+  position:absolute;left:50%;top:50%;z-index:30;pointer-events:auto;isolation:isolate;
   width:clamp(76px,8.2vw,124px);height:clamp(168px,24vh,244px);
   padding:0;margin:0;border:0;border-radius:48%;
   background:transparent;transform:translate(-50%,-50%);
@@ -284,3 +284,12 @@ html[data-theme="light"] body:has(#worldCanvas) .site-footer{
 }
 html[data-theme="light"] body:has(#worldCanvas) .site-footer h2,
 html[data-theme="light"] body:has(#worldCanvas) .site-footer a{color:#49382a!important}
+
+
+/* Demand-rendered hero controls: HTML controls remain above the canvas and clickable. */
+#worldCanvas{z-index:0}
+.hero-bulb-control{z-index:30;pointer-events:auto;touch-action:manipulation;isolation:isolate}
+.hero-bulb-control:active{transform:translate(-50%,-50%) scale(.985)}
+@media(prefers-reduced-motion:reduce){
+  #worldCanvas,.hero-bulb-control,.hero-bulb-control::before{transition:none!important}
+}
