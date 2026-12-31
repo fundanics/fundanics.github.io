@@ -122,3 +122,6 @@ The research reader is event-driven. It renders once when opened, continues only
 
 The scheduler uses the same device profile frame interval as the homepage. Source checks cover the timer-based scheduler, off-screen/hidden pausing, stable bulb target, and on-demand reader rendering. This reduces unnecessary redraws; it is not a substitute for measured browser frame-time testing on the target device.
 
+
+The hero does not apply pointer-driven camera parallax. The camera therefore does not drift beneath the bulb's static projected HTML hit area while the visitor moves the pointer. Book hover highlighting is retained through throttled raycasting.
+
