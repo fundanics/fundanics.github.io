@@ -180,6 +180,8 @@ if home[0] is not None:
           'homepage: animated frames do not reposition or mutate the bulb DOM control')
     check('updateThemeBulbControl();};if(sceneState.resizeObserver)' in source,
           'homepage: bulb hit target is recalculated on resize rather than every frame')
+    check('sceneState.parallax.x=pointer.x' not in source and 'sceneState.parallax.y=pointer.y' not in source,
+          'homepage: pointer hover does not shift the camera away from the stable bulb hit target')
     check('else if(!sceneState.visible)stopHomepageRenderLoop()' in source
           and 'if(document.hidden)stopHomepageRenderLoop()' in source,
           'homepage: hero render loop stops when off-screen or document-hidden')
