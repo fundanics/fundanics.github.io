@@ -312,105 +312,84 @@
     });
   }
 
-  // FUNDANICS_THEME_LANGUAGE_CONTROLS — shared on every page using nav.js.
-  (function initThemeAndLanguageControls(){
+
+  // FUNDANICS — shared Day / Night / Auto control. The homepage uses its 3D pendant bulb.
+  (function initFundanicsThemeControl(){
     var currentScript=document.currentScript;
     if(currentScript&&!document.querySelector('link[data-fundanics-theme-controls]')){
       var stylesheet=document.createElement('link');
       stylesheet.rel='stylesheet';
-      stylesheet.href=new URL('../css/theme-controls.css?v=fundanics-theme-language-20261231',currentScript.src).href;
+      stylesheet.href=new URL('../css/theme-controls.css?v=fundanics-pendant-20261231',currentScript.src).href;
       stylesheet.dataset.fundanicsThemeControls='1';
       document.head.appendChild(stylesheet);
     }
 
+    var homeBulb=document.getElementById('themeBulbControl');
     var header=document.querySelector('.site-header');
     var nav=document.getElementById('siteNav')||document.getElementById('site-nav')||(header&&header.querySelector('nav.nav'));
-    if(header&&nav&&!document.getElementById('fundanics-theme-toggle')){
-      var tools=document.createElement('div');
-      tools.className='header-tools';
-      tools.setAttribute('aria-label','Display and language settings');
+    var control=homeBulb;
+    var mini=false;
 
-      var themeButton=document.createElement('button');
-      themeButton.type='button';
-      themeButton.id='fundanics-theme-toggle';
-      themeButton.innerHTML='<span aria-hidden="true">◐</span> <span id="fundanics-theme-label">Night</span>';
-      themeButton.title='Colour theme: Night';
-      themeButton.setAttribute('aria-label','Colour theme: Night. Activate to cycle between Night, Day and Auto.');
+    if(!control&&header&&nav){
+      control=document.createElement('button');
+      control.type='button';
+      control.id='fundanics-theme-toggle';
+      control.className='theme-mini-toggle';
+      control.innerHTML='<span aria-hidden="true">◐</span><span class="theme-mini-label">Night</span>';
+      nav.insertAdjacentElement('afterend',control);
+      mini=true;
+    }
 
-      var language=document.createElement('select');
-      language.id='fundanics-language-select';
-      language.setAttribute('aria-label','Translate this page');
-      language.title='Translate the current page. Scientific terms and equations may be mistranslated.';
-      var languageOptions=[
-        ['','Translate'],['en','English · Original'],
-        ['ar','Arabic · العربية'],['bn','Bengali · বাংলা'],
-        ['zh-CN','Chinese (Simplified) · 简体中文'],['zh-TW','Chinese (Traditional) · 繁體中文'],
-        ['de','German · Deutsch'],['el','Greek · Ελληνικά'],['es','Spanish · Español'],
-        ['fa','Persian · فارسی'],['fil','Filipino'],['fr','French · Français'],
-        ['gu','Gujarati · ગુજરાતી'],['he','Hebrew · עברית'],['hi','Hindi · हिन्दी'],
-        ['id','Indonesian · Bahasa Indonesia'],['it','Italian · Italiano'],['ja','Japanese · 日本語'],
-        ['kn','Kannada · ಕನ್ನಡ'],['ko','Korean · 한국어'],['ml','Malayalam · മലയാളം'],
-        ['mr','Marathi · मराठी'],['ms','Malay · Bahasa Melayu'],['ne','Nepali · नेपाली'],
-        ['nl','Dutch · Nederlands'],['pa','Punjabi · ਪੰਜਾਬੀ'],['pl','Polish · Polski'],
-        ['pt','Portuguese · Português'],['ru','Russian · Русский'],['sw','Swahili · Kiswahili'],
-        ['sv','Swedish · Svenska'],['ta','Tamil · தமிழ்'],['te','Telugu · తెలుగు'],
-        ['th','Thai · ไทย'],['tr','Turkish · Türkçe'],['uk','Ukrainian · Українська'],
-        ['ur','Urdu · اردو'],['vi','Vietnamese · Tiếng Việt']
-      ];
-      languageOptions.forEach(function(item){
-        var option=document.createElement('option');
-        option.value=item[0];option.textContent=item[1];language.appendChild(option);
-      });
-      tools.appendChild(themeButton);
-      tools.appendChild(language);
-      nav.insertAdjacentElement('afterend',tools);
+    var mode='dark';
+    var labels={dark:'Night',light:'Day',system:'Auto'};
+    try{mode=localStorage.getItem('fundanics-theme')||'dark';}catch(e){mode='dark';}
 
-      var labels={dark:'Night',light:'Day',system:'Auto'};
-      var mode='dark';
-      try{mode=localStorage.getItem('fundanics-theme')||'dark';}catch(e){mode='dark';}
-      function applyTheme(next,persist){
-        if(['dark','light','system'].indexOf(next)===-1)next='dark';
-        mode=next;
-        if(persist){try{localStorage.setItem('fundanics-theme',mode);}catch(e){}}
-        var media=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)');
-        var effective=mode==='system'?(media&&media.matches?'dark':'light'):mode;
-        document.documentElement.setAttribute('data-theme',effective);
-        var meta=document.querySelector('meta[name="theme-color"]');
-        if(meta)meta.setAttribute('content',effective==='dark'?'#211813':'#f4f0e8');
-        var label=document.getElementById('fundanics-theme-label');
-        if(label)label.textContent=labels[mode];
-        themeButton.title='Colour theme: '+labels[mode];
-        themeButton.setAttribute('aria-label','Colour theme: '+labels[mode]+'. Activate to cycle between Night, Day and Auto.');
+    function applyTheme(next,persist){
+      if(['dark','light','system'].indexOf(next)===-1)next='dark';
+      mode=next;
+      if(persist){try{localStorage.setItem('fundanics-theme',mode);}catch(e){}}
+      var media=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)');
+      var effective=mode==='system'?(media&&media.matches?'dark':'light'):mode;
+      document.documentElement.setAttribute('data-theme',effective);
+      var meta=document.querySelector('meta[name="theme-color"]');
+      if(meta)meta.setAttribute('content',effective==='dark'?'#241912':'#f4f0e8');
+
+      if(control){
+        var label=mode==='system'?'Auto':labels[mode];
+        var nextAction=mode==='dark'?'Switch the lamp to Day mode':(mode==='light'?'Switch the lamp to Auto mode':'Switch the lamp to Night mode');
+        control.setAttribute('aria-pressed',effective==='dark'?'true':'false');
+        control.setAttribute('aria-label',homeBulb?nextAction:'Colour theme: '+label+'. Activate to cycle Day, Night and Auto.');
+        control.title=homeBulb?nextAction:'Colour theme: '+label;
+        if(mini){
+          var icon=effective==='dark'?'◐':'☼';
+          control.innerHTML='<span aria-hidden="true">'+icon+'</span><span class="theme-mini-label">'+label+'</span>';
+        }
       }
-      applyTheme(mode,false);
-      themeButton.addEventListener('click',function(){
-        var next=mode==='dark'?'light':(mode==='light'?'system':'dark');
-        applyTheme(next,true);
-      });
-      if(window.matchMedia){
-        var scheme=window.matchMedia('(prefers-color-scheme: dark)');
-        var update=function(){if(mode==='system')applyTheme('system',false);};
-        if(scheme.addEventListener)scheme.addEventListener('change',update);
-        else if(scheme.addListener)scheme.addListener(update);
-      }
+      if(typeof window.FUNDANICS_BULB_SET_LIT==='function')window.FUNDANICS_BULB_SET_LIT(effective==='dark');
+      return effective;
+    }
 
-      var supported=languageOptions.map(function(item){return item[0];}).filter(Boolean);
-      window.FUNDANICS_TRANSLATE_URL=function(code){
-        if(code==='en')return window.location.href;
-        if(supported.indexOf(code)===-1)return null;
-        var target=new URL('https://translate.google.com/translate');
-        target.searchParams.set('sl','auto');
-        target.searchParams.set('tl',code);
-        target.searchParams.set('u',window.location.href);
-        return target.toString();
-      };
-      language.addEventListener('change',function(){
-        var code=language.value;
-        if(!code)return;
-        var target=window.FUNDANICS_TRANSLATE_URL(code);
-        language.value='';
-        if(target&&code!=='en')window.location.assign(target);
-      });
+    function cycleTheme(){
+      var next=mode==='dark'?'light':(mode==='light'?'system':'dark');
+      return applyTheme(next,true);
+    }
+
+    if(control&&!control.dataset.themeBound){
+      control.dataset.themeBound='1';
+      control.addEventListener('click',cycleTheme);
+    }
+    applyTheme(mode,false);
+    window.FUNDANICS_THEME_CONTROL={
+      set:function(next){return applyTheme(next,true);},
+      cycle:cycleTheme,
+      getMode:function(){return mode;}
+    };
+
+    if(window.matchMedia){
+      var scheme=window.matchMedia('(prefers-color-scheme: dark)');
+      var update=function(){if(mode==='system')applyTheme('system',false);};
+      if(scheme.addEventListener)scheme.addEventListener('change',update);
+      else if(scheme.addListener)scheme.addListener(update);
     }
   })();
 })();
