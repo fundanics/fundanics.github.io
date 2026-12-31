@@ -344,3 +344,18 @@ No Stage 2 backup workflow, encryption/recovery procedure, Supabase version pin,
 Run `python3 tools/test.py` in an environment where Chromium is permitted to navigate to the local test server. Then inspect the existing responsive viewport matrix, root and subdirectory routes, the 3D/WebGL reader and fallback, and browser-based accessibility results. The committed test suite now contains the assertions; those full-site checks remain unverified until that environment restriction is removed.
 
 **Follow-up outcome:** Modal keyboard accessibility and duplicate-submit protection are implemented and syntax-checked. The supplied Stage 3 working-copy test run has 372 passed and 0 failed among executed checks; full-site browser and visual verification remain blocked by the managed localhost policy.
+
+
+## Stage 5 — PBR materials and local HDR environment (ported to canonical branch)
+
+The Stage 5 rendering work was ported onto the current `fundanics/fundanics.github.io` homepage rather than replacing it with an older archive. The existing dark/light theme controls, current procedural songbird, mobile/device profile, archive navigation and research reader remain in place.
+
+- Added 15 original locally stored SVG PBR maps covering oak, fired brick, limestone mortar, leather and archival paper: base colour (sRGB), normal (linear data) and roughness (linear data).
+- Added a locally generated Radiance RGBE environment source, decoded to float data and converted to a PMREM render target at runtime. No remote HDR or texture CDN dependency is used.
+- Registered scene and reader materials with shared PBR maps while preserving per-book spine text, page text, reader cover artwork and bird plumage. Shared PBR textures are excluded from per-book/per-reader cleanup to prevent accidental disposal of live resources.
+- Changed Three.js loading to the pinned local r160 module only; the fallback no longer silently loads a remote CDN copy.
+- Added static audit tooling and `docs/STAGE5_RENDERING.md` documenting asset provenance, color-space rules and manual rendering checks.
+
+### Validation and limits
+
+Source integration assertions and the Stage 5 static audit were run before this commit. The generated SVG assets are local and contain no third-party textures or models. The HDR decoder expects Radiance RGBE RLE with `-Y` / `+X` orientation. Browser rendering, visual comparisons, FPS, GPU-memory measurements and hardware performance remain unverified in this environment; do not interpret static checks as proof of photorealism or frame-rate improvement. Full visual acceptance still requires real WebGL browser testing at the listed viewports.

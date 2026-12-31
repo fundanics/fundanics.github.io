@@ -651,7 +651,7 @@ function disposeReaderSceneResources(){
   if(!o.isMesh)return;
   if(o.geometry)geometries.add(o.geometry);
   const mats=Array.isArray(o.material)?o.material:[o.material];
-  mats.forEach(m=>{if(!m)return;materials.add(m);if(m.map)textures.add(m.map);});
+  mats.forEach(m=>{if(!m)return;materials.add(m);unregisterArchivePbrMaterial(m);['map','normalMap','roughnessMap','metalnessMap','aoMap','alphaMap','emissiveMap','bumpMap'].forEach(k=>{const t=m[k];if(t&&!t.userData?.fundanicsShared)textures.add(t);});});
  });
  textures.forEach(t=>t.dispose());geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());
  if(reader.renderer){reader.renderer.dispose();reader.renderer=null;}
@@ -796,7 +796,7 @@ function createReaderScene(record,leatherColor){
  if(reader.resizeListener){window.removeEventListener('resize',reader.resizeListener);reader.resizeListener=null;}
  if(reader.renderer||reader.scene)disposeReaderSceneResources();
  const resolvedColor=Number.isFinite(Number(leatherColor))?Number(leatherColor):(Number(record.bindingColor)||0x18334b);
- const canvas=$('readerCanvas'),scene=new THREE.Scene();scene.background=null;reader.scene=scene;
+ const canvas=$('readerCanvas'),scene=new THREE.Scene();scene.background=null;if(sceneState.environmentTarget)scene.environment=sceneState.environmentTarget.texture;reader.scene=scene;
  const camera=new THREE.PerspectiveCamera(34,1,.1,100);camera.position.set(0,.08,4.8);camera.lookAt(0,0,0);reader.camera=camera;
  const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:DEVICE_PROFILE.antialias,powerPreference:DEVICE_PROFILE.powerPreference});
  renderer.setPixelRatio(Math.min(devicePixelRatio||1,DEVICE_PROFILE.pixelRatioCap));renderer.setClearColor(0x000000,0);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;renderer.shadowMap.enabled=DEVICE_PROFILE.dynamicShadows;renderer.shadowMap.type=THREE.PCFSoftShadowMap;reader.renderer=renderer;
@@ -804,43 +804,43 @@ function createReaderScene(record,leatherColor){
  const key=new THREE.DirectionalLight(0xffd9aa,2.25);key.position.set(-3,5,6);key.castShadow=DEVICE_PROFILE.dynamicShadows;key.shadow.mapSize.set(DEVICE_PROFILE.shadowMapSize,DEVICE_PROFILE.shadowMapSize);key.shadow.camera.left=-4;key.shadow.camera.right=4;key.shadow.camera.top=4;key.shadow.camera.bottom=-4;key.shadow.bias=-.00025;key.shadow.radius=4;scene.add(key);
  const fill=new THREE.DirectionalLight(0xb9cbe0,.62);fill.position.set(4,1,5);scene.add(fill);
  const group=new THREE.Group();reader.group=group;group.rotation.x=-.105;group.rotation.z=-.008;scene.add(group);
- const leather=new THREE.MeshPhysicalMaterial({color:resolvedColor,roughness:.57,metalness:.025,clearcoat:.18,clearcoatRoughness:.62,side:THREE.DoubleSide});
- const paper=new THREE.MeshStandardMaterial({color:0xe7ddca,roughness:.96});
+ const leather=registerArchivePbrMaterial('leather',new THREE.MeshPhysicalMaterial({color:resolvedColor,roughness:.57,metalness:.025,clearcoat:.18,clearcoatRoughness:.62,side:THREE.DoubleSide}),{normalStrength:.10});
+ const paper=registerArchivePbrMaterial('paper',new THREE.MeshStandardMaterial({color:0xe7ddca,roughness:.96}),{normalStrength:.025});
  const base=new THREE.Mesh(new THREE.BoxGeometry(3.22,2.32,.14),paper);base.position.set(0,0,-.085);base.castShadow=true;base.receiveShadow=true;base.visible=false;reader.baseBlock=base;group.add(base);
  // Closed book: one right-side paper block with both boards aligned over the same footprint.
  // The rear board stays behind the page block; it is not a second full-width panel beside the front cover.
  const closedPageBlock=new THREE.Mesh(new THREE.BoxGeometry(1.55,2.33,.30),paper);closedPageBlock.position.set(.79,0,0);closedPageBlock.castShadow=true;closedPageBlock.receiveShadow=true;closedPageBlock.visible=true;reader.closedPageBlock=closedPageBlock;group.add(closedPageBlock);
  const backCover=new THREE.Mesh(new THREE.BoxGeometry(1.62,2.42,.085),leather);backCover.position.set(.79,0,-.205);backCover.castShadow=true;backCover.receiveShadow=true;reader.backCover=backCover;group.add(backCover);
- const spine=new THREE.Mesh(new THREE.CylinderGeometry(.028,.028,2.4,32),new THREE.MeshPhysicalMaterial({color:resolvedColor,roughness:.48,metalness:.018,clearcoat:.24,side:THREE.DoubleSide}));spine.position.set(0,0,-.075);spine.castShadow=true;group.add(spine);
+ const spineMat=registerArchivePbrMaterial('leather',new THREE.MeshPhysicalMaterial({color:resolvedColor,roughness:.48,metalness:.018,clearcoat:.24,side:THREE.DoubleSide}),{normalStrength:.10});const spine=new THREE.Mesh(new THREE.CylinderGeometry(.028,.028,2.4,32),spineMat);spine.position.set(0,0,-.075);spine.castShadow=true;group.add(spine);
  // A narrow raised leather gutter sits between the curved leaves and visually anchors them to the binding.
- const gutter=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,2.18,24),new THREE.MeshPhysicalMaterial({color:resolvedColor,roughness:.46,clearcoat:.2}));gutter.position.set(0,0,.045);gutter.castShadow=true;group.add(gutter);
+ const gutterMat=registerArchivePbrMaterial('leather',new THREE.MeshPhysicalMaterial({color:resolvedColor,roughness:.46,clearcoat:.2}),{normalStrength:.10});const gutter=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,2.18,24),gutterMat);gutter.position.set(0,0,.045);gutter.castShadow=true;group.add(gutter);
  const spineCanvas=document.createElement('canvas');spineCanvas.width=256;spineCanvas.height=1024;const sx=spineCanvas.getContext('2d');
  // Keep the spine label transparent so only the narrow leather spine and stamped lettering remain visible.
  sx.clearRect(0,0,256,1024);
  sx.strokeStyle='rgba(211,180,126,.68)';sx.lineWidth=3;sx.strokeRect(42,18,172,988);
  sx.save();sx.translate(128,512);sx.rotate(-Math.PI/2);sx.textAlign='center';sx.textBaseline='middle';sx.fillStyle='#ecd9b7';sx.font='bold 42px Georgia';sx.fillText(String(record.title||'RESEARCH').toUpperCase().slice(0,26),0,-7,820);sx.fillStyle='rgba(226,203,164,.82)';sx.font='18px monospace';sx.fillText(String(record.id||'FUNDANICS').toUpperCase(),0,42,820);sx.restore();
  const spineTexture=new THREE.CanvasTexture(spineCanvas);spineTexture.colorSpace=THREE.SRGBColorSpace;spineTexture.anisotropy=Math.min(DEVICE_PROFILE.anisotropy,reader.renderer.capabilities.getMaxAnisotropy());
- const spineLabel=new THREE.Mesh(new THREE.PlaneGeometry(.078,1.78),new THREE.MeshStandardMaterial({map:spineTexture,transparent:true,roughness:.82,side:THREE.DoubleSide,depthWrite:false}));spineLabel.position.set(0,0,.218);spineLabel.renderOrder=4;spineLabel.visible=false;group.add(spineLabel);reader.spineLabel=spineLabel;
+ const spineLabelMat=registerArchivePbrMaterial('leather',new THREE.MeshStandardMaterial({map:spineTexture,transparent:true,roughness:.82,side:THREE.DoubleSide,depthWrite:false}),{preserveColorMap:true,normalStrength:.07});const spineLabel=new THREE.Mesh(new THREE.PlaneGeometry(.078,1.78),spineLabelMat);spineLabel.position.set(0,0,.218);spineLabel.renderOrder=4;spineLabel.visible=false;group.add(spineLabel);reader.spineLabel=spineLabel;
  // Subtle raised spine bands make the binding read as a wrapped hardback rather than a flat slab.
  [-.91,.91].forEach(y=>{const rib=new THREE.Mesh(new THREE.TorusGeometry(.032,.006,8,36),new THREE.MeshStandardMaterial({color:0x8d6848,roughness:.48,metalness:.18}));rib.rotation.x=Math.PI/2;rib.position.set(0,y,-.066);group.add(rib);});
  const leftGeo=curvedPageGeometry('left'),rightGeo=curvedPageGeometry('right');
- const leftMat=new THREE.MeshStandardMaterial({map:makePageTexture(record,0,'left'),roughness:.94,side:THREE.DoubleSide});
- const rightMat=new THREE.MeshStandardMaterial({map:makePageTexture(record,1,'right'),roughness:.94,side:THREE.DoubleSide});
+ const leftMat=registerArchivePbrMaterial('paper',new THREE.MeshStandardMaterial({map:makePageTexture(record,0,'left'),roughness:.94,side:THREE.DoubleSide}),{preserveColorMap:true,normalStrength:.018});
+ const rightMat=registerArchivePbrMaterial('paper',new THREE.MeshStandardMaterial({map:makePageTexture(record,1,'right'),roughness:.94,side:THREE.DoubleSide}),{preserveColorMap:true,normalStrength:.018});
  reader.left=new THREE.Mesh(leftGeo,leftMat);reader.right=new THREE.Mesh(rightGeo,rightMat);
  reader.left.receiveShadow=true;reader.right.receiveShadow=true;reader.left.castShadow=true;reader.right.castShadow=true;
  reader.left.visible=false;
  group.add(reader.left,reader.right);
  const coverPivot=new THREE.Group();coverPivot.position.set(0,0,0);group.add(coverPivot);
- const coverOutside=new THREE.MeshPhysicalMaterial({map:makeCoverTexture(record,resolvedColor,false),roughness:.53,metalness:.025,clearcoat:.2,clearcoatRoughness:.58,side:THREE.DoubleSide});
- const coverInside=new THREE.MeshStandardMaterial({map:makeCoverTexture(record,resolvedColor,true),roughness:.72,metalness:.015,side:THREE.DoubleSide});
+ const coverOutside=registerArchivePbrMaterial('leather',new THREE.MeshPhysicalMaterial({map:makeCoverTexture(record,resolvedColor,false),roughness:.53,metalness:.025,clearcoat:.2,clearcoatRoughness:.58,side:THREE.DoubleSide}),{preserveColorMap:true,normalStrength:.10});
+ const coverInside=registerArchivePbrMaterial('leather',new THREE.MeshStandardMaterial({map:makeCoverTexture(record,resolvedColor,true),roughness:.72,metalness:.015,side:THREE.DoubleSide}),{preserveColorMap:true,normalStrength:.08});
  const coverMaterials=[leather,leather,leather,leather,coverOutside,coverInside];
  const cover=new THREE.Mesh(new THREE.BoxGeometry(1.62,2.42,.085),coverMaterials);
  cover.position.set(.79,0,.20);cover.castShadow=true;cover.receiveShadow=true;coverPivot.add(cover);
  reader.cover=coverPivot;reader.coverMesh=cover;coverPivot.rotation.y=0;
  // The leather cover already carries symmetric embossed gold edging; no one-sided floating bar.
  const turnGeo=curvedPageGeometry('right',true);
- const turnFrontMat=new THREE.MeshStandardMaterial({map:makePageTexture(record,1,'right'),roughness:.96,side:THREE.FrontSide});
- const turnBackMat=new THREE.MeshStandardMaterial({map:makePageTexture(record,2,'left'),roughness:.96,side:THREE.FrontSide});
+ const turnFrontMat=registerArchivePbrMaterial('paper',new THREE.MeshStandardMaterial({map:makePageTexture(record,1,'right'),roughness:.96,side:THREE.FrontSide}),{preserveColorMap:true,normalStrength:.018});
+ const turnBackMat=registerArchivePbrMaterial('paper',new THREE.MeshStandardMaterial({map:makePageTexture(record,2,'left'),roughness:.96,side:THREE.FrontSide}),{preserveColorMap:true,normalStrength:.018});
  const turn=new THREE.Mesh(turnGeo,[turnFrontMat,turnBackMat]);turn.visible=false;turn.position.z=.035;turn.castShadow=true;turn.receiveShadow=true;group.add(turn);
  reader.turn={mesh:turn,geo:turnGeo,materials:[turnFrontMat,turnBackMat]};
  const resize=()=>{
@@ -1033,22 +1033,15 @@ const DEVICE_PROFILE=(()=>{
   woodWidth:low?1024:(medium?1536:2048),woodHeight:low?512:(medium?768:1024),
   quoteTextureMax:low?2048:(medium?4096:8192)};
 })();
-const sceneState={renderer:null,scene:null,camera:null,raycaster:null,themeBulb:null,books:[],interactive:[],raf:0,clock:null,visible:true,worldObserver:null,visibilityHandler:null,bookMeshes:[],targetCamera:null,parallax:{x:0,y:0},mobile:false,pullState:null,activePulledBook:null,returnState:null,addBook:null,homeCameraPosition:null,homeCameraLook:null,resizeObserver:null,quoteTimer:null,quoteTexture:null};
-function loadThree(){
-  if(window.THREE&&window.THREE.REVISION==='160')return Promise.resolve(window.THREE);
-  if(window.__fundanicsThreePromise)return window.__fundanicsThreePromise;
-  const local='./assets/js/three.module.r160.js';
-  const remote=[
-   'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js',
-   'https://unpkg.com/three@0.160.0/build/three.module.js'
-  ];
-  const urls=[local,...remote];
-  window.__fundanicsThreePromise=urls.reduce((chain,url)=>chain.catch(()=>import(url)),Promise.reject(new Error('Starting local Three.js loader')))
-   .then(T=>{
-    if(!T||typeof T.WebGLRenderer!=='function'||T.REVISION!=='160')throw new Error('Three.js module did not expose the expected r160 API');
-    window.THREE=T;return T;
-   });
-  return window.__fundanicsThreePromise;
+const sceneState={renderer:null,scene:null,camera:null,raycaster:null,themeBulb:null,books:[],interactive:[],raf:0,clock:null,visible:true,worldObserver:null,visibilityHandler:null,bookMeshes:[],targetCamera:null,parallax:{x:0,y:0},mobile:false,pullState:null,activePulledBook:null,returnState:null,addBook:null,homeCameraPosition:null,homeCameraLook:null,resizeObserver:null,quoteTimer:null,quoteTexture:null,environmentTarget:null};
+async function loadThree(){
+ if(window.THREE&&window.THREE.REVISION==='160')return window.THREE;
+ if(window.__fundanicsThreePromise)return window.__fundanicsThreePromise;
+ window.__fundanicsThreePromise=import('./assets/js/three.module.r160.js').then(T=>{
+  if(!T||typeof T.WebGLRenderer!=='function'||T.REVISION!=='160')throw new Error('Local Three.js r160 did not expose the expected API');
+  window.THREE=T;return T;
+ });
+ return window.__fundanicsThreePromise;
 }
 function makeCanvasTexture(draw,w=512,h=512){const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d');draw(ctx,w,h);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.anisotropy=Math.min(DEVICE_PROFILE.anisotropy,sceneState.renderer?sceneState.renderer.capabilities.getMaxAnisotropy():DEVICE_PROFILE.anisotropy);tex.magFilter=THREE.LinearFilter;tex.minFilter=THREE.LinearMipmapLinearFilter;tex.generateMipmaps=true;tex.needsUpdate=true;return tex;}
 function noiseTexture(base,seed=19){return makeCanvasTexture((ctx,w,h)=>{ctx.fillStyle=base;ctx.fillRect(0,0,w,h);let n=seed;const rnd=()=>{n=(n*1664525+1013904223)>>>0;return n/4294967296;};for(let i=0;i<DEVICE_PROFILE.noiseDots;i++){const x=rnd()*w,y=rnd()*h,a=.018+rnd()*.11;ctx.fillStyle=rnd()>.5?'rgba(255,225,191,'+a+')':'rgba(25,12,7,'+a+')';ctx.fillRect(x,y,.5+rnd()*2,.5+rnd()*2);}for(let i=0;i<75;i++){const x=rnd()*w,y=rnd()*h;ctx.strokeStyle='rgba(35,18,10,.12)';ctx.lineWidth=.5+rnd()*1.5;ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+20+rnd()*35,y-5+rnd()*10,x+45+rnd()*55,y+rnd()*12);ctx.stroke();}},DEVICE_PROFILE.noiseSize,DEVICE_PROFILE.noiseSize);}
@@ -1074,6 +1067,106 @@ function createWoodTexture(){return makeCanvasTexture((ctx,w,h)=>{
   ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y+(rnd()-.5)*3);ctx.stroke();
  }
 },DEVICE_PROFILE.woodWidth,DEVICE_PROFILE.woodHeight);}
+/* Stage 5: shared PBR maps and locally stored Radiance environment. */
+const archivePbrRegistry={oak:new Set(),brick:new Set(),mortar:new Set(),leather:new Set(),paper:new Set()};
+let archivePbrMaps=null;
+function applyArchivePbrBinding(binding,maps){
+ const m=binding.material;if(!m||!maps)return;
+ if(!binding.preserveColorMap&&maps.base)m.map=maps.base;
+ if(maps.normal){m.normalMap=maps.normal;if(m.normalScale)m.normalScale.set(binding.normalStrength,binding.normalStrength);}
+ if(maps.roughness)m.roughnessMap=maps.roughness;
+ if(maps.normal)m.bumpMap=null;
+ m.needsUpdate=true;
+}
+function registerArchivePbrMaterial(kind,material,options={}){
+ const set=archivePbrRegistry[kind];if(!set||!material)return material;
+ const binding={kind,material,preserveColorMap:!!options.preserveColorMap,normalStrength:Number.isFinite(options.normalStrength)?options.normalStrength:.10};
+ material.userData=material.userData||{};material.userData.archivePbrBinding=binding;
+ material.envMapIntensity=({oak:.36,brick:.20,mortar:.13,leather:.42,paper:.08}[kind]||.2);
+ set.add(binding);if(archivePbrMaps&&archivePbrMaps[kind])applyArchivePbrBinding(binding,archivePbrMaps[kind]);
+ return material;
+}
+function unregisterArchivePbrMaterial(material){
+ const b=material&&material.userData&&material.userData.archivePbrBinding;if(!b)return;
+ archivePbrRegistry[b.kind]?.delete(b);delete material.userData.archivePbrBinding;
+}
+function setArchivePbrMaps(maps){
+ archivePbrMaps=maps;const obsolete=new Set();
+ Object.entries(archivePbrRegistry).forEach(([kind,set])=>{
+  const mapSet=maps[kind];if(!mapSet)return;
+  set.forEach(b=>{
+   const old=b.material.map;
+   if(!b.preserveColorMap&&old&&!old.userData?.fundanicsShared)obsolete.add(old);
+   applyArchivePbrBinding(b,mapSet);
+  });
+ });
+ obsolete.forEach(t=>t.dispose());
+}
+async function loadArchivePbrTextures(T,renderer){
+ const manifest={
+  oak:{base:'oak-aged-basecolor.svg',normal:'oak-aged-normal.svg',roughness:'oak-aged-roughness.svg'},
+  brick:{base:'brick-fired-basecolor.svg',normal:'brick-fired-normal.svg',roughness:'brick-fired-roughness.svg'},
+  mortar:{base:'mortar-limestone-basecolor.svg',normal:'mortar-limestone-normal.svg',roughness:'mortar-limestone-roughness.svg'},
+  leather:{base:'leather-finegrain-basecolor.svg',normal:'leather-finegrain-normal.svg',roughness:'leather-finegrain-roughness.svg'},
+  paper:{base:'paper-archival-basecolor.svg',normal:'paper-archival-normal.svg',roughness:'paper-archival-roughness.svg'}
+ };
+ const loader=new T.TextureLoader(),maps={},errors=[];
+ await Promise.all(Object.entries(manifest).map(async([kind,files])=>{
+  const set={};
+  await Promise.all(Object.entries(files).map(async([role,file])=>{
+   try{
+    const t=await loader.loadAsync('./assets/textures/'+file);
+    t.colorSpace=role==='base'?T.SRGBColorSpace:T.NoColorSpace;
+    t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(kind==='oak'?1.25:1,1);
+    t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+    t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;
+    t.userData={...(t.userData||{}),fundanicsShared:true,fundanicsAsset:file};set[role]=t;
+   }catch(e){errors.push(file+': '+(e&&e.message||'load failed'));}
+  }));
+  maps[kind]=set;
+ }));
+ return {maps,errors};
+}
+function decodeRadianceHDR(buffer){
+ const bytes=new Uint8Array(buffer);let headerEnd=-1;
+ for(let i=0;i<bytes.length-1;i++){if(bytes[i]===10&&bytes[i+1]===10){headerEnd=i+2;break;}}
+ if(headerEnd<0)throw new Error('HDR header terminator is missing');
+ let lineEnd=headerEnd;while(lineEnd<bytes.length&&bytes[lineEnd]!==10)lineEnd++;
+ const match=/^-Y\s+(\d+)\s+\+X\s+(\d+)$/.exec(new TextDecoder().decode(bytes.subarray(headerEnd,lineEnd)).trim());
+ if(!match)throw new Error('Unsupported HDR orientation');
+ const height=Number(match[1]),width=Number(match[2]);let p=lineEnd+1;
+ if(width<8||width>32767)throw new Error('HDR width outside supported range');
+ const data=new Float32Array(width*height*4);
+ for(let y=0;y<height;y++){
+  if(bytes[p++]!==2||bytes[p++]!==2)throw new Error('Unsupported HDR scanline');
+  const scanWidth=(bytes[p++]<<8)|bytes[p++];if(scanWidth!==width)throw new Error('HDR scanline width mismatch');
+  const channels=Array.from({length:4},()=>new Uint8Array(width));
+  for(let c=0;c<4;c++){let x=0;while(x<width){
+   const code=bytes[p++];
+   if(code>128){const count=code-128,value=bytes[p++];if(!count||x+count>width)throw new Error('Invalid HDR run');channels[c].fill(value,x,x+count);x+=count;}
+   else{const count=code;if(!count||x+count>width)throw new Error('Invalid HDR literal');channels[c].set(bytes.subarray(p,p+count),x);p+=count;x+=count;}
+  }}
+  for(let x=0;x<width;x++){const e=channels[3][x],f=e?Math.pow(2,e-136):0,o=(y*width+x)*4;data[o]=channels[0][x]*f;data[o+1]=channels[1][x]*f;data[o+2]=channels[2][x]*f;data[o+3]=1;}
+ }
+ return {width,height,data};
+}
+async function loadArchiveEnvironment(T,renderer){
+ const response=await fetch('./assets/textures/fundanics-archive-interior.hdr',{cache:'force-cache'});
+ if(!response.ok)throw new Error('HDR request failed: HTTP '+response.status);
+ const d=decodeRadianceHDR(await response.arrayBuffer());
+ const source=new T.DataTexture(d.data,d.width,d.height,T.RGBAFormat,T.FloatType);
+ source.mapping=T.EquirectangularReflectionMapping;source.colorSpace=T.LinearSRGBColorSpace;
+ const floatLinear=renderer.extensions.has('OES_texture_float_linear');
+ source.magFilter=source.minFilter=floatLinear?T.LinearFilter:T.NearestFilter;source.generateMipmaps=false;source.needsUpdate=true;
+ const pmrem=new T.PMREMGenerator(renderer);pmrem.compileEquirectangularShader();
+ const target=pmrem.fromEquirectangular(source);pmrem.dispose();source.dispose();return target;
+}
+function createArchiveEnvironmentFallback(T){
+ const w=64,h=32,data=new Uint8Array(w*h*4);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const q=Math.exp(-(((x/w-.68+.5)%1-.5)**2/.012+(y/h-.34)**2/.05));const p=(y*w+x)*4;data[p]=Math.min(255,20+q*140);data[p+1]=Math.min(255,14+q*94);data[p+2]=Math.min(255,12+q*58);data[p+3]=255;}
+ const t=new T.DataTexture(data,w,h,T.RGBAFormat);t.mapping=T.EquirectangularReflectionMapping;t.colorSpace=T.SRGBColorSpace;t.needsUpdate=true;return t;
+}
+
 function archInside(x,y,arch){
  const dx=x-arch.cx;
  if(Math.abs(dx)>arch.rx||y<arch.floor)return false;
@@ -1091,7 +1184,7 @@ function createScene(T){
  scene.add(new T.HemisphereLight(0xf1dcc0,0x302016,1.72));scene.add(new T.AmbientLight(0xffffff,.46));
  const key=new T.DirectionalLight(0xffd9b2,2.55);key.position.set(-5,7,8);key.castShadow=DEVICE_PROFILE.dynamicShadows;key.shadow.mapSize.set(DEVICE_PROFILE.shadowMapSize,DEVICE_PROFILE.shadowMapSize);key.shadow.camera.left=-12;key.shadow.camera.right=12;key.shadow.camera.top=8;key.shadow.camera.bottom=-8;key.shadow.bias=-.00015;scene.add(key);
  const fill=new T.DirectionalLight(0xd2b08c,.34);fill.position.set(7,2,6);scene.add(fill);
- const mortarTex=noiseTexture('#9a897b',37);const mortar=new T.MeshStandardMaterial({color:0xa99788,map:mortarTex,bumpMap:mortarTex,bumpScale:.036,roughness:1});
+ const mortarTex=noiseTexture('#9a897b',37);const mortar=registerArchivePbrMaterial('mortar',new T.MeshStandardMaterial({color:0xffffff,map:mortarTex,bumpMap:mortarTex,bumpScale:.036,roughness:1}),{normalStrength:.085});
  const wallShape=new T.Shape();wallShape.moveTo(-wallWidth/2,-wallHeight/2);wallShape.lineTo(wallWidth/2,-wallHeight/2);wallShape.lineTo(wallWidth/2,wallHeight/2);wallShape.lineTo(-wallWidth/2,wallHeight/2);wallShape.closePath();
  const windowX=mobileLayout?3.25:9.75,windowY=1.42,windowW=mobileLayout?2.25:3.45,windowH=mobileLayout?2.55:2.95;
  const windowBounds={left:windowX-windowW/2,right:windowX+windowW/2,bottom:windowY-windowH/2,top:windowY+windowH/2};
@@ -1111,7 +1204,7 @@ function createScene(T){
  const wallGeom=new T.ExtrudeGeometry(wallShape,{depth:.30,steps:1,bevelEnabled:false,curveSegments:120});wallGeom.translate(0,0,-.36);
  const wallBase=new T.Mesh(wallGeom,mortar);wallBase.receiveShadow=true;wallBase.castShadow=true;scene.add(wallBase);
  const brickTex=noiseTexture('#b4745c',23);brickTex.repeat.set(1,1);
- const brickMat=new T.MeshStandardMaterial({color:0xffffff,map:brickTex,bumpMap:brickTex,bumpScale:.036,roughness:.92,metalness:0});
+ const brickMat=registerArchivePbrMaterial('brick',new T.MeshStandardMaterial({color:0xffffff,map:brickTex,bumpMap:brickTex,bumpScale:.036,roughness:.92,metalness:0}),{normalStrength:.13});
  const brickGeo=roundedBrickGeometry();
  const brickInstances=[];const stepX=.535,stepY=.245,brickW=.49,brickH=.205;
  for(let row=0;row<55;row++){const y=-6.55+row*stepY,offset=(row%2)*stepX*.5;for(let col=0;col<Math.ceil(wallWidth/stepX);col++){const x=-wallWidth/2+.1+col*stepX+offset;if(Math.abs(x)>wallWidth/2-.1)continue;if(x>windowBounds.left-.29&&x<windowBounds.right+.29&&y>windowBounds.bottom-.16&&y<windowBounds.top+.16)continue;if(archInside(x,y,{cx,rx:rx+.05,spring:springY+.02,rise:archRise+.05,floor:floorY-.02}))continue;brickInstances.push({x,y,row,col});}}
@@ -1146,7 +1239,7 @@ function createScene(T){
  const cavity=new T.Mesh(new T.ShapeGeometry(cavityShape,96),cavityMat);cavity.position.set(cx,0,-1.65);cavity.receiveShadow=true;scene.add(cavity);
  // Finished exposed-brick reveal: three aligned courses with consistent joints and a clean inner edge.
  const innerGeo=roundedBrickGeometry();
- const innerMat=new T.MeshStandardMaterial({color:0x8b4c35,map:brickTex,bumpMap:brickTex,bumpScale:.035,roughness:.96});
+ const innerMat=registerArchivePbrMaterial('brick',new T.MeshStandardMaterial({color:0xffffff,map:brickTex,bumpMap:brickTex,bumpScale:.035,roughness:.96}),{normalStrength:.09});
  const innerCount=3*(44+2*13);
  const innerMesh=new T.InstancedMesh(innerGeo,innerMat,innerCount);
  const innerTemp=new T.Object3D();let innerIndex=0;
@@ -1186,8 +1279,8 @@ function createScene(T){
  const sideGlow=new T.PointLight(0x9b5634,5,5,2);sideGlow.position.set(cx,cy,-1.25);scene.add(sideGlow);
  // Weathered oak: visible grain canvas, bump relief, rounded extruded shelf boards.
  const woodTex=createWoodTexture();woodTex.wrapS=woodTex.wrapT=T.ClampToEdgeWrapping;woodTex.anisotropy=Math.min(DEVICE_PROFILE.anisotropy,renderer.capabilities.getMaxAnisotropy());woodTex.magFilter=T.LinearFilter;woodTex.minFilter=T.LinearMipmapLinearFilter;woodTex.generateMipmaps=true;woodTex.needsUpdate=true;
- const woodMat=new T.MeshPhysicalMaterial({color:0xffffff,map:woodTex,roughness:.66,metalness:.005,clearcoat:.07,clearcoatRoughness:.78});
- const woodDark=new T.MeshStandardMaterial({color:0x8b5938,roughness:.76});
+ const woodMat=registerArchivePbrMaterial('oak',new T.MeshPhysicalMaterial({color:0xffffff,map:woodTex,roughness:.66,metalness:.005,clearcoat:.07,clearcoatRoughness:.78}),{normalStrength:.22});
+ const woodDark=registerArchivePbrMaterial('oak',new T.MeshStandardMaterial({color:0x8b5938,roughness:.76}),{preserveColorMap:true,normalStrength:.14});
  const shelfLevels=mobileLayout?[1.02,.02,-.98,-1.98]:[1.78,.24,-1.30,-2.72];
  const shelfBaseWidth=mobileLayout?3.45:6.35,shelfDepth=1.10;
  const topBookHeight=mobileLayout?.78:.82;
@@ -1284,10 +1377,10 @@ function createScene(T){
  const lecternSpot=new T.SpotLight(0xffc58b,21,4.4,Math.PI/5.2,.72,2);
  lecternSpot.position.set(cx,spotlightShelfY-.20,-.86);lecternSpot.target=lecternTarget;lecternSpot.castShadow=true;
  lecternSpot.shadow.mapSize.set(768,768);lecternSpot.shadow.bias=-.00025;scene.add(lecternSpot);
- const shelfPageMat=new T.MeshStandardMaterial({color:0xe9ddc9,roughness:.96});
+ const shelfPageMat=registerArchivePbrMaterial('paper',new T.MeshStandardMaterial({color:0xe9ddc9,roughness:.96}),{normalStrength:.025});
  const shelfPalette=[0x3d5946,0x6f3a30,0x875536,0x4b6461,0x665239,0x4d4d39,0x513b32,0x394b5a];
  const shelfLeatherMaterials=new Map();
- function getShelfLeather(color){if(!shelfLeatherMaterials.has(color))shelfLeatherMaterials.set(color,new T.MeshPhysicalMaterial({color,roughness:.68,metalness:.01,clearcoat:.12,clearcoatRoughness:.72}));return shelfLeatherMaterials.get(color);}
+ function getShelfLeather(color){if(!shelfLeatherMaterials.has(color))shelfLeatherMaterials.set(color,registerArchivePbrMaterial('leather',new T.MeshPhysicalMaterial({color,roughness:.68,metalness:.01,clearcoat:.12,clearcoatRoughness:.72}),{normalStrength:.10}));return shelfLeatherMaterials.get(color);}
  function makeBookSpineName(title){
   return makeCanvasTexture((ctx,w,h)=>{
    const shade=ctx.createLinearGradient(0,0,w,0);
@@ -1344,7 +1437,7 @@ function createScene(T){
   if(sceneState.returnState&&sceneState.returnState.book===group)sceneState.returnState=null;
   sceneState.interactive=sceneState.interactive.filter(mesh=>mesh.userData.bookGroup!==group);
   sceneState.scene.remove(group);group.traverse(o=>{
-   if(o.isMesh){o.geometry&&o.geometry.dispose();const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{if(m){if(m.map)m.map.dispose();m.dispose();}});}
+   if(o.isMesh){o.geometry&&o.geometry.dispose();const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{if(m){unregisterArchivePbrMaterial(m);['map','normalMap','roughnessMap','metalnessMap','aoMap','alphaMap','emissiveMap','bumpMap'].forEach(k=>{const t=m[k];if(t&&!t.userData?.fundanicsShared)t.dispose();});m.dispose();}});}
   });
   sceneState.books=sceneState.books.filter(g=>g!==group);
   if(group.userData.slot){group.userData.slot.used=false;group.userData.slot.recordId=null;}
@@ -1785,7 +1878,14 @@ function createScene(T){
  sceneState.visibilityHandler=()=>{if(document.hidden&&sceneState.raf){cancelAnimationFrame(sceneState.raf);sceneState.raf=0;}else if(!document.hidden&&sceneState.visible&&!sceneState.raf)sceneState.animate();};document.addEventListener('visibilitychange',sceneState.visibilityHandler);
 }
 function addBookToScene(record){if(sceneState.addBook)sceneState.addBook(record);}
-function initialize(){if(!window.THREE)throw new Error('Three.js did not load');createScene(window.THREE);if(window.FUNDANICS_BULB_SET_LIT)window.FUNDANICS_BULB_SET_LIT(document.documentElement.dataset.theme==='dark');window.FUNDANICS3D={addBook:addBookToScene,removeBook:id=>sceneState.removeBook&&sceneState.removeBook(id)};}
+function initialize(){
+ if(!window.THREE)throw new Error('Three.js did not load');
+ const T=window.THREE;createScene(T);
+ if(window.FUNDANICS_BULB_SET_LIT)window.FUNDANICS_BULB_SET_LIT(document.documentElement.dataset.theme==='dark');
+ window.FUNDANICS3D={addBook:addBookToScene,removeBook:id=>sceneState.removeBook&&sceneState.removeBook(id),pbrReady:false,pbrErrors:[]};
+ loadArchivePbrTextures(T,sceneState.renderer).then(({maps,errors})=>{setArchivePbrMaps(maps);window.FUNDANICS3D.pbrReady=true;window.FUNDANICS3D.pbrErrors=errors;if(errors.length)console.warn('FUNDANICS PBR asset fallback:',errors);}).catch(e=>console.warn('FUNDANICS PBR maps unavailable:',e));
+ loadArchiveEnvironment(T,sceneState.renderer).then(target=>{sceneState.environmentTarget=target;if(sceneState.scene)sceneState.scene.environment=target.texture;if(reader.scene)reader.scene.environment=target.texture;}).catch(e=>{console.warn('FUNDANICS HDR environment fallback:',e);const fallback=createArchiveEnvironmentFallback(T);sceneState.environmentTarget={texture:fallback,dispose:()=>fallback.dispose()};if(sceneState.scene)sceneState.scene.environment=fallback;if(reader.scene)reader.scene.environment=fallback;});
+}
 loadThree().then(initialize).catch(error=>{console.error('FUNDANICS 3D startup failed:',error);const note=$('fallbackNote');if(note){note.textContent='The 3D archive could not start. Refresh to retry.';note.style.display='block';}});
 // Reader buttons remain available even if WebGL cannot be initialized; a graceful message is shown in that case.
 })();
