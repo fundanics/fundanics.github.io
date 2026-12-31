@@ -1862,7 +1862,7 @@ function createScene(T){
   const rect=canvas.getBoundingClientRect();
   pointer.x=(e.clientX-rect.left)/rect.width*2-1;
   pointer.y=-((e.clientY-rect.top)/rect.height*2-1);
-  sceneState.parallax.x=pointer.x;sceneState.parallax.y=pointer.y;
+  
   const now=performance.now();if(now-lastRaycastAt<60){sceneState.animate&&sceneState.animate();return;}lastRaycastAt=now;
   sceneState.raycaster.setFromCamera(pointer,camera);
   const hit=sceneState.raycaster.intersectObjects(sceneState.interactive,false)[0];
@@ -1889,7 +1889,7 @@ function createScene(T){
   sceneState.pullState={book,record,start:performance.now(),from:book.position.clone(),to:new T.Vector3(cx,.25,5.2),cameraTo:new T.Vector3(cx,.15,14.2),originalPosition:book.userData.originalPosition.clone(),originalScale:book.userData.originalScale.clone(),scale:book.scale.clone(),cam:camera.position.clone()};
   sceneState.animate&&sceneState.animate();
  }
- let lastRenderedAt=0,slowFrameCount=0,adaptiveQualityReduced=false,lastBulbProjectionAt=0;
+ let lastRenderedAt=0,slowFrameCount=0,adaptiveQualityReduced=false;
  const frameSamples=new Float32Array(120);let frameSampleIndex=0,frameSampleCount=0,renderedFrameCount=0;
  function recordFrameSample(now){
   if(lastRenderedAt){const interval=now-lastRenderedAt;if(interval>0&&interval<250){frameSamples[frameSampleIndex]=interval;frameSampleIndex=(frameSampleIndex+1)%frameSamples.length;frameSampleCount=Math.min(frameSamples.length,frameSampleCount+1);}}
@@ -1996,7 +1996,6 @@ function createScene(T){
    birdGroundShadow.position.x=birdRoot.position.x;
    birdGroundShadow.material.opacity=Math.max(.08,.32-Math.abs(birdRoot.position.y-birdPerch.y)*.42);
   }
-  if(cameraMoving&&now-lastBulbProjectionAt>100){updateThemeBulbControl();lastBulbProjectionAt=now;}
   renderer.render(scene,camera);recordFrameSample(now);
   if(!canvas.classList.contains('is-ready')){canvas.classList.add('is-ready');const note=$('fallbackNote');if(note)note.style.display='none';}
   const moving=cameraMoving||booksMoving||interactionMoving||lampMoving||birdFlight.mode!=='perched';
