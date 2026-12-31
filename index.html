@@ -751,9 +751,9 @@ function createReaderScene(record,leatherColor){
  const canvas=$('readerCanvas'),scene=new THREE.Scene();scene.background=null;reader.scene=scene;
  const camera=new THREE.PerspectiveCamera(34,1,.1,100);camera.position.set(0,.08,4.8);camera.lookAt(0,0,0);reader.camera=camera;
  const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:DEVICE_PROFILE.antialias,powerPreference:DEVICE_PROFILE.powerPreference});
- renderer.setPixelRatio(Math.min(devicePixelRatio||1,DEVICE_PROFILE.pixelRatioCap));renderer.setClearColor(0x000000,0);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;reader.renderer=renderer;
+ renderer.setPixelRatio(Math.min(devicePixelRatio||1,DEVICE_PROFILE.pixelRatioCap));renderer.setClearColor(0x000000,0);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;renderer.shadowMap.enabled=DEVICE_PROFILE.dynamicShadows;renderer.shadowMap.type=THREE.PCFSoftShadowMap;reader.renderer=renderer;
  scene.add(new THREE.HemisphereLight(0xfff0d9,0x34231b,1.35));
- const key=new THREE.DirectionalLight(0xffd9aa,2.25);key.position.set(-3,5,6);key.castShadow=true;key.shadow.mapSize.set(DEVICE_PROFILE.shadowMapSize,DEVICE_PROFILE.shadowMapSize);key.shadow.camera.left=-4;key.shadow.camera.right=4;key.shadow.camera.top=4;key.shadow.camera.bottom=-4;key.shadow.bias=-.00025;key.shadow.radius=4;scene.add(key);
+ const key=new THREE.DirectionalLight(0xffd9aa,2.25);key.position.set(-3,5,6);key.castShadow=DEVICE_PROFILE.dynamicShadows;key.shadow.mapSize.set(DEVICE_PROFILE.shadowMapSize,DEVICE_PROFILE.shadowMapSize);key.shadow.camera.left=-4;key.shadow.camera.right=4;key.shadow.camera.top=4;key.shadow.camera.bottom=-4;key.shadow.bias=-.00025;key.shadow.radius=4;scene.add(key);
  const fill=new THREE.DirectionalLight(0xb9cbe0,.62);fill.position.set(4,1,5);scene.add(fill);
  const group=new THREE.Group();reader.group=group;group.rotation.x=-.105;group.rotation.z=-.008;scene.add(group);
  const leather=new THREE.MeshPhysicalMaterial({color:resolvedColor,roughness:.57,metalness:.025,clearcoat:.18,clearcoatRoughness:.62,side:THREE.DoubleSide});
@@ -961,11 +961,16 @@ let dragStart=null;$('readerCanvas').addEventListener('pointerdown',e=>{dragStar
 /* Main Three.js brick world */
 const DEVICE_PROFILE=(()=>{
  const memory=Number(navigator.deviceMemory||0),cores=Number(navigator.hardwareConcurrency||0);
- const low=(memory>0&&memory<=4)||(cores>0&&cores<=4)||(navigator.connection&&navigator.connection.saveData===true);
- return {lowMemory:low,pixelRatioCap:low?1.10:1.5,anisotropy:low?4:8,shadowMapSize:low?1024:1536,
-   antialias:!low,powerPreference:low?'low-power':'high-performance',
-   noiseSize:low?768:1024,noiseDots:low?24000:42000,woodWidth:low?1024:2048,woodHeight:low?512:1024,
-   quoteTextureMax:low?4096:8192};
+ const saveData=!!(navigator.connection&&navigator.connection.saveData===true);
+ const low=(memory>0&&memory<=4)||(cores>0&&cores<=4)||saveData;
+ const medium=!low&&((memory>0&&memory<=6)||(cores>0&&cores<=8));
+ return {lowMemory:low,medium,pixelRatioCap:low?1.0:(medium?1.25:1.5),
+  frameInterval:low?(1000/30):(medium?(1000/45):(1000/55)),
+  anisotropy:low?2:(medium?4:8),shadowMapSize:low?512:(medium?768:1024),
+  dynamicShadows:!low,antialias:!low,powerPreference:low?'low-power':'high-performance',
+  noiseSize:low?512:(medium?640:768),noiseDots:low?4500:(medium?8000:14000),
+  woodWidth:low?1024:(medium?1536:2048),woodHeight:low?512:(medium?768:1024),
+  quoteTextureMax:low?2048:(medium?4096:8192)};
 })();
 const sceneState={renderer:null,scene:null,camera:null,raycaster:null,themeBulb:null,books:[],interactive:[],raf:0,clock:null,visible:true,worldObserver:null,visibilityHandler:null,bookMeshes:[],targetCamera:null,parallax:{x:0,y:0},mobile:false,pullState:null,activePulledBook:null,returnState:null,addBook:null,homeCameraPosition:null,homeCameraLook:null,resizeObserver:null,quoteTimer:null,quoteTexture:null};
 function loadThree(){
@@ -986,7 +991,7 @@ function loadThree(){
 }
 function makeCanvasTexture(draw,w=512,h=512){const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d');draw(ctx,w,h);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.anisotropy=Math.min(DEVICE_PROFILE.anisotropy,sceneState.renderer?sceneState.renderer.capabilities.getMaxAnisotropy():DEVICE_PROFILE.anisotropy);tex.magFilter=THREE.LinearFilter;tex.minFilter=THREE.LinearMipmapLinearFilter;tex.generateMipmaps=true;tex.needsUpdate=true;return tex;}
 function noiseTexture(base,seed=19){return makeCanvasTexture((ctx,w,h)=>{ctx.fillStyle=base;ctx.fillRect(0,0,w,h);let n=seed;const rnd=()=>{n=(n*1664525+1013904223)>>>0;return n/4294967296;};for(let i=0;i<DEVICE_PROFILE.noiseDots;i++){const x=rnd()*w,y=rnd()*h,a=.018+rnd()*.11;ctx.fillStyle=rnd()>.5?'rgba(255,225,191,'+a+')':'rgba(25,12,7,'+a+')';ctx.fillRect(x,y,.5+rnd()*2,.5+rnd()*2);}for(let i=0;i<75;i++){const x=rnd()*w,y=rnd()*h;ctx.strokeStyle='rgba(35,18,10,.12)';ctx.lineWidth=.5+rnd()*1.5;ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+20+rnd()*35,y-5+rnd()*10,x+45+rnd()*55,y+rnd()*12);ctx.stroke();}},DEVICE_PROFILE.noiseSize,DEVICE_PROFILE.noiseSize);}
-function roundedBrickGeometry(){const w=1,h=1,r=.08,s=new THREE.Shape();s.moveTo(-w/2+r,-h/2);s.lineTo(w/2-r,-h/2);s.quadraticCurveTo(w/2,-h/2,w/2,-h/2+r);s.lineTo(w/2,h/2-r);s.quadraticCurveTo(w/2,h/2,w/2-r,h/2);s.lineTo(-w/2+r,h/2);s.quadraticCurveTo(-w/2,h/2,-w/2,h/2-r);s.lineTo(-w/2,-h/2+r);s.quadraticCurveTo(-w/2,-h/2,-w/2+r,-h/2);const g=new THREE.ExtrudeGeometry(s,{depth:.30,steps:1,bevelEnabled:false,curveSegments:5});g.translate(0,0,-.15);g.computeVertexNormals();return g;}
+function roundedBrickGeometry(){const w=1,h=1,r=.08,s=new THREE.Shape();s.moveTo(-w/2+r,-h/2);s.lineTo(w/2-r,-h/2);s.quadraticCurveTo(w/2,-h/2,w/2,-h/2+r);s.lineTo(w/2,h/2-r);s.quadraticCurveTo(w/2,h/2,w/2-r,h/2);s.lineTo(-w/2+r,h/2);s.quadraticCurveTo(-w/2,h/2,-w/2,h/2-r);s.lineTo(-w/2,-h/2+r);s.quadraticCurveTo(-w/2,-h/2,-w/2+r,-h/2);const g=new THREE.ExtrudeGeometry(s,{depth:.30,steps:1,bevelEnabled:false,curveSegments:DEVICE_PROFILE.lowMemory?3:5});g.translate(0,0,-.15);g.computeVertexNormals();return g;}
 function flatBoardGeometry(width,thickness,depth,radius=.07){const x=width/2,y=thickness/2,r=Math.min(radius,thickness*.42),extrusionDepth=Math.max(.05,depth-.05);const s=new THREE.Shape();s.moveTo(-x+r,-y);s.lineTo(x-r,-y);s.quadraticCurveTo(x,-y,x,-y+r);s.lineTo(x,y-r);s.quadraticCurveTo(x,y,x-r,y);s.lineTo(-x+r,y);s.quadraticCurveTo(-x,y,-x,y-r);s.lineTo(-x,-y+r);s.quadraticCurveTo(-x,-y,-x+r,-y);const g=new THREE.ExtrudeGeometry(s,{depth:extrusionDepth,steps:1,bevelEnabled:true,bevelSegments:4,bevelSize:.035,bevelThickness:.025,curveSegments:8});g.translate(0,0,-extrusionDepth/2);g.computeVertexNormals();return g;}
 function createWoodTexture(){return makeCanvasTexture((ctx,w,h)=>{
  const base=ctx.createLinearGradient(0,0,0,h);
@@ -1021,9 +1026,9 @@ function createScene(T){
  const arch={cx,rx,spring:springY,rise:archRise,floor:floorY};
  const canvas=$('worldCanvas'),canvasRect=canvas.getBoundingClientRect(),canvasWidth=Math.max(1,canvasRect.width||innerWidth),canvasHeight=Math.max(1,canvasRect.height||innerHeight),scene=new T.Scene();scene.background=null;scene.fog=new T.FogExp2(0x211813,.018);sceneState.scene=scene;
  const camera=new T.PerspectiveCamera(39,canvasWidth/canvasHeight,.1,90);sceneState.camera=camera;sceneState.mobile=mobileLayout;camera.position.set(mobileLayout?cx:-.35,mobileLayout?.78:.1,mobileLayout?11.8:16.8);camera.lookAt(mobileLayout?cx:cx*.05,mobileLayout?.55:0,0);
- const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:DEVICE_PROFILE.antialias,powerPreference:DEVICE_PROFILE.powerPreference,premultipliedAlpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,DEVICE_PROFILE.pixelRatioCap));renderer.setSize(canvasWidth,canvasHeight,false);renderer.setClearColor(0x000000,0);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;sceneState.renderer=renderer;canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(sceneState.raf)cancelAnimationFrame(sceneState.raf);sceneState.raf=0;$('fallbackNote').style.display='block';},{passive:false});
+ const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:DEVICE_PROFILE.antialias,powerPreference:DEVICE_PROFILE.powerPreference,premultipliedAlpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,DEVICE_PROFILE.pixelRatioCap));renderer.setSize(canvasWidth,canvasHeight,false);renderer.setClearColor(0x000000,0);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;renderer.shadowMap.enabled=DEVICE_PROFILE.dynamicShadows;renderer.shadowMap.type=T.PCFSoftShadowMap;sceneState.renderer=renderer;canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(sceneState.raf)cancelAnimationFrame(sceneState.raf);sceneState.raf=0;$('fallbackNote').style.display='block';},{passive:false});
  scene.add(new T.HemisphereLight(0xf1dcc0,0x302016,1.72));scene.add(new T.AmbientLight(0xffffff,.46));
- const key=new T.DirectionalLight(0xffd9b2,2.55);key.position.set(-5,7,8);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.camera.left=-12;key.shadow.camera.right=12;key.shadow.camera.top=8;key.shadow.camera.bottom=-8;key.shadow.bias=-.00015;scene.add(key);
+ const key=new T.DirectionalLight(0xffd9b2,2.55);key.position.set(-5,7,8);key.castShadow=DEVICE_PROFILE.dynamicShadows;key.shadow.mapSize.set(DEVICE_PROFILE.shadowMapSize,DEVICE_PROFILE.shadowMapSize);key.shadow.camera.left=-12;key.shadow.camera.right=12;key.shadow.camera.top=8;key.shadow.camera.bottom=-8;key.shadow.bias=-.00015;scene.add(key);
  const fill=new T.DirectionalLight(0xd2b08c,.34);fill.position.set(7,2,6);scene.add(fill);
  const mortarTex=noiseTexture('#9a897b',37);const mortar=new T.MeshStandardMaterial({color:0xa99788,map:mortarTex,bumpMap:mortarTex,bumpScale:.036,roughness:1});
  const wallShape=new T.Shape();wallShape.moveTo(-wallWidth/2,-wallHeight/2);wallShape.lineTo(wallWidth/2,-wallHeight/2);wallShape.lineTo(wallWidth/2,wallHeight/2);wallShape.lineTo(-wallWidth/2,wallHeight/2);wallShape.closePath();
@@ -1051,7 +1056,7 @@ function createScene(T){
  for(let row=0;row<55;row++){const y=-6.55+row*stepY,offset=(row%2)*stepX*.5;for(let col=0;col<Math.ceil(wallWidth/stepX);col++){const x=-wallWidth/2+.1+col*stepX+offset;if(Math.abs(x)>wallWidth/2-.1)continue;if(x>windowBounds.left-.29&&x<windowBounds.right+.29&&y>windowBounds.bottom-.16&&y<windowBounds.top+.16)continue;if(archInside(x,y,{cx,rx:rx+.05,spring:springY+.02,rise:archRise+.05,floor:floorY-.02}))continue;brickInstances.push({x,y,row,col});}}
  const brickMesh=new T.InstancedMesh(brickGeo,brickMat,brickInstances.length);const temp=new T.Object3D();let seed=20261220;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
  const brickPalette=[0xb16b52,0xa36049,0xbd785c,0x99563f,0xc18165,0xa96b54,0x905340,0xb98067];
- brickInstances.forEach((b,i)=>{temp.position.set(b.x,b.y,-.15+(rnd()-.5)*.03);temp.rotation.set((rnd()-.5)*.018,(rnd()-.5)*.025,(rnd()-.5)*.018);temp.scale.set(brickW*(.94+rnd()*.12),brickH*(.91+rnd()*.16),1);temp.updateMatrix();brickMesh.setMatrixAt(i,temp.matrix);const color=new T.Color(brickPalette[Math.floor(rnd()*brickPalette.length)]);color.multiplyScalar(.94+rnd()*.14);brickMesh.setColorAt(i,color);});brickMesh.instanceMatrix.needsUpdate=true;if(brickMesh.instanceColor)brickMesh.instanceColor.needsUpdate=true;brickMesh.castShadow=true;brickMesh.receiveShadow=true;scene.add(brickMesh);
+ brickInstances.forEach((b,i)=>{temp.position.set(b.x,b.y,-.15+(rnd()-.5)*.03);temp.rotation.set((rnd()-.5)*.018,(rnd()-.5)*.025,(rnd()-.5)*.018);temp.scale.set(brickW*(.94+rnd()*.12),brickH*(.91+rnd()*.16),1);temp.updateMatrix();brickMesh.setMatrixAt(i,temp.matrix);const color=new T.Color(brickPalette[Math.floor(rnd()*brickPalette.length)]);color.multiplyScalar(.94+rnd()*.14);brickMesh.setColorAt(i,color);});brickMesh.instanceMatrix.needsUpdate=true;if(brickMesh.instanceColor)brickMesh.instanceColor.needsUpdate=true;brickMesh.castShadow=DEVICE_PROFILE.dynamicShadows;brickMesh.receiveShadow=DEVICE_PROFILE.dynamicShadows;scene.add(brickMesh);
  // Recessed window: real wall opening, timber frame, subtle glazing and a quiet outdoor landscape.
  const viewCanvas=document.createElement('canvas');viewCanvas.width=768;viewCanvas.height=640;const vx=viewCanvas.getContext('2d');
  const sky=vx.createLinearGradient(0,0,0,640);sky.addColorStop(0,'#829ba5');sky.addColorStop(.48,'#c5c5ad');sky.addColorStop(1,'#e1c49b');vx.fillStyle=sky;vx.fillRect(0,0,768,640);
@@ -1115,7 +1120,7 @@ function createScene(T){
  innerMesh.count=innerIndex;
  innerMesh.instanceMatrix.needsUpdate=true;
  if(innerMesh.instanceColor)innerMesh.instanceColor.needsUpdate=true;
- innerMesh.castShadow=true;innerMesh.receiveShadow=true;scene.add(innerMesh);
+ innerMesh.castShadow=DEVICE_PROFILE.dynamicShadows;innerMesh.receiveShadow=DEVICE_PROFILE.dynamicShadows;scene.add(innerMesh);
  // Inner side-wall darkness behind the shelves.
  const sideGlow=new T.PointLight(0x9b5634,5,5,2);sideGlow.position.set(cx,cy,-1.25);scene.add(sideGlow);
  // Weathered oak: visible grain canvas, bump relief, rounded extruded shelf boards.
@@ -1290,14 +1295,33 @@ function createScene(T){
  const indexBook=makeShelfBook(INDEX_VOLUME,indexSlot.x,indexSlot.y,99,indexSlot);indexBook.userData.record=INDEX_VOLUME;
  // Realistic low-poly chestnut songbird: anatomy first, with layered plumage and shelf contact.
  const birdRoot=new T.Group();scene.add(birdRoot);
- const birdBodyMat=new T.MeshPhysicalMaterial({color:0x89503a,roughness:.92,sheen:.24,sheenColor:0x86553f,sheenRoughness:.94});
- const birdWarmMat=new T.MeshPhysicalMaterial({color:0xb66f4c,roughness:.91,sheen:.24,sheenColor:0x975d43,sheenRoughness:.92});
- const birdCreamMat=new T.MeshPhysicalMaterial({color:0xe8d6b8,roughness:.96,sheen:.18,sheenColor:0xc9b18f,sheenRoughness:.98});
- const birdWingMat=new T.MeshPhysicalMaterial({color:0x704432,roughness:.91,sheen:.25,sheenColor:0x9b684d,sheenRoughness:.95});
- const birdDarkMat=new T.MeshPhysicalMaterial({color:0x19120e,roughness:.24,clearcoat:.9,clearcoatRoughness:.1});
- const birdEyeRimMat=new T.MeshPhysicalMaterial({color:0x714936,roughness:.8,sheen:.1});
- const birdIrisMat=new T.MeshPhysicalMaterial({color:0x8b542c,roughness:.34,metalness:.03,clearcoat:.8});
- const birdBeakMat=new T.MeshPhysicalMaterial({color:0x9b6740,roughness:.48,clearcoat:.3,clearcoatRoughness:.3});
+ function createBirdPlumageTexture(){
+  const size=DEVICE_PROFILE.lowMemory?128:192,canvas=document.createElement('canvas');canvas.width=canvas.height=size;
+  const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,size,size);
+  let seed=481;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
+  for(let i=0;i<(DEVICE_PROFILE.lowMemory?420:900);i++){
+   const x=rnd()*size,y=rnd()*size,len=2+rnd()*7;
+   ctx.strokeStyle=rnd()>.55?'rgba(70,42,29,.075)':'rgba(255,255,255,.22)';
+   ctx.lineWidth=.35+rnd()*.55;ctx.beginPath();ctx.moveTo(x,y);
+   ctx.quadraticCurveTo(x+len*.22,y-len*.20,x+len,y-len*.48);ctx.stroke();
+  }
+  const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(2,2);
+  tex.anisotropy=Math.min(DEVICE_PROFILE.anisotropy,renderer.capabilities.getMaxAnisotropy());
+  tex.minFilter=T.LinearMipmapLinearFilter;tex.magFilter=T.LinearFilter;tex.generateMipmaps=true;return tex;
+ }
+ const birdPlumageTexture=createBirdPlumageTexture();
+ function birdSurface(color,roughness,sheenColor){
+  if(DEVICE_PROFILE.lowMemory)return new T.MeshStandardMaterial({color,map:birdPlumageTexture,roughness});
+  return new T.MeshPhysicalMaterial({color,map:birdPlumageTexture,roughness,sheen:.24,sheenColor,sheenRoughness:.94});
+ }
+ const birdBodyMat=birdSurface(0x89503a,.92,0x86553f);
+ const birdWarmMat=birdSurface(0xb66f4c,.91,0x975d43);
+ const birdCreamMat=birdSurface(0xe8d6b8,.96,0xc9b18f);
+ const birdWingMat=birdSurface(0x704432,.91,0x9b684d);
+ const birdDarkMat=DEVICE_PROFILE.lowMemory?new T.MeshStandardMaterial({color:0x19120e,roughness:.18}):new T.MeshPhysicalMaterial({color:0x19120e,roughness:.24,clearcoat:.9,clearcoatRoughness:.1});
+ const birdEyeRimMat=new T.MeshStandardMaterial({color:0x714936,roughness:.8});
+ const birdIrisMat=DEVICE_PROFILE.lowMemory?new T.MeshStandardMaterial({color:0x8b542c,roughness:.34,metalness:.03}):new T.MeshPhysicalMaterial({color:0x8b542c,roughness:.34,metalness:.03,clearcoat:.8});
+ const birdBeakMat=DEVICE_PROFILE.lowMemory?new T.MeshStandardMaterial({color:0x9b6740,roughness:.48}):new T.MeshPhysicalMaterial({color:0x9b6740,roughness:.48,clearcoat:.3,clearcoatRoughness:.3});
  const birdBeakDarkMat=new T.MeshStandardMaterial({color:0x503323,roughness:.72});
  const birdFootMat=new T.MeshStandardMaterial({color:0x866044,roughness:.72});
  const birdClawMat=new T.MeshStandardMaterial({color:0x59402e,roughness:.62});
@@ -1307,7 +1331,7 @@ function createScene(T){
   const mesh=new T.Mesh(birdUnitSphere,material);
   mesh.position.set(position[0],position[1],position[2]);
   mesh.scale.set(scale[0],scale[1],scale[2]);
-  mesh.rotation.z=rotationZ;mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);
+  mesh.rotation.z=rotationZ;mesh.castShadow=DEVICE_PROFILE.dynamicShadows;mesh.receiveShadow=DEVICE_PROFILE.dynamicShadows;parent.add(mesh);
   return mesh;
  }
 
@@ -1335,10 +1359,9 @@ function createScene(T){
   return geometry;
  }
  const birdFeatherGeometry=makeBirdFeatherGeometry();
- const birdFeatherMaterial=new T.MeshPhysicalMaterial({
-  color:0xffffff,vertexColors:true,roughness:.93,sheen:.28,
-  sheenColor:0x946348,sheenRoughness:.97,side:T.DoubleSide
- });
+ const birdFeatherMaterial=DEVICE_PROFILE.lowMemory
+  ?new T.MeshStandardMaterial({color:0xffffff,map:birdPlumageTexture,vertexColors:true,roughness:.96,side:T.DoubleSide})
+  :new T.MeshPhysicalMaterial({color:0xffffff,map:birdPlumageTexture,vertexColors:true,roughness:.93,sheen:.28,sheenColor:0x946348,sheenRoughness:.97,side:T.DoubleSide});
  function birdFeatherInstances(parent,entries){
   if(!entries.length)return null;
   const mesh=new T.InstancedMesh(birdFeatherGeometry,birdFeatherMaterial,entries.length);
@@ -1502,6 +1525,15 @@ function createScene(T){
  }
  // Toe tips meet the upper oak surface rather than floating above the shelf.
  birdPerch.y=shelfLevels[1]+.37;birdRoot.position.copy(birdPerch);
+ const birdShadowCanvas=document.createElement('canvas');birdShadowCanvas.width=birdShadowCanvas.height=96;
+ const birdShadowCtx=birdShadowCanvas.getContext('2d');
+ const birdShadowGrad=birdShadowCtx.createRadialGradient(48,48,5,48,48,46);
+ birdShadowGrad.addColorStop(0,'rgba(15,8,5,.32)');birdShadowGrad.addColorStop(.45,'rgba(15,8,5,.18)');birdShadowGrad.addColorStop(1,'rgba(15,8,5,0)');
+ birdShadowCtx.fillStyle=birdShadowGrad;birdShadowCtx.fillRect(0,0,96,96);
+ const birdShadowTexture=new T.CanvasTexture(birdShadowCanvas);
+ const birdGroundShadow=new T.Mesh(new T.PlaneGeometry(.88,.34),new T.MeshBasicMaterial({map:birdShadowTexture,transparent:true,opacity:.32,depthWrite:false}));
+ birdGroundShadow.rotation.x=-Math.PI/2;birdGroundShadow.position.set(birdPerch.x,shelfLevels[1]+.128,-.31);
+ birdGroundShadow.renderOrder=1;scene.add(birdGroundShadow);
  birdRoot.traverse(o=>{if(o.isMesh&&!o.userData.noShadow){o.castShadow=true;o.receiveShadow=true;}});
  // Add a soft lower bounce and warm recess lighting.
  const recessLight=new T.PointLight(0xb87546,3.2,4.8,2);recessLight.position.set(cx,cy,-1.42);scene.add(recessLight);
@@ -1623,11 +1655,18 @@ function createScene(T){
 
  sceneState.raycaster=new T.Raycaster();sceneState.clock=new T.Clock();sceneState.targetCamera={position:camera.position.clone(),look:new T.Vector3(mobileLayout?cx:cx*.05,mobileLayout?.55:0,0)};sceneState.homeCameraPosition=camera.position.clone();sceneState.homeCameraLook=sceneState.targetCamera.look.clone();
  const handleResize=()=>{const rect=canvas.getBoundingClientRect(),w=Math.max(1,rect.width),h=Math.max(1,rect.height);renderer.setSize(w,h,false);camera.aspect=w/h;sceneState.mobile=w<=760;if(sceneState.mobile){camera.position.set(cx,.10,10.8);sceneState.targetCamera.position.copy(camera.position);sceneState.targetCamera.look.set(cx,-.25,0);}else{camera.position.set(-.35,.1,16.8);sceneState.targetCamera.position.copy(camera.position);sceneState.targetCamera.look.set(cx*.05,0,0);}camera.updateProjectionMatrix();sceneState.homeCameraPosition=camera.position.clone();sceneState.homeCameraLook=sceneState.targetCamera.look.clone();};if(sceneState.resizeObserver)sceneState.resizeObserver.disconnect();if(typeof ResizeObserver!=='undefined'){sceneState.resizeObserver=new ResizeObserver(handleResize);sceneState.resizeObserver.observe(canvas.parentElement);}else{sceneState.resizeListener=handleResize;window.addEventListener('resize',handleResize,{passive:true});}handleResize();updateThemeBulbControl();
- const pointer=new T.Vector2(),hoverScaleTarget=new T.Vector3(1,1,1);let hovered=null;canvas.addEventListener('pointermove',e=>{const rect=canvas.getBoundingClientRect();pointer.x=(e.clientX-rect.left)/rect.width*2-1;pointer.y=-((e.clientY-rect.top)/rect.height*2-1);sceneState.parallax.x=pointer.x;sceneState.parallax.y=pointer.y;sceneState.raycaster.setFromCamera(pointer,camera);const hit=sceneState.raycaster.intersectObjects(sceneState.interactive,false)[0];const book=hit&&(hit.object.userData.bookGroup||hit.object.parent); if(book!==hovered){if(hovered)hovered.userData.hover=0;hovered=book;if(hovered)hovered.userData.hover=1;canvas.style.cursor=book?'pointer':'grab';}}, {passive:true});
+ const pointer=new T.Vector2(),hoverScaleTarget=new T.Vector3(1,1,1);let hovered=null,lastRaycastAt=0;canvas.addEventListener('pointermove',e=>{const rect=canvas.getBoundingClientRect();pointer.x=(e.clientX-rect.left)/rect.width*2-1;pointer.y=-((e.clientY-rect.top)/rect.height*2-1);sceneState.parallax.x=pointer.x;sceneState.parallax.y=pointer.y;if(performance.now()-lastRaycastAt<48)return;lastRaycastAt=performance.now();sceneState.raycaster.setFromCamera(pointer,camera);const hit=sceneState.raycaster.intersectObjects(sceneState.interactive,false)[0];const book=hit&&(hit.object.userData.bookGroup||hit.object.parent); if(book!==hovered){if(hovered)hovered.userData.hover=0;hovered=book;if(hovered)hovered.userData.hover=1;canvas.style.cursor=book?'pointer':'grab';}}, {passive:true});
  canvas.addEventListener('pointerleave',()=>{sceneState.parallax.x=0;sceneState.parallax.y=0;if(hovered)hovered.userData.hover=0;hovered=null;canvas.style.cursor='default';});
  canvas.addEventListener('click',e=>{const rect=canvas.getBoundingClientRect();const p=new T.Vector2((e.clientX-rect.left)/rect.width*2-1,-((e.clientY-rect.top)/rect.height*2-1));sceneState.raycaster.setFromCamera(p,camera);const hit=sceneState.raycaster.intersectObjects(sceneState.interactive,false)[0];if(!hit)return;const book=hit.object.userData.bookGroup||hit.object.parent;const record=book.userData.record||hit.object.userData.record;if(record&&record.kind==='index'){window.location.href='./research/';return;}if(!record||record.kind==='prop'){showToast('An archival volume.');return;}pullAndOpen(book,record);});
  function pullAndOpen(book,record){if(sceneState.pullState||sceneState.activePulledBook)return;sceneState.pullState={book,record,start:performance.now(),from:book.position.clone(),to:new T.Vector3(cx,.25,5.2),cameraTo:new T.Vector3(cx,.15,14.2),originalPosition:book.userData.originalPosition.clone(),originalScale:book.userData.originalScale.clone(),scale:book.scale.clone(),cam:camera.position.clone()};}
- function animate(){if(document.hidden||!sceneState.visible){sceneState.raf=0;return;}sceneState.raf=requestAnimationFrame(animate);const t=sceneState.clock.getElapsedTime();
+ let lastRenderedAt=0,lastBulbProjectionAt=0;
+ function animate(){
+  if(document.hidden||!sceneState.visible){sceneState.raf=0;return;}
+  sceneState.raf=requestAnimationFrame(animate);
+  const now=performance.now();
+  if(lastRenderedAt&&now-lastRenderedAt<DEVICE_PROFILE.frameInterval)return;
+  const dt=Math.min(sceneState.clock.getDelta(),.05),t=sceneState.clock.elapsedTime;
+  lastRenderedAt=now;
   if(birdFlight.mode==='perched'&&t>=birdFlight.next)chooseBirdFlight(t);
   if(birdFlight.mode==='flying'||birdFlight.mode==='returning'){
    const bq=Math.min(1,(t-birdFlight.started)/birdFlight.duration),be=bq*bq*(3-2*bq);
@@ -1654,8 +1693,8 @@ function createScene(T){
   const blinkPhase=t%6.2,blink=blinkPhase>5.92&&blinkPhase<6.08?.006:.037;
   birdEyes.forEach(eye=>eye.scale.y=blink);if(sceneState.pullState){const pull=sceneState.pullState;const q=Math.min(1,(performance.now()-pull.start)/1120);const e=q*q*q*(q*(q*6-15)+10);pull.book.position.lerpVectors(pull.from,pull.to,e);pull.book.scale.copy(pull.scale).multiplyScalar(1+e*.55);if(q>=1){sceneState.activePulledBook={book:pull.book,position:pull.originalPosition.clone(),scale:pull.originalScale.clone()};const r=pull.record;sceneState.pullState=null;openReader(r);}}
   else if(sceneState.returnState){const ret=sceneState.returnState;const q=Math.min(1,(performance.now()-ret.start)/980),e=q*q*q*(q*(q*6-15)+10);ret.book.position.lerpVectors(ret.fromPosition,ret.position,e);ret.book.scale.lerpVectors(ret.fromScale,ret.scale,e);if(q>=1){ret.book.position.copy(ret.position);ret.book.scale.copy(ret.scale);sceneState.returnState=null;sceneState.activePulledBook=null;}}
-  else{const mobile=sceneState.mobile;const baseX=mobile?cx:-.35,baseY=mobile?.10:.1;const targetX=baseX-sceneState.parallax.x*(mobile?.16:.34),targetY=baseY+sceneState.parallax.y*.18;const cameraAlpha=1-Math.exp(-2.2*Math.min(sceneState.clock.getDelta(),.05));camera.position.x+=(targetX-camera.position.x)*cameraAlpha;camera.position.y+=(targetY-camera.position.y)*cameraAlpha;const targetZ=mobile?10.8:16.8;camera.position.z+=(targetZ-camera.position.z)*cameraAlpha;camera.lookAt(mobile?cx:cx*.05,mobile?-.25:0,0);}
-  sceneState.books.forEach((g,i)=>{if(sceneState.pullState&&g===sceneState.pullState.book)return;if(sceneState.returnState&&g===sceneState.returnState.book)return;const target=g.userData.hover?1.055:1;const dt=Math.min(sceneState.clock.getDelta(),.05);const hoverAlpha=1-Math.exp(-10*dt);const floatAlpha=1-Math.exp(-7*dt);hoverScaleTarget.set(target,target,target);g.scale.lerp(hoverScaleTarget,hoverAlpha);g.position.y+=(g.userData.baseY-g.position.y)*floatAlpha;});
+  else{const mobile=sceneState.mobile;const baseX=mobile?cx:-.35,baseY=mobile?.10:.1;const targetX=baseX-sceneState.parallax.x*(mobile?.16:.34),targetY=baseY+sceneState.parallax.y*.18;const cameraAlpha=1-Math.exp(-2.2*dt);camera.position.x+=(targetX-camera.position.x)*cameraAlpha;camera.position.y+=(targetY-camera.position.y)*cameraAlpha;const targetZ=mobile?10.8:16.8;camera.position.z+=(targetZ-camera.position.z)*cameraAlpha;camera.lookAt(mobile?cx:cx*.05,mobile?-.25:0,0);}
+  sceneState.books.forEach((g,i)=>{if(sceneState.pullState&&g===sceneState.pullState.book)return;if(sceneState.returnState&&g===sceneState.returnState.book)return;const target=g.userData.hover?1.055:1;const hoverAlpha=1-Math.exp(-10*dt);const floatAlpha=1-Math.exp(-7*dt);hoverScaleTarget.set(target,target,target);g.scale.lerp(hoverScaleTarget,hoverAlpha);g.position.y+=(g.userData.baseY-g.position.y)*floatAlpha;});
   if(sceneState.themeBulb){
    const lamp=sceneState.themeBulb;
    lamp.hanger.rotation.z=Math.sin(t*.64)*.018;
@@ -1666,8 +1705,9 @@ function createScene(T){
    lamp.pointLight.intensity+=(glowTarget-lamp.pointLight.intensity)*.055;
    lamp.filament.emissiveIntensity+=(filamentTarget-lamp.filament.emissiveIntensity)*.055;
    lamp.glow.opacity+=(haloTarget-lamp.glow.opacity)*.055;
-   updateThemeBulbControl();
+   if(now-lastBulbProjectionAt>100){updateThemeBulbControl();lastBulbProjectionAt=now;}
   }
+  if(!DEVICE_PROFILE.dynamicShadows){birdGroundShadow.position.x=birdRoot.position.x;birdGroundShadow.material.opacity=Math.max(.08,.32-Math.abs(birdRoot.position.y-birdPerch.y)*.42);}
   renderer.render(scene,camera);
   if(!canvas.classList.contains('is-ready')){canvas.classList.add('is-ready');const note=$('fallbackNote');if(note)note.style.display='none';}
  }
@@ -1681,6 +1721,6 @@ loadThree().then(initialize).catch(error=>{console.error('FUNDANICS 3D startup f
 // Reader buttons remain available even if WebGL cannot be initialized; a graceful message is shown in that case.
 })();
 </script>
-<script src="./assets/js/nav.js?v=fundanics-bird-realism-20261231" defer></script>
+<script src="./assets/js/nav.js?v=fundanics-smooth-sharp-20261231" defer></script>
 </body>
 </html>
