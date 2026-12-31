@@ -76,3 +76,11 @@ External link reachability from the build sandbox: github.com/ontologicalcipher 
 - `data/research.json`: valid JSON; six research records remain available to their individual investigation pages.
 - Static HTML audit: 25 HTML pages parsed; 529 local links/assets checked; zero missing local paths or fragment targets.
 - Browser automation was attempted with the system Chromium, but this environment blocks both local HTTP and `file://` navigation with `ERR_BLOCKED_BY_ADMINISTRATOR`. The Playwright interaction, screenshot, and accessibility runs therefore remain unverified in this environment. The automated suite is retained for execution on a normal local machine.
+
+
+## Day/night theme and language selector (2026-12-31)
+
+- Added shared Night / Day / Auto preferences to the public-site navigation. Night preserves the existing warm-dark presentation as the first-visit default; Day provides a light palette; Auto follows the operating-system preference. The choice persists in local storage.
+- Added a 36-language selector covering major world languages and Indian languages. English remains the original.
+- Language selection uses a full-page Google Translate route, with clear documentation that this is machine translation and may alter technical or scientific wording.
+- Added a dedicated theme stylesheet and extended the shared navigation script so generated public pages receive the controls without loading a translation widget.
