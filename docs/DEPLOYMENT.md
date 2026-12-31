@@ -79,15 +79,30 @@ The private administration console is available at **https://fundanics.pages.dev
 After modifying database policies, run the Supabase Security Advisor and test that the designated administrator can write while other signed-in users cannot.
 
 
-## Low-memory 3D rendering profile
+## Adaptive 3D rendering and low-memory profile
 
-The 3D homepage and book reader select a conservative render budget when the browser reports **4 GB or less of device memory**, four or fewer logical CPU threads, or data-saving mode. On that profile, the site caps device pixel ratio at 1.10, uses 1024 px shadow maps, disables multisample antialiasing, reduces procedural brick texture resolution to 768 px, oak texture resolution to 1024 × 512, caps anisotropy at 4 and limits large quote textures to 4096 px. It also requests a low-power WebGL context. Systems reporting more resources retain the higher-quality profile.
+The homepage and 3D book reader use three render tiers based on the browser's reported device memory and CPU thread count. A device reporting **4 GB or less**, four or fewer logical CPU threads, or data-saving mode receives the low-memory tier.
 
-The scene is not replaced with a flat or low-detail fallback: the same instanced brick wall, shelves, books, bird, window and pendant remain. The quality budget reduces GPU memory and fill cost rather than removing the main visual elements. Browser memory reporting is approximate, and the fallback CPU-thread check is intentionally conservative.
+| Setting | Low-memory | Medium | High |
+|---|---:|---:|---:|
+| Render frame cap | 30 FPS | 45 FPS | 55 FPS |
+| Device pixel-ratio cap | 1.0 | 1.25 | 1.5 |
+| Real-time shadows | Off | On | On |
+| Shadow map when enabled | — | 768 px | 1024 px |
+| Antialiasing | On | On | On |
+| Procedural noise texture | 512 px | 640 px | 768 px |
+| Noise marks per texture | 4,500 | 8,000 | 14,000 |
+| Oak texture | 1024 × 512 | 1536 × 768 | 2048 × 1024 |
+| Anisotropy cap | 4 | 4 | 8 |
+| Quote texture max | 2048 px | 4096 px | 8192 px |
 
-For a fair performance check, compare the same viewport and camera position on the target device. Record frame pacing during initial load, idle animation, lamp interaction and book opening; check both steady frame rate and brief hitches. The page does not currently collect or upload visitor performance telemetry.
+The low-memory tier requests a low-power WebGL context and disables real-time shadow maps. The bird retains a soft, pre-rendered contact shadow below its feet so it does not appear to float. Its body and feather materials use simpler standard shading on low-memory devices; a subtle procedural feather-grain texture preserves surface detail. Shared geometry and instanced feather layers keep draw calls lower.
 
+The animation loop reads frame time once, reuses that delta for camera and object motion, throttles raycasts and updates the projected bulb hit-area at 10 Hz rather than forcing layout reads every frame. The medium and high tiers also have a runtime fallback: after sustained slow frames, the homepage disables real-time shadows and reduces render scale by 14%.
 
+The scene is not replaced with a flat fallback: the instanced brick wall, shelves, books, bird, window and pendant remain. Browser memory reporting is approximate; the runtime fallback responds to actual slow frame pacing on devices whose reported specifications overstate their graphics performance.
+
+For a fair performance check, compare the same viewport and camera position on the target device. Record frame pacing during initial load, idle animation, lamp interaction and book opening, including both steady frame rate and brief hitches. The page does not collect or upload visitor performance telemetry.
 
 ## Songbird rendering and motion
 
