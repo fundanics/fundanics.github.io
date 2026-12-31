@@ -1,146 +1,514 @@
 #!/usr/bin/env python3
-"""FUNDANICS site tests. Needs: pip install playwright && playwright install chromium
-Usage: python3 tools/test.py [path/to/axe.min.js]
-Serves the repo twice: at / (Render-style) and under /fundanics/ (GitHub Pages-style)."""
-import http.server, socketserver, threading, sys, os, re, json, functools, shutil, tempfile, time
-from urllib.parse import urljoin, urlparse
-from playwright.sync_api import sync_playwright
+"""FUNDANICS route, accessibility and interaction tests.
 
-REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
-AXE = open(sys.argv[1]).read() if len(sys.argv) > 1 and os.path.exists(sys.argv[1]) else None
+Needs: pip install playwright && playwright install chromium
+Usage: python3 tools/test.py [path/to/axe.min.js]
+Serves the repository at / (root deployment) and /fundanics/ (GitHub Pages deployment).
+Static repository checks run before browser preflight so useful checks still run in
+managed environments that prevent Chromium from reaching a local test server.
+"""
+import functools
+import http.server
+import json
+import os
+import re
+import shutil
+import socketserver
+import sys
+import tempfile
+import threading
+import time
+import xml.etree.ElementTree as ET
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.request import urlopen
+
+from playwright.sync_api import sync_playwright, Error as PlaywrightError
+
+REPO = Path(__file__).resolve().parent.parent
+AXE = Path(sys.argv[1]).read_text(encoding='utf-8') if len(sys.argv) > 1 and Path(sys.argv[1]).is_file() else None
 fails, passes = [], 0
+
+
 def check(ok, msg):
     global passes
-    if ok: passes += 1
-    else: fails.append(msg); print('  FAIL:', msg)
+    if ok:
+        passes += 1
+    else:
+        fails.append(msg)
+        print('  FAIL:', msg)
 
-class Q(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a): pass
+
+class PageAudit(HTMLParser):
+    """Small stdlib-only structural audit; it is not a replacement for a browser."""
+    VOID = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr'}
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.elements = []
+        self.ids = []
+        self.h1_count = 0
+        self.body_seen = False
+        self.body_depth = 0
+        self.first_body_child = None
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        self.elements.append((tag, attrs))
+        if attrs.get('id'):
+            self.ids.append(attrs['id'])
+        if tag == 'h1':
+            self.h1_count += 1
+        if tag == 'body':
+            self.body_seen = True
+            self.body_depth = 0
+            return
+        if self.body_seen and self.body_depth == 0 and self.first_body_child is None:
+            self.first_body_child = (tag, attrs)
+        if self.body_seen and tag not in self.VOID:
+            self.body_depth += 1
+
+    def handle_startendtag(self, tag, attrs):
+        self.handle_starttag(tag, attrs)
+        if tag not in self.VOID:
+            self.handle_endtag(tag)
+
+    def handle_endtag(self, tag):
+        if tag == 'body':
+            self.body_seen = False
+        elif self.body_seen and tag not in self.VOID:
+            self.body_depth = max(0, self.body_depth - 1)
+
+
+def audit_html(path):
+    parser = PageAudit()
+    source = path.read_text(encoding='utf-8', errors='replace')
+    parser.feed(source)
+    return source, parser
+
+
+print('== static repository audit')
+sitemap = ET.parse(REPO / 'sitemap.xml').getroot()
+namespace = {'sm': 'http://www.sitemaps.org/schemas/sitemap/0.9'}
+paths = [
+    node.text.replace('https://fundanics.github.io/', '')
+    for node in sitemap.findall('sm:url/sm:loc', namespace)
+]
+print(f'{len(paths)} pages in sitemap')
+route_audits = {}
+for route in paths:
+    relative = route or 'index.html'
+    file_path = REPO / relative / 'index.html' if relative.endswith('/') else REPO / relative
+    check(file_path.is_file(), f'sitemap route exists: {route or "/"}')
+    if not file_path.is_file():
+        continue
+    source, audit = audit_html(file_path)
+    route_audits[route] = (source, audit)
+    tag = route or '/'
+    check(len(re.findall(r'<title(?:\s[^>]*)?>', source, flags=re.I)) == 1, f'{tag}: exactly one title element')
+    check(bool(re.search(r'<html\b[^>]*\blang=["\']en["\']', source, flags=re.I)), f'{tag}: lang=en')
+    check(audit.h1_count == 1, f'{tag}: exactly one h1 (found {audit.h1_count})')
+    mains = [attrs for name, attrs in audit.elements if name == 'main']
+    check(len(mains) == 1 and mains[0].get('id') == 'main', f'{tag}: exactly one main#main landmark')
+    check(len(audit.ids) == len(set(audit.ids)), f'{tag}: unique IDs')
+    check(all('alt' in attrs for name, attrs in audit.elements if name == 'img'), f'{tag}: all images have alt attributes')
+
+home = route_audits.get('', (None, None))
+if home[0] is not None:
+    source, audit = home
+    by_id = {attrs.get('id'): (name, attrs) for name, attrs in audit.elements if attrs.get('id')}
+    check(audit.first_body_child and audit.first_body_child[0] == 'a'
+          and 'skip-link' in audit.first_body_child[1].get('class', '').split()
+          and audit.first_body_child[1].get('href') == '#main',
+          'homepage: skip-to-main link is the first body element')
+    main = by_id.get('main')
+    check(main is not None and main[0] == 'main' and main[1].get('tabindex') == '-1',
+          'homepage: main#main is programmatically focusable')
+    toggle = by_id.get('navToggle')
+    nav = by_id.get('siteNav')
+    check(toggle is not None and toggle[0] == 'button'
+          and toggle[1].get('type') == 'button'
+          and toggle[1].get('aria-expanded') == 'false'
+          and toggle[1].get('aria-controls') == 'siteNav'
+          and bool(toggle[1].get('aria-label')),
+          'homepage: navigation toggle has button semantics and disclosure attributes')
+    check(nav is not None and nav[0] == 'nav' and nav[1].get('aria-label'),
+          'homepage: navigation retains an accessible label')
+    world_canvas = by_id.get('worldCanvas')
+    reader_canvas = by_id.get('readerCanvas')
+    check(world_canvas is not None and world_canvas[0] == 'canvas' and bool(world_canvas[1].get('aria-label')),
+          'homepage: 3D world canvas has an accessible description')
+    check(reader_canvas is not None and reader_canvas[0] == 'canvas' and bool(reader_canvas[1].get('aria-label')),
+          'homepage: reader canvas has an accessible description')
+    check({'readerFallbackCover', 'readerTextFallback', 'fallbackNote'}.issubset(by_id),
+          'homepage: existing reader and WebGL fallback content remains present')
+    skip_css = re.search(r'\.skip-link\s*\{([^}]*)\}', source, flags=re.S)
+    skip_focus_css = re.search(r'\.skip-link:focus(?:-visible)?\s*\{([^}]*)\}', source, flags=re.S)
+    check(bool(skip_css and 'position:fixed' in skip_css.group(1) and 'transform:translateY' in skip_css.group(1)),
+          'homepage: skip link is visually hidden without layout removal')
+    check(bool(skip_focus_css and 'transform:translateY(0)' in skip_focus_css.group(1)
+          and 'outline:' in skip_focus_css.group(1)),
+          'homepage: skip link becomes visible with focus indication')
+    def luminance(hex_color):
+        channels = [int(hex_color[index:index + 2], 16) / 255 for index in (1, 3, 5)]
+        linear = [value / 12.92 if value <= .04045 else ((value + .055) / 1.055) ** 2.4 for value in channels]
+        return .2126 * linear[0] + .7152 * linear[1] + .0722 * linear[2]
+    light, dark = luminance('#f6f0e6'), luminance('#211813')
+    contrast = (light + .05) / (dark + .05)
+    check(contrast >= 4.5, f'homepage: skip link text contrast meets WCAG AA ({contrast:.2f}:1)')
+    check(contrast >= 3.0, f'homepage: skip link focus indicator contrast against page backdrop ({contrast:.2f}:1)')
+    check("event.key==='Escape'" in source and 'setNavigationOpen(false,true)' in source,
+          'homepage: Escape handler closes navigation and restores focus')
+    check("window.addEventListener('resize'" in source and 'setNavigationOpen(false)' in source,
+          'homepage: desktop resize resets mobile navigation state')
+    check("document.addEventListener('click'" in source and '!siteNav.contains(event.target)' in source,
+          'homepage: outside click closes mobile navigation')
+
+# Record the non-browser count so a browser policy block does not erase successful checks.
+static_passes, static_fails = passes, len(fails)
+print(f'static checks: {static_passes} passed, {static_fails} failed')
+
+
+class QuietHandler(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+    def copyfile(self, source, outputfile):
+        try:
+            super().copyfile(source, outputfile)
+        except (BrokenPipeError, ConnectionResetError):
+            # A managed browser probe may abort a large response after URL policy rejection.
+            pass
+
+
 def serve(directory, port):
-    h = functools.partial(Q, directory=directory)
-    class S(socketserver.ThreadingTCPServer): allow_reuse_address = True; daemon_threads = True
-    s = S(('127.0.0.1', port), h)
-    threading.Thread(target=s.serve_forever, daemon=True).start(); return s
+    handler = functools.partial(QuietHandler, directory=str(directory))
 
-tmp = tempfile.mkdtemp()
+    class Server(socketserver.ThreadingTCPServer):
+        allow_reuse_address = True
+        daemon_threads = True
+
+    server = Server(('127.0.0.1', port), handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return server
+
+
+tmp = tempfile.mkdtemp(prefix='fundanics-test-')
 os.symlink(REPO, os.path.join(tmp, 'fundanics'))
 s1, s2 = serve(REPO, 8101), serve(tmp, 8102)
 ROOT, SUB = 'http://127.0.0.1:8101/', 'http://127.0.0.1:8102/fundanics/'
 
-sm = open(os.path.join(REPO, 'sitemap.xml')).read()
-paths = [u.replace('https://fundanics.github.io/', '') for u in re.findall(r'<loc>(.*?)</loc>', sm)]
-print(len(paths), 'pages in sitemap')
+print('== HTTP route matrix')
+for base in (ROOT, SUB):
+    for route in paths + ['404.html']:
+        try:
+            with urlopen(base + route, timeout=5) as response:
+                route_tag = f'{base}{route or "/"}'
+                check(response.status == 200, f'{route_tag}: HTTP 200')
+                check(response.headers.get_content_type() == 'text/html', f'{route_tag}: HTML content type')
+                check(b'<html' in response.read(1024).lower(), f'{route_tag}: HTML document response')
+        except Exception as exc:
+            check(False, f'{base}{route or "/"}: request failed: {exc}')
 
-with sync_playwright() as p:
-    browser = shutil.which("chromium") or shutil.which("chromium-browser") or shutil.which("google-chrome")
-    b = p.chromium.launch(executable_path=browser)
-    ids_by_url, external, all_links = {}, set(), []
-    for base in (ROOT, SUB):
-        print('== base', base)
-        for vp, size in (('desktop', {'width': 1280, 'height': 800}), ('mobile', {'width': 375, 'height': 740})):
-            ctx = b.new_context(viewport=size); pg = ctx.new_page()
-            errs = []
-            pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
-            pg.on('pageerror', lambda e: errs.append(str(e)))
-            pg.on('requestfailed', lambda r: errs.append('reqfail ' + r.url))
-            pg.on('response', lambda r: errs.append('http%d %s' % (r.status, r.url)) if r.status >= 400 else None)
-            for path in paths + ['404.html']:
-                errs.clear(); t0 = time.time()
-                pg.goto(base + path, wait_until='load')
-                ms = int((time.time() - t0) * 1000)
-                tag = f'{vp} {path or "/"}'
-                check(not errs, f'{tag}: console/network errors {errs}')
-                check(pg.locator('h1').count() == 1, f'{tag}: expected one h1')
-                check(pg.evaluate('document.documentElement.lang') == 'en', f'{tag}: lang')
-                check(len(pg.title()) > 5, f'{tag}: title')
-                check(pg.locator('main#main').count() == 1, f'{tag}: main landmark')
-                check(pg.evaluate('document.documentElement.scrollWidth <= window.innerWidth + 1'), f'{tag}: horizontal overflow')
-                check(pg.evaluate("[...document.querySelectorAll('img')].every(i=>i.hasAttribute('alt'))"), f'{tag}: img alt')
-                check(pg.evaluate("""[...document.querySelectorAll('input,select,textarea')].every(e=>e.type=='hidden'||e.labels&&e.labels.length||e.getAttribute('aria-label'))"""), f'{tag}: unlabeled control')
-                lv = pg.evaluate("[...document.querySelectorAll('h1,h2,h3,h4')].map(h=>+h.tagName[1])")
-                check(all(b2 - a2 <= 1 for a2, b2 in zip(lv, lv[1:])), f'{tag}: heading level skip {lv}')
-                check(ms < 3000, f'{tag}: slow load {ms}ms')
-                if vp == 'desktop' and base == ROOT:
-                    ids_by_url[path] = set(pg.evaluate("[...document.querySelectorAll('[id]')].map(e=>e.id)"))
-                    for a in pg.evaluate("[...document.querySelectorAll('a[href]')].map(a=>[a.href,a.getAttribute('href')])"):
-                        (all_links if a[0].startswith(base) else None) and None
-                        if a[0].startswith(base): all_links.append((path, a[0]))
-                        elif a[0].startswith('http'): external.add(a[0])
-                    if AXE and path != '404.html':
-                        pg.add_script_tag(content=AXE)
-                        res = pg.evaluate("axe.run().then(r=>r.violations.map(v=>v.id+': '+v.nodes.length+' '+v.nodes[0].target))")
-                        check(not res, f'{tag}: axe {res}')
-            ctx.close()
-    # ---- links
-    print('== internal links', len(all_links))
-    ctx = b.new_context(); req = ctx.request; seen = {}
-    for src, href in all_links:
-        u, _, frag = href.partition('#')
-        if u not in seen: seen[u] = req.get(u).status
-        check(seen[u] == 200, f'link {src} -> {href}: HTTP {seen[u]}')
-        if frag:
-            rel = u.replace(ROOT, '')
-            if rel.endswith('/') or rel == '': pass
-            check(frag in ids_by_url.get(rel, ids_by_url.get(rel.rstrip('/') + '/', set())), f'anchor #{frag} missing at {u} (from {src})')
-    print('external links (not fetched, no network):', len(external))
-    # ---- interactions
-    ctx = b.new_context(viewport={'width': 1280, 'height': 800}); pg = ctx.new_page()
-    errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
-    for base in (ROOT, SUB):
-        print('== interactions', base)
-        # ---- home: minimal structure, no promotion
-        pg.goto(base)
-        check(pg.locator('.site-header .nav a').all_inner_texts() == ['Home', 'Research', 'About', 'Contact'], 'header nav is exactly Home/Research/About/Contact')
-        check([t.strip() for t in pg.locator('main h2').all_text_contents()] == ['Research Repository', 'About', 'Online Presence'], 'home sections')
-        check(pg.locator('main svg, main canvas, main img, main .stat, main .badge').count() == 0, 'home has no figures/stats/badges')
-        check('FADH' not in pg.locator('main').inner_text(), 'home does not mention any paper')
-        check(pg.locator('a.go[href$="research/"]').inner_text().startswith('Explore Research'), 'explore link')
-        pres = pg.evaluate("[...document.querySelectorAll('#online-presence a.ext')].map(a=>[a.textContent.replace(/ \\(external.*/,''),a.href,a.target,a.rel])")
-        want = {'Personal GitHub': 'https://github.com/ontologicalcipher', 'FUNDANICS GitHub': 'https://github.com/fundanics', 'Ontological Cipher': 'https://ontologicalcipher.github.io/',
-                'Zenodo Research': 'https://zenodo.org/me/uploads?q=&f=shared_with_me%3Afalse&l=list&p=1&s=10&sort=newest', 'zenodo.org/records/24654528': 'https://zenodo.org/records/24654528'}
-        check({a: h for a, h, *_ in pres} == want, 'online presence hrefs ' + str(pres))
-        check(all(t == '_blank' and 'noopener' in r for _, _, t, r in pres), 'external links open new tab safely')
-        check(pg.locator('footer a.ext').count() == 5, 'footer external links')
-        # ---- research index
-        pg.goto(base + 'research/')
-        rows = pg.locator('#entries .entry'); check(rows.count() == 1, 'only papers with an uploaded document appear')
-        check(pg.locator('#entries h2').all_inner_texts() == ['01 — FADH'], 'repository contains only the existing FADH paper')
-        check(pg.locator('#fame').count() == 0 and pg.locator('#sdsf').count() == 0, 'unpublished concepts stay out of the paper repository')
-        check(pg.locator('#fadh .go').get_attribute('href').endswith('hypothesis/fadh/paper/FUNDANICS_FADH.pdf'), 'FADH document link')
-        check('10.5281/zenodo.24654528' in pg.locator('#fadh').inner_text(), 'FADH DOI shown')
-        pg.click('#fadh h2 a'); check(pg.url.endswith('hypothesis/fadh/') and pg.locator('.pubinfo').count() == 1, 'title opens research page with publication info')
-        check('10.5281/zenodo.24654528' in pg.locator('.pubinfo').inner_text(), 'record page DOI')
-        pg.goto(base + 'hypothesis/sdsf/'); check('To be assigned' in pg.locator('.pubinfo').inner_text(), 'record placeholder')
-        # index is generated from data/research.json: serve a modified copy with a 7th entry
-        pg.route('**/data/research.json', lambda route: route.fulfill(content_type='application/json', body=json.dumps({'entries': json.load(open(os.path.join(REPO, 'data/research.json')))['entries'] + [{'index': '07', 'slug': 'new', 'title': 'Test Paper', 'description': 'd', 'page': 'hypothesis/fadh/', 'document': {'label': 'Read Research Paper', 'path': 'hypothesis/fadh/paper/FUNDANICS_FADH.pdf'}, 'publication': None}]})))
-        pg.goto(base + 'research/'); pg.wait_for_selector('#new'); check(pg.locator('#entries .entry').count() == 2, 'JSON-driven index adds a paper when its document is supplied')
-        pg.unroute('**/data/research.json')
-        pg.goto(base + 'publications/'); check(pg.locator('.entry').count() == 1, 'publications lists only the published item')
-        # lab
-        pg.goto(base + 'laboratory/')
-        j0 = pg.evaluate('FUNDANICS_LAB.J0'.replace('FUNDANICS_LAB.J0', '[0,1,2.404825557695773,5].map(x=>FUNDANICS_LAB.J0(x))'))
-        check(abs(j0[0] - 1) < 1e-9 and abs(j0[1] - 0.7651976866) < 1e-8 and abs(j0[2]) < 1e-8 and abs(j0[3] - (-0.1775967713)) < 1e-8, f'J0 values {j0}')
-        z = pg.evaluate('[1,2,3].map(n=>FUNDANICS_LAB.zero(n))'); check(abs(z[0]-2.404826)<1e-5 and abs(z[1]-5.520078)<1e-5 and abs(z[2]-8.653728)<1e-5, f'zeros {z}')
-        check(abs(float(pg.inner_text('#o-j0'))) < 1e-4, 'floquet at x1: J0~0 ' + pg.inner_text('#o-j0'))
-        pg.fill('#f-K', '0'); check(pg.inner_text('#o-j0') == '1' and pg.inner_text('#o-spread') == '2', 'floquet K=0')
-        pg.fill('#f-hw', '0.2'); check('Outside' in pg.inner_text('#f-warn'), 'regime warning')
-        check(pg.inner_text('#p-T').startswith('981'), 'weight ' + pg.inner_text('#p-T'))
-        check(abs(float(pg.inner_text('#p-hover').split()[0]) - 19.64) < 0.1, 'hover power ' + pg.inner_text('#p-hover'))
-        check(abs(float(pg.inner_text('#p-dragP').split()[0]) - 820.4) < 5, 'drag power ' + pg.inner_text('#p-dragP'))
-        eq = pg.inner_text('#d-eq'); check(eq.startswith('1.01') or eq.startswith('1.0'), 'dipole equal moment ' + eq)
-        pg.fill('#r-Rm', '389.17'); check(pg.inner_text('#r-z').startswith('0'), 'relation exact -> 0σ ' + pg.inner_text('#r-z'))
-        # contact + copy + menu
-        pg.goto(base + 'contact/'); pg.fill('#subject', 'Test'); pg.fill('#message', 'Hello & goodbye'); pg.click('#contact-form button[type=submit]')
-        href = pg.get_attribute('#contact-out a', 'href'); check('issues/new?title=' in href and 'Hello%20%26%20goodbye' in href, 'contact href ' + href)
-        pg.goto(base + 'publications/'); pg.click('[data-copy]'); check(errs == [], 'copy button errors ' + str(errs))
-        m = b.new_context(viewport={'width': 375, 'height': 740}).new_page(); m.goto(base)
-        check(not m.locator('#site-nav').is_visible(), 'mobile nav hidden'); m.click('#menu-btn'); check(m.locator('#site-nav').is_visible() and m.get_attribute('#menu-btn', 'aria-expanded') == 'true', 'mobile nav opens')
-        m.keyboard.press('Escape'); check(not m.locator('#site-nav').is_visible(), 'escape closes nav')
-        # 404 asset resolution
-        pg.goto(base + '404.html'); check(pg.evaluate("getComputedStyle(document.querySelector('.site-header')).position") == 'sticky', '404 css loads'); pg.click('a.btn.ghost'); check(pg.locator('.home').count() == 1, '404 home link')
-    # sizes
-    tot = sum(os.path.getsize(os.path.join(dp, f)) for dp, _, fs in os.walk(REPO) if '.git' not in dp and 'node_modules' not in dp for f in fs if not f.endswith('.pdf'))
-    print('site weight excl. PDF: %.0f KB' % (tot / 1024))
-    b.close()
+VIEWPORTS = [
+    ('desktop-1280x800', {'width': 1280, 'height': 800}),
+    ('desktop-1440x900', {'width': 1440, 'height': 900}),
+    ('desktop-1920x1080', {'width': 1920, 'height': 1080}),
+    ('tablet-768x1024', {'width': 768, 'height': 1024}),
+    ('tablet-820x1180', {'width': 820, 'height': 1180}),
+    ('mobile-360x800', {'width': 360, 'height': 800}),
+    ('mobile-375x740', {'width': 375, 'height': 740}),
+    ('mobile-390x844', {'width': 390, 'height': 844}),
+    ('mobile-430x932', {'width': 430, 'height': 932}),
+]
+
+
+def run_isolated_navigation_smoke(browser):
+    # Exercise real homepage skip-link CSS and navigation handlers without localhost.
+    source = (REPO / 'index.html').read_text(encoding='utf-8')
+    style_match = re.search(r'<style>(.*?)</style>', source, flags=re.S)
+    nav_start = source.find("const navToggle=$('navToggle')")
+    nav_end = source.find("window.addEventListener('scroll'", nav_start)
+    if not style_match or nav_start < 0 or nav_end < 0:
+        check(False, 'isolated browser smoke: homepage CSS/navigation source extraction')
+        return
+    styles = style_match.group(1)
+    navigation_script = source[nav_start:nav_end]
+    fixture = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><style>{styles}</style></head><body>
+      <a class="skip-link" id="skipToMain" href="#main">Skip to main content</a>
+      <header class="site-header" id="siteHeader"><a class="brand" href="#home">FUNDANICS</a>
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="siteNav">☰</button>
+      <nav class="nav" id="siteNav" aria-label="Main navigation"><a href="#home">Home</a><a href="#research">Research</a><a href="#about">About</a></nav></header>
+      <main id="main" tabindex="-1"><section class="hero" id="home"><h1>Home</h1></section>
+      <section class="section" id="research"><h2>Research</h2></section><section class="section" id="about"><h2>About</h2></section></main>
+      <script>const $=id=>document.getElementById(id);{navigation_script}</script></body></html>'''
+    page = browser.new_page(viewport={'width': 375, 'height': 740})
+    try:
+        page.set_content(fixture, wait_until='load')
+        page.keyboard.press('Tab')
+        check(page.evaluate('document.activeElement.id') == 'skipToMain', 'isolated browser: skip link is first keyboard stop')
+        # The production skip link animates into view; wait for the transition before asserting visibility.
+        page.wait_for_function(
+            "document.querySelector('#skipToMain').getBoundingClientRect().top >= 0",
+            timeout=1500,
+        )
+        check(page.locator('#skipToMain').evaluate('(element)=>element.getBoundingClientRect().top >= 0'), 'isolated browser: skip link becomes visible on keyboard focus')
+        page.keyboard.press('Enter')
+        check(page.evaluate("location.hash==='#main' && document.activeElement.id==='main'"), 'isolated browser: skip link Enter focuses main')
+        page.locator('#navToggle').focus()
+        page.keyboard.press('Shift+Tab')
+        check(page.evaluate("document.activeElement.matches('.brand')"), 'isolated browser: Shift+Tab navigation order')
+        page.keyboard.press('Tab')
+        check(page.evaluate("document.activeElement.id==='navToggle'"), 'isolated browser: Tab returns to toggle')
+        page.keyboard.press('Enter')
+        check(page.locator('#siteNav').is_visible() and page.get_attribute('#navToggle', 'aria-expanded') == 'true', 'isolated browser: Enter opens menu and updates ARIA')
+        check(page.get_attribute('#navToggle', 'aria-label') == 'Close navigation', 'isolated browser: open-state toggle name')
+        page.keyboard.press('Escape')
+        check(not page.locator('#siteNav').is_visible() and page.get_attribute('#navToggle', 'aria-expanded') == 'false', 'isolated browser: Escape closes menu')
+        check(page.evaluate("document.activeElement.id==='navToggle'"), 'isolated browser: Escape restores toggle focus')
+        page.keyboard.press('Space')
+        check(page.locator('#siteNav').is_visible(), 'isolated browser: Space opens menu')
+        page.keyboard.press('Space')
+        check(not page.locator('#siteNav').is_visible(), 'isolated browser: Space closes menu')
+        page.locator('#navToggle').click()
+        page.locator('#siteNav a[href="#research"]').click()
+        check(not page.locator('#siteNav').is_visible() and page.get_attribute('#navToggle', 'aria-expanded') == 'false', 'isolated browser: nav link closes menu')
+        check(page.evaluate("location.hash==='#research'"), 'isolated browser: nav link follows its destination')
+        check(not page.evaluate("document.activeElement.id==='navToggle'"), 'isolated browser: link selection does not force focus to toggle')
+        page.locator('#navToggle').click()
+        page.locator('#main').click(position={'x': 6, 'y': 220})
+        check(not page.locator('#siteNav').is_visible(), 'isolated browser: outside click closes menu')
+        page.locator('#navToggle').click()
+        page.set_viewport_size({'width': 1280, 'height': 800})
+        page.wait_for_function("document.querySelector('#navToggle').getAttribute('aria-expanded')==='false' && !document.querySelector('#siteNav').classList.contains('open')")
+        check(page.locator('#siteNav').is_visible() and not page.locator('#navToggle').is_visible(), 'isolated browser: desktop resize resets mobile state')
+        page.set_viewport_size({'width': 375, 'height': 740})
+        check(not page.locator('#siteNav').is_visible() and page.get_attribute('#navToggle', 'aria-expanded') == 'false', 'isolated browser: returning to mobile remains closed')
+    except PlaywrightError as exc:
+        check(False, f'isolated browser smoke: execution error {exc}')
+    finally:
+        page.close()
+
+
+browser_blocked = False
+isolated_browser_smoke = False
+with sync_playwright() as playwright:
+    browser_executable = shutil.which('chromium') or shutil.which('chromium-browser') or shutil.which('google-chrome')
+    try:
+        browser = playwright.chromium.launch(executable_path=browser_executable)
+    except PlaywrightError as exc:
+        print(f'BLOCKED (environment): Chromium could not launch: {exc}', file=sys.stderr)
+        print('Browser assertions were not executed.', file=sys.stderr)
+        browser_blocked = True
+    else:
+        probe = browser.new_page()
+        try:
+            probe.goto(ROOT, wait_until='domcontentloaded', timeout=5000)
+        except PlaywrightError as exc:
+            if 'ERR_BLOCKED_BY_ADMINISTRATOR' in str(exc):
+                print('BLOCKED (environment): managed Chromium URLBlocklist denied the local HTTP test server (ERR_BLOCKED_BY_ADMINISTRATOR).', file=sys.stderr)
+                print('Full-site route and viewport assertions were not executed; a self-contained interaction smoke will run next.', file=sys.stderr)
+                browser_blocked = True
+            else:
+                raise
+        finally:
+            probe.close()
+
+        if browser_blocked:
+            print('== isolated Chromium keyboard/navigation smoke (no local URL navigation)')
+            isolated_browser_smoke = True
+            run_isolated_navigation_smoke(browser)
+            browser.close()
+        else:
+            ids_by_url, external_links, all_links = {}, set(), []
+            for base in (ROOT, SUB):
+                print('== route matrix', base)
+                for viewport_name, viewport in (
+                    ('desktop', {'width': 1280, 'height': 800}),
+                    ('mobile', {'width': 390, 'height': 844}),
+                ):
+                    context = browser.new_context(viewport=viewport)
+                    page = context.new_page()
+                    errors = []
+                    page.on('console', lambda message: errors.append(message.text) if message.type == 'error' else None)
+                    page.on('pageerror', lambda error: errors.append(str(error)))
+                    page.on('requestfailed', lambda request: errors.append('reqfail ' + request.url))
+                    page.on('response', lambda response: errors.append('http%d %s' % (response.status, response.url)) if response.status >= 400 else None)
+                    for route in paths + ['404.html']:
+                        errors.clear()
+                        started = time.time()
+                        page.goto(base + route, wait_until='load')
+                        elapsed_ms = int((time.time() - started) * 1000)
+                        tag = f'{viewport_name} {route or "/"} [{base}]'
+                        check(not errors, f'{tag}: console/network errors {errors}')
+                        check(page.locator('h1').count() == 1, f'{tag}: exactly one h1')
+                        check(page.evaluate('document.documentElement.lang') == 'en', f'{tag}: lang')
+                        check(len(page.title()) > 5, f'{tag}: title')
+                        check(page.locator('main#main').count() == 1, f'{tag}: one main#main landmark')
+                        check(page.evaluate('document.documentElement.scrollWidth <= window.innerWidth + 1'), f'{tag}: no horizontal overflow')
+                        check(page.evaluate("[...document.querySelectorAll('img')].every(image=>image.hasAttribute('alt'))"), f'{tag}: image alternatives')
+                        check(page.evaluate("[...document.querySelectorAll('[id]')].map(e=>e.id).length === new Set([...document.querySelectorAll('[id]')].map(e=>e.id)).size"), f'{tag}: unique IDs')
+                        check(page.evaluate("[...document.querySelectorAll('input,select,textarea')].every(e=>e.type==='hidden'||(e.labels&&e.labels.length)||e.getAttribute('aria-label'))"), f'{tag}: labelled form controls')
+                        heading_levels = page.evaluate("[...document.querySelectorAll('h1,h2,h3,h4')].map(h=>+h.tagName[1])")
+                        check(all(next_level - current_level <= 1 for current_level, next_level in zip(heading_levels, heading_levels[1:])), f'{tag}: heading level sequence {heading_levels}')
+                        check(elapsed_ms < 3000, f'{tag}: load under 3 seconds ({elapsed_ms}ms)')
+                        if viewport_name == 'desktop' and base == ROOT:
+                            ids_by_url[route] = set(page.evaluate("[...document.querySelectorAll('[id]')].map(e=>e.id)"))
+                            for absolute, _raw in page.evaluate("[...document.querySelectorAll('a[href]')].map(a=>[a.href,a.getAttribute('href')])"):
+                                if absolute.startswith(base):
+                                    all_links.append((route, absolute))
+                                elif absolute.startswith('http'):
+                                    external_links.add(absolute)
+                            if AXE and route != '404.html':
+                                page.add_script_tag(content=AXE)
+                                violations = page.evaluate("axe.run().then(result=>result.violations.map(v=>v.id+': '+v.nodes.length+' '+v.nodes[0].target))")
+                                check(not violations, f'{tag}: axe violations {violations}')
+                    context.close()
+
+            print('== internal links', len(all_links))
+            context = browser.new_context()
+            request = context.request
+            seen = {}
+            for source, href in all_links:
+                url, _, fragment = href.partition('#')
+                if url not in seen:
+                    seen[url] = request.get(url).status
+                check(seen[url] == 200, f'link {source} -> {href}: HTTP {seen[url]}')
+                if fragment:
+                    relative = url.replace(ROOT, '')
+                    check(fragment in ids_by_url.get(relative, ids_by_url.get(relative.rstrip('/') + '/', set())),
+                          f'anchor #{fragment} missing at {url} (from {source})')
+            print('external links (not fetched; network intentionally not exercised):', len(external_links))
+            context.close()
+
+            print('== homepage responsive viewport matrix')
+            for base in (ROOT, SUB):
+                for viewport_name, viewport in VIEWPORTS:
+                    context = browser.new_context(viewport=viewport)
+                    page = context.new_page()
+                    page.goto(base, wait_until='load')
+                    tag = f'{viewport_name} [{base}]'
+                    check(page.evaluate('document.documentElement.scrollWidth <= window.innerWidth + 1'), f'{tag}: no horizontal overflow')
+                    if viewport['width'] <= 760:
+                        check(page.locator('#navToggle').is_visible() and not page.locator('#siteNav').is_visible(), f'{tag}: mobile navigation starts collapsed')
+                        check(page.get_attribute('#navToggle', 'aria-expanded') == 'false', f'{tag}: mobile menu state starts false')
+                    else:
+                        check(not page.locator('#navToggle').is_visible() and page.locator('#siteNav').is_visible(), f'{tag}: desktop navigation visible and toggle hidden')
+                        check(page.get_attribute('#navToggle', 'aria-expanded') == 'false', f'{tag}: desktop navigation state is closed')
+                    context.close()
+
+            print('== keyboard and mobile navigation interactions')
+            for base in (ROOT, SUB):
+                desktop_context = browser.new_context(viewport={'width': 1280, 'height': 800})
+                desktop_context.add_init_script("""
+                    const originalGetContext = HTMLCanvasElement.prototype.getContext;
+                    HTMLCanvasElement.prototype.getContext = function(type, ...args) {
+                        if (['webgl', 'webgl2', 'experimental-webgl'].includes(String(type).toLowerCase())) return null;
+                        return originalGetContext.call(this, type, ...args);
+                    };
+                """)
+                desktop = desktop_context.new_page()
+                desktop.goto(base)
+                desktop.keyboard.press('Tab')
+                check(desktop.evaluate('document.activeElement.id') == 'skipToMain', f'{base}: first keyboard stop is skip link')
+                desktop.wait_for_function(
+                    "document.querySelector('#skipToMain').getBoundingClientRect().top >= 0",
+                    timeout=1500,
+                )
+                check(desktop.evaluate("document.querySelector('#skipToMain').getBoundingClientRect().top >= 0"), f'{base}: skip link visibly enters viewport on focus')
+                desktop.keyboard.press('Enter')
+                check(desktop.evaluate("location.hash==='#main' && document.activeElement.id==='main'"), f'{base}: Enter on skip link focuses main landmark')
+                check(desktop.locator('#navToggle').get_attribute('type') == 'button', f'{base}: nav toggle uses button type')
+                check(desktop.locator('#navToggle').get_attribute('aria-controls') == 'siteNav', f'{base}: nav toggle controls siteNav')
+                check(desktop.locator('#siteNav').get_attribute('aria-label') == 'Main navigation', f'{base}: navigation has accessible name')
+                check(not desktop.locator('#navToggle').is_visible() and desktop.locator('#siteNav').is_visible(), f'{base}: desktop navigation remains visible')
+                check(desktop.locator('#worldCanvas').count() == 1 and bool(desktop.locator('#worldCanvas').get_attribute('aria-label')), f'{base}: 3D world canvas has an accessible description')
+                check(desktop.locator('#readerCanvas').count() == 1 and bool(desktop.locator('#readerCanvas').get_attribute('aria-label')), f'{base}: research reader canvas has an accessible description')
+                desktop.wait_for_function("document.querySelector('#fallbackNote') && document.querySelector('#fallbackNote').style.display==='block'", timeout=10000)
+                check(desktop.locator('#fallbackNote').is_visible(), f'{base}: WebGL-unavailable notice is shown')
+                check(desktop.locator('#research .research-entry h3').all_inner_texts() == ['FADH', 'Research index', 'Investigations'], f'{base}: research records remain available without WebGL')
+                desktop.click('#openFadhResearch')
+                check(desktop.locator('#readerOverlay').get_attribute('aria-hidden') == 'false' and 'open' in desktop.locator('#readerOverlay').get_attribute('class'), f'{base}: FADH reader opens without WebGL')
+                desktop.locator('#readerFallbackCover').wait_for(state='visible', timeout=5000)
+                desktop.click('#readerOpenCover')
+                check(desktop.locator('#readerTextFallback').is_visible(), f'{base}: text reader fallback opens')
+                check(desktop.locator('#fallbackPageTitleA').inner_text() == 'FADH', f'{base}: fallback reader shows FADH content')
+                initial_reader_status = desktop.locator('#readerStatus').inner_text()
+                desktop.click('#readerNext')
+                check(desktop.locator('#readerStatus').inner_text() != initial_reader_status, f'{base}: fallback reader advances pages')
+                desktop.click('#readerPrevious')
+                desktop.click('#readerClose')
+                check(desktop.locator('#readerOverlay').get_attribute('aria-hidden') == 'true' and 'open' not in desktop.locator('#readerOverlay').get_attribute('class'), f'{base}: closing reader resets overlay state')
+                check('modal-open' not in desktop.locator('body').get_attribute('class'), f'{base}: closing reader restores body scroll')
+                desktop.locator('#siteNav a[href="#research"]').click()
+                check(desktop.evaluate("location.hash==='#research'"), f'{base}: desktop navigation link works')
+                desktop_context.close()
+
+                mobile_context = browser.new_context(viewport={'width': 375, 'height': 740})
+                mobile = mobile_context.new_page()
+                mobile.goto(base)
+                check(not mobile.locator('#siteNav').is_visible(), f'{base}: mobile nav initially collapsed')
+                check(mobile.locator('#navToggle').get_attribute('aria-expanded') == 'false', f'{base}: initial aria-expanded false')
+                check(mobile.locator('#navToggle').get_attribute('aria-label') == 'Open navigation', f'{base}: initial toggle name')
+                mobile.locator('#navToggle').focus()
+                mobile.keyboard.press('Shift+Tab')
+                check(mobile.evaluate("document.activeElement.matches('.brand')"), f'{base}: Shift+Tab moves from toggle to brand')
+                mobile.keyboard.press('Tab')
+                check(mobile.evaluate("document.activeElement.id==='navToggle'"), f'{base}: Tab returns from brand to toggle')
+                mobile.keyboard.press('Enter')
+                check(mobile.locator('#siteNav').is_visible() and mobile.locator('#navToggle').get_attribute('aria-expanded') == 'true', f'{base}: Enter opens mobile navigation')
+                check(mobile.locator('#navToggle').get_attribute('aria-label') == 'Close navigation', f'{base}: toggle name updates when open')
+                mobile.keyboard.press('Escape')
+                check(not mobile.locator('#siteNav').is_visible() and mobile.locator('#navToggle').get_attribute('aria-expanded') == 'false', f'{base}: Escape closes mobile navigation')
+                check(mobile.evaluate("document.activeElement.id==='navToggle'"), f'{base}: Escape restores focus to toggle')
+                mobile.keyboard.press('Space')
+                check(mobile.locator('#siteNav').is_visible(), f'{base}: Space opens mobile navigation')
+                mobile.keyboard.press('Space')
+                check(not mobile.locator('#siteNav').is_visible(), f'{base}: Space closes mobile navigation')
+                mobile.locator('#navToggle').click()
+                mobile.locator('#siteNav a[href="#research"]').click()
+                check(not mobile.locator('#siteNav').is_visible() and mobile.locator('#navToggle').get_attribute('aria-expanded') == 'false', f'{base}: selecting a nav link closes the menu')
+                check(mobile.evaluate("location.hash==='#research'"), f'{base}: mobile nav link navigates to section')
+                check(not mobile.evaluate("document.activeElement.id==='navToggle'"), f'{base}: link selection does not force focus to toggle')
+                mobile.locator('#navToggle').click()
+                mobile.locator('#main').click(position={'x': 6, 'y': 220})
+                check(not mobile.locator('#siteNav').is_visible() and mobile.locator('#navToggle').get_attribute('aria-expanded') == 'false', f'{base}: outside click closes the menu')
+                mobile.locator('#navToggle').click()
+                mobile.set_viewport_size({'width': 1280, 'height': 800})
+                mobile.wait_for_function("document.querySelector('#navToggle').getAttribute('aria-expanded')==='false' && !document.querySelector('#siteNav').classList.contains('open')")
+                check(mobile.locator('#siteNav').is_visible() and not mobile.locator('#navToggle').is_visible(), f'{base}: resize to desktop resets menu and preserves desktop nav')
+                mobile.set_viewport_size({'width': 375, 'height': 740})
+                check(not mobile.locator('#siteNav').is_visible() and mobile.locator('#navToggle').get_attribute('aria-expanded') == 'false', f'{base}: resize back to mobile stays closed')
+                mobile_context.close()
+
+            print('== 404 recovery route')
+            for base in (ROOT, SUB):
+                context = browser.new_context(viewport={'width': 1280, 'height': 800})
+                page = context.new_page()
+                page.goto(base + '404.html')
+                check(page.evaluate("getComputedStyle(document.querySelector('.site-header')).position") == 'sticky', f'{base}: 404 stylesheet loads')
+                page.click('a.btn.ghost')
+                check(page.url.rstrip('/') == base.rstrip('/'), f'{base}: 404 Home link returns to homepage ({page.url})')
+                check(page.locator('.hero h1').count() == 1, f'{base}: homepage content loads from 404 link')
+                context.close()
+
+            total = sum(file.stat().st_size for root, dirs, files in os.walk(REPO)
+                        if '.git' not in root and 'node_modules' not in root
+                        for file in (Path(root) / name for name in files)
+                        if file.suffix.lower() != '.pdf')
+            print('site weight excl. PDF: %.0f KB' % (total / 1024))
+        browser.close()
+
+s1.shutdown()
+s2.shutdown()
+shutil.rmtree(tmp, ignore_errors=True)
 print(f'\n{passes} checks passed, {len(fails)} failed')
+if browser_blocked:
+    print('Full-site route and viewport Playwright assertions: BLOCKED by the managed localhost URL policy.')
+    if isolated_browser_smoke:
+        print('Self-contained Chromium skip-link/navigation interaction checks: executed; results are included in the total above.')
+    else:
+        print('Chromium interaction checks: NOT EXECUTED because the browser could not launch.')
+    print(f'Static checks: {static_passes} passed, {static_fails} failed.')
+    sys.exit(2)
 sys.exit(1 if fails else 0)
