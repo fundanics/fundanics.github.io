@@ -10,6 +10,14 @@ python3 -m http.server 8000                # preview at http://localhost:8000/
 ```
 Edit research content in `tools/content.mjs` (never edit generated `*.html` by hand; changes will be overwritten). Styles: `assets/css/style.css`. Tools: `assets/js/lab.js`.
 
+## Appearance and language preferences
+
+The public site offers a shared **Night / Day / Auto** control. Night preserves the existing warm, dark FUNDANICS visual identity and is the first-visit default. Day switches the public pages to a light palette. Auto follows the operating-system colour preference. The selected mode is saved in browser local storage.
+
+The header language selector offers 36 languages: Arabic, Bengali, Chinese (Simplified and Traditional), Dutch, Filipino, French, German, Greek, Gujarati, Hebrew, Hindi, Indonesian, Italian, Japanese, Kannada, Korean, Malayalam, Malay, Marathi, Nepali, Persian, Polish, Portuguese, Punjabi, Russian, Spanish, Swahili, Swedish, Tamil, Telugu, Thai, Turkish, Ukrainian, Urdu and Vietnamese. English remains the original language.
+
+Selecting a language opens the current page in Google Translate's full-page website translation flow. This is machine translation, not human-reviewed scientific translation. Equations, technical terms, citations and scientific nuance can be mistranslated. Use the English original as the authoritative research text. Availability of website translation can vary by region and browser; the browser's built-in page translation is an alternative.
+
 ## GitHub Pages
 1. Repository **Settings → Pages**.
 2. Source: **Deploy from a branch**, branch `main`, folder `/ (root)`. Save.
