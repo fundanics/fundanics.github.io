@@ -1863,12 +1863,12 @@ function createScene(T){
   pointer.x=(e.clientX-rect.left)/rect.width*2-1;
   pointer.y=-((e.clientY-rect.top)/rect.height*2-1);
   sceneState.parallax.x=pointer.x;sceneState.parallax.y=pointer.y;
-  sceneState.animate&&sceneState.animate();
-  const now=performance.now();if(now-lastRaycastAt<60)return;lastRaycastAt=now;
+  const now=performance.now();if(now-lastRaycastAt<60){sceneState.animate&&sceneState.animate();return;}lastRaycastAt=now;
   sceneState.raycaster.setFromCamera(pointer,camera);
   const hit=sceneState.raycaster.intersectObjects(sceneState.interactive,false)[0];
   const book=hit&&(hit.object.userData.bookGroup||hit.object.parent);
   if(book!==hovered){if(hovered)hovered.userData.hover=0;hovered=book;if(hovered)hovered.userData.hover=1;canvas.style.cursor=book?'pointer':'grab';}
+  sceneState.animate&&sceneState.animate();
  },{passive:true});
  canvas.addEventListener('pointerleave',()=>{
   sceneState.parallax.x=0;sceneState.parallax.y=0;
