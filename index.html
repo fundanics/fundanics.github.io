@@ -750,10 +750,10 @@ function createReaderScene(record,leatherColor){
  const resolvedColor=Number.isFinite(Number(leatherColor))?Number(leatherColor):(Number(record.bindingColor)||0x18334b);
  const canvas=$('readerCanvas'),scene=new THREE.Scene();scene.background=null;reader.scene=scene;
  const camera=new THREE.PerspectiveCamera(34,1,.1,100);camera.position.set(0,.08,4.8);camera.lookAt(0,0,0);reader.camera=camera;
- const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'});
- renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setClearColor(0x000000,0);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;reader.renderer=renderer;
+ const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:DEVICE_PROFILE.antialias,powerPreference:DEVICE_PROFILE.powerPreference});
+ renderer.setPixelRatio(Math.min(devicePixelRatio||1,DEVICE_PROFILE.pixelRatioCap));renderer.setClearColor(0x000000,0);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;reader.renderer=renderer;
  scene.add(new THREE.HemisphereLight(0xfff0d9,0x34231b,1.35));
- const key=new THREE.DirectionalLight(0xffd9aa,2.25);key.position.set(-3,5,6);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.camera.left=-4;key.shadow.camera.right=4;key.shadow.camera.top=4;key.shadow.camera.bottom=-4;key.shadow.bias=-.00025;key.shadow.radius=4;scene.add(key);
+ const key=new THREE.DirectionalLight(0xffd9aa,2.25);key.position.set(-3,5,6);key.castShadow=true;key.shadow.mapSize.set(DEVICE_PROFILE.shadowMapSize,DEVICE_PROFILE.shadowMapSize);key.shadow.camera.left=-4;key.shadow.camera.right=4;key.shadow.camera.top=4;key.shadow.camera.bottom=-4;key.shadow.bias=-.00025;key.shadow.radius=4;scene.add(key);
  const fill=new THREE.DirectionalLight(0xb9cbe0,.62);fill.position.set(4,1,5);scene.add(fill);
  const group=new THREE.Group();reader.group=group;group.rotation.x=-.105;group.rotation.z=-.008;scene.add(group);
  const leather=new THREE.MeshPhysicalMaterial({color:resolvedColor,roughness:.57,metalness:.025,clearcoat:.18,clearcoatRoughness:.62,side:THREE.DoubleSide});
@@ -771,7 +771,7 @@ function createReaderScene(record,leatherColor){
  sx.clearRect(0,0,256,1024);
  sx.strokeStyle='rgba(211,180,126,.68)';sx.lineWidth=3;sx.strokeRect(42,18,172,988);
  sx.save();sx.translate(128,512);sx.rotate(-Math.PI/2);sx.textAlign='center';sx.textBaseline='middle';sx.fillStyle='#ecd9b7';sx.font='bold 42px Georgia';sx.fillText(String(record.title||'RESEARCH').toUpperCase().slice(0,26),0,-7,820);sx.fillStyle='rgba(226,203,164,.82)';sx.font='18px monospace';sx.fillText(String(record.id||'FUNDANICS').toUpperCase(),0,42,820);sx.restore();
- const spineTexture=new THREE.CanvasTexture(spineCanvas);spineTexture.colorSpace=THREE.SRGBColorSpace;spineTexture.anisotropy=reader.renderer.capabilities.getMaxAnisotropy();
+ const spineTexture=new THREE.CanvasTexture(spineCanvas);spineTexture.colorSpace=THREE.SRGBColorSpace;spineTexture.anisotropy=Math.min(DEVICE_PROFILE.anisotropy,reader.renderer.capabilities.getMaxAnisotropy());
  const spineLabel=new THREE.Mesh(new THREE.PlaneGeometry(.078,1.78),new THREE.MeshStandardMaterial({map:spineTexture,transparent:true,roughness:.82,side:THREE.DoubleSide,depthWrite:false}));spineLabel.position.set(0,0,.218);spineLabel.renderOrder=4;spineLabel.visible=false;group.add(spineLabel);reader.spineLabel=spineLabel;
  // Subtle raised spine bands make the binding read as a wrapped hardback rather than a flat slab.
  [-.91,.91].forEach(y=>{const rib=new THREE.Mesh(new THREE.TorusGeometry(.032,.006,8,36),new THREE.MeshStandardMaterial({color:0x8d6848,roughness:.48,metalness:.18}));rib.rotation.x=Math.PI/2;rib.position.set(0,y,-.066);group.add(rib);});
@@ -959,6 +959,14 @@ window.addEventListener('keydown',e=>{if(!$('readerOverlay').classList.contains(
 let dragStart=null;$('readerCanvas').addEventListener('pointerdown',e=>{dragStart={x:e.clientX,y:e.clientY};});$('readerCanvas').addEventListener('pointerup',e=>{if(!dragStart)return;const dx=e.clientX-dragStart.x;const dy=e.clientY-dragStart.y;dragStart=null;if(reader.anim&&!reader.anim.coverOpened){openReaderCover();return;}if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)){flipPage(dx<0?1:-1);return;}if(Math.abs(dx)<12&&Math.abs(dy)<12){const rect=$('readerCanvas').getBoundingClientRect();if(rect.width>0){const x=(e.clientX-rect.left)/rect.width;if(x<.35)flipPage(-1);else if(x>.65)flipPage(1);}}});
 
 /* Main Three.js brick world */
+const DEVICE_PROFILE=(()=>{
+ const memory=Number(navigator.deviceMemory||0),cores=Number(navigator.hardwareConcurrency||0);
+ const low=(memory>0&&memory<=4)||(cores>0&&cores<=4)||(navigator.connection&&navigator.connection.saveData===true);
+ return {lowMemory:low,pixelRatioCap:low?1.10:1.5,anisotropy:low?4:8,shadowMapSize:low?1024:1536,
+   antialias:!low,powerPreference:low?'low-power':'high-performance',
+   noiseSize:low?768:1024,noiseDots:low?24000:42000,woodWidth:low?1024:2048,woodHeight:low?512:1024,
+   quoteTextureMax:low?4096:8192};
+})();
 const sceneState={renderer:null,scene:null,camera:null,raycaster:null,themeBulb:null,books:[],interactive:[],raf:0,clock:null,visible:true,worldObserver:null,visibilityHandler:null,bookMeshes:[],targetCamera:null,parallax:{x:0,y:0},mobile:false,pullState:null,activePulledBook:null,returnState:null,addBook:null,homeCameraPosition:null,homeCameraLook:null,resizeObserver:null,quoteTimer:null,quoteTexture:null};
 function loadThree(){
   if(window.THREE&&window.THREE.REVISION==='160')return Promise.resolve(window.THREE);
@@ -976,8 +984,8 @@ function loadThree(){
    });
   return window.__fundanicsThreePromise;
 }
-function makeCanvasTexture(draw,w=512,h=512){const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d');draw(ctx,w,h);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.anisotropy=Math.min(16,sceneState.renderer?sceneState.renderer.capabilities.getMaxAnisotropy():16);tex.magFilter=THREE.LinearFilter;tex.minFilter=THREE.LinearMipmapLinearFilter;tex.generateMipmaps=true;tex.needsUpdate=true;return tex;}
-function noiseTexture(base,seed=19){return makeCanvasTexture((ctx,w,h)=>{ctx.fillStyle=base;ctx.fillRect(0,0,w,h);let n=seed;const rnd=()=>{n=(n*1664525+1013904223)>>>0;return n/4294967296;};for(let i=0;i<42000;i++){const x=rnd()*w,y=rnd()*h,a=.018+rnd()*.11;ctx.fillStyle=rnd()>.5?'rgba(255,225,191,'+a+')':'rgba(25,12,7,'+a+')';ctx.fillRect(x,y,.5+rnd()*2,.5+rnd()*2);}for(let i=0;i<75;i++){const x=rnd()*w,y=rnd()*h;ctx.strokeStyle='rgba(35,18,10,.12)';ctx.lineWidth=.5+rnd()*1.5;ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+20+rnd()*35,y-5+rnd()*10,x+45+rnd()*55,y+rnd()*12);ctx.stroke();}},1024,1024);}
+function makeCanvasTexture(draw,w=512,h=512){const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d');draw(ctx,w,h);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.anisotropy=Math.min(DEVICE_PROFILE.anisotropy,sceneState.renderer?sceneState.renderer.capabilities.getMaxAnisotropy():DEVICE_PROFILE.anisotropy);tex.magFilter=THREE.LinearFilter;tex.minFilter=THREE.LinearMipmapLinearFilter;tex.generateMipmaps=true;tex.needsUpdate=true;return tex;}
+function noiseTexture(base,seed=19){return makeCanvasTexture((ctx,w,h)=>{ctx.fillStyle=base;ctx.fillRect(0,0,w,h);let n=seed;const rnd=()=>{n=(n*1664525+1013904223)>>>0;return n/4294967296;};for(let i=0;i<DEVICE_PROFILE.noiseDots;i++){const x=rnd()*w,y=rnd()*h,a=.018+rnd()*.11;ctx.fillStyle=rnd()>.5?'rgba(255,225,191,'+a+')':'rgba(25,12,7,'+a+')';ctx.fillRect(x,y,.5+rnd()*2,.5+rnd()*2);}for(let i=0;i<75;i++){const x=rnd()*w,y=rnd()*h;ctx.strokeStyle='rgba(35,18,10,.12)';ctx.lineWidth=.5+rnd()*1.5;ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+20+rnd()*35,y-5+rnd()*10,x+45+rnd()*55,y+rnd()*12);ctx.stroke();}},DEVICE_PROFILE.noiseSize,DEVICE_PROFILE.noiseSize);}
 function roundedBrickGeometry(){const w=1,h=1,r=.08,s=new THREE.Shape();s.moveTo(-w/2+r,-h/2);s.lineTo(w/2-r,-h/2);s.quadraticCurveTo(w/2,-h/2,w/2,-h/2+r);s.lineTo(w/2,h/2-r);s.quadraticCurveTo(w/2,h/2,w/2-r,h/2);s.lineTo(-w/2+r,h/2);s.quadraticCurveTo(-w/2,h/2,-w/2,h/2-r);s.lineTo(-w/2,-h/2+r);s.quadraticCurveTo(-w/2,-h/2,-w/2+r,-h/2);const g=new THREE.ExtrudeGeometry(s,{depth:.30,steps:1,bevelEnabled:false,curveSegments:5});g.translate(0,0,-.15);g.computeVertexNormals();return g;}
 function flatBoardGeometry(width,thickness,depth,radius=.07){const x=width/2,y=thickness/2,r=Math.min(radius,thickness*.42),extrusionDepth=Math.max(.05,depth-.05);const s=new THREE.Shape();s.moveTo(-x+r,-y);s.lineTo(x-r,-y);s.quadraticCurveTo(x,-y,x,-y+r);s.lineTo(x,y-r);s.quadraticCurveTo(x,y,x-r,y);s.lineTo(-x+r,y);s.quadraticCurveTo(-x,y,-x,y-r);s.lineTo(-x,-y+r);s.quadraticCurveTo(-x,-y,-x+r,-y);const g=new THREE.ExtrudeGeometry(s,{depth:extrusionDepth,steps:1,bevelEnabled:true,bevelSegments:4,bevelSize:.035,bevelThickness:.025,curveSegments:8});g.translate(0,0,-extrusionDepth/2);g.computeVertexNormals();return g;}
 function createWoodTexture(){return makeCanvasTexture((ctx,w,h)=>{
@@ -999,7 +1007,7 @@ function createWoodTexture(){return makeCanvasTexture((ctx,w,h)=>{
   ctx.strokeStyle='rgba(72,42,25,.045)';ctx.lineWidth=2;
   ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y+(rnd()-.5)*3);ctx.stroke();
  }
-},2048,1024);}
+},DEVICE_PROFILE.woodWidth,DEVICE_PROFILE.woodHeight);}
 function archInside(x,y,arch){
  const dx=x-arch.cx;
  if(Math.abs(dx)>arch.rx||y<arch.floor)return false;
@@ -1013,7 +1021,7 @@ function createScene(T){
  const arch={cx,rx,spring:springY,rise:archRise,floor:floorY};
  const canvas=$('worldCanvas'),canvasRect=canvas.getBoundingClientRect(),canvasWidth=Math.max(1,canvasRect.width||innerWidth),canvasHeight=Math.max(1,canvasRect.height||innerHeight),scene=new T.Scene();scene.background=null;scene.fog=new T.FogExp2(0x211813,.018);sceneState.scene=scene;
  const camera=new T.PerspectiveCamera(39,canvasWidth/canvasHeight,.1,90);sceneState.camera=camera;sceneState.mobile=mobileLayout;camera.position.set(mobileLayout?cx:-.35,mobileLayout?.78:.1,mobileLayout?11.8:16.8);camera.lookAt(mobileLayout?cx:cx*.05,mobileLayout?.55:0,0);
- const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance',premultipliedAlpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(canvasWidth,canvasHeight,false);renderer.setClearColor(0x000000,0);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;sceneState.renderer=renderer;canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(sceneState.raf)cancelAnimationFrame(sceneState.raf);sceneState.raf=0;$('fallbackNote').style.display='block';},{passive:false});
+ const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:DEVICE_PROFILE.antialias,powerPreference:DEVICE_PROFILE.powerPreference,premultipliedAlpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(canvasWidth,canvasHeight,false);renderer.setClearColor(0x000000,0);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;sceneState.renderer=renderer;canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(sceneState.raf)cancelAnimationFrame(sceneState.raf);sceneState.raf=0;$('fallbackNote').style.display='block';},{passive:false});
  scene.add(new T.HemisphereLight(0xf1dcc0,0x302016,1.72));scene.add(new T.AmbientLight(0xffffff,.46));
  const key=new T.DirectionalLight(0xffd9b2,2.55);key.position.set(-5,7,8);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.camera.left=-12;key.shadow.camera.right=12;key.shadow.camera.top=8;key.shadow.camera.bottom=-8;key.shadow.bias=-.00015;scene.add(key);
  const fill=new T.DirectionalLight(0xd2b08c,.34);fill.position.set(7,2,6);scene.add(fill);
@@ -1111,7 +1119,7 @@ function createScene(T){
  // Inner side-wall darkness behind the shelves.
  const sideGlow=new T.PointLight(0x9b5634,5,5,2);sideGlow.position.set(cx,cy,-1.25);scene.add(sideGlow);
  // Weathered oak: visible grain canvas, bump relief, rounded extruded shelf boards.
- const woodTex=createWoodTexture();woodTex.wrapS=woodTex.wrapT=T.ClampToEdgeWrapping;woodTex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());woodTex.magFilter=T.LinearFilter;woodTex.minFilter=T.LinearMipmapLinearFilter;woodTex.generateMipmaps=true;woodTex.needsUpdate=true;
+ const woodTex=createWoodTexture();woodTex.wrapS=woodTex.wrapT=T.ClampToEdgeWrapping;woodTex.anisotropy=Math.min(DEVICE_PROFILE.anisotropy,renderer.capabilities.getMaxAnisotropy());woodTex.magFilter=T.LinearFilter;woodTex.minFilter=T.LinearMipmapLinearFilter;woodTex.generateMipmaps=true;woodTex.needsUpdate=true;
  const woodMat=new T.MeshPhysicalMaterial({color:0xffffff,map:woodTex,roughness:.66,metalness:.005,clearcoat:.07,clearcoatRoughness:.78});
  const woodDark=new T.MeshStandardMaterial({color:0x8b5938,roughness:.76});
  const shelfLevels=mobileLayout?[1.02,.02,-.98,-1.98]:[1.78,.24,-1.30,-2.72];
@@ -1147,7 +1155,7 @@ function createScene(T){
  // Match the drawing canvas to the physical plank face so its type is never stretched.
  const quoteFaceWidth=quoteRailWidth-.09,quoteFaceHeight=.425;
  const quoteFaceAspect=quoteFaceWidth/quoteFaceHeight;
- const quoteMaxTexture=Math.min(8192,renderer.capabilities.maxTextureSize||4096);
+ const quoteMaxTexture=Math.min(DEVICE_PROFILE.quoteTextureMax,renderer.capabilities.maxTextureSize||4096);
  const quoteCanvasHeight=Math.min(720,Math.floor(quoteMaxTexture/quoteFaceAspect));
  const quoteFaceCanvas=document.createElement('canvas');
  quoteFaceCanvas.width=Math.max(1024,Math.round(quoteCanvasHeight*quoteFaceAspect));
@@ -1155,7 +1163,7 @@ function createScene(T){
  const quoteFaceCtx=quoteFaceCanvas.getContext('2d',{alpha:false});
  const quoteFaceTexture=new T.CanvasTexture(quoteFaceCanvas);
  quoteFaceTexture.colorSpace=T.SRGBColorSpace;
- quoteFaceTexture.anisotropy=Math.min(16,renderer.capabilities.getMaxAnisotropy());
+ quoteFaceTexture.anisotropy=Math.min(DEVICE_PROFILE.anisotropy,renderer.capabilities.getMaxAnisotropy());
  quoteFaceTexture.magFilter=T.LinearFilter;
  quoteFaceTexture.minFilter=T.LinearMipmapLinearFilter;
  quoteFaceTexture.generateMipmaps=true;
@@ -1374,29 +1382,38 @@ function createScene(T){
  // Suspended vintage Edison lamp: a real Three.js object, not a decorative icon.
  const bulbRoot=new T.Group();
  bulbRoot.position.set(mobileLayout?1.05:-.78,mobileLayout?.05:.18,2.55);
- bulbRoot.scale.setScalar(mobileLayout?.74:.90);
+ bulbRoot.scale.setScalar(mobileLayout?.78:1.02);
  scene.add(bulbRoot);
 
  const bulbBrass=new T.MeshPhysicalMaterial({color:0xc39451,metalness:.88,roughness:.25,clearcoat:.45,clearcoatRoughness:.22});
  const bulbDarkBrass=new T.MeshStandardMaterial({color:0x654421,metalness:.82,roughness:.34});
  const cordMaterial=new T.MeshStandardMaterial({color:0xd8c4a1,roughness:.82});
  const filamentMaterial=new T.MeshStandardMaterial({color:0xffc36c,emissive:0xff8a31,emissiveIntensity:2.2,roughness:.28});
- const glassMaterial=new T.MeshPhysicalMaterial({color:0xffe6c4,metalness:0,roughness:.075,transmission:.58,thickness:.12,ior:1.46,transparent:true,opacity:.26,side:T.DoubleSide,depthWrite:false,clearcoat:1,clearcoatRoughness:.035});
+ const glassMaterial=new T.MeshPhysicalMaterial({color:0xffe8cf,metalness:0,roughness:.055,transmission:.64,thickness:.16,ior:1.46,transparent:true,opacity:.30,side:T.DoubleSide,depthWrite:false,clearcoat:1,clearcoatRoughness:.035});
 
  function bulbTube(points,radius,material,segments){
   const curve=new T.CatmullRomCurve3(points);
   const mesh=new T.Mesh(new T.TubeGeometry(curve,segments||72,radius,8,false),material);
   mesh.castShadow=false;mesh.receiveShadow=false;bulbRoot.add(mesh);return mesh;
  }
- // Two fine helical strands make the hanging fabric cable read as twisted cord.
- for(const phase of [0,Math.PI]){
-  const cablePoints=[];
-  for(let i=0;i<=96;i++){
-   const q=i/96,angle=q*Math.PI*15+phase,y=2.46-q*1.20;
-   cablePoints.push(new T.Vector3(.018*Math.cos(angle),y,.018*Math.sin(angle)));
+ // Long, three-strand braided cloth cord. It disappears behind the top navigation,
+ // making the pendant feel suspended from the ceiling rather than mounted in mid-air.
+ const cordTop=5.20,cordBottom=1.28,cordLength=cordTop-cordBottom;
+ bulbTube([new T.Vector3(0,cordTop,0),new T.Vector3(0,(cordTop+cordBottom)/2,0),new T.Vector3(0,cordBottom,0)],.015,cordMaterial,96);
+ for(let strand=0;strand<3;strand++){
+  const cablePoints=[],phase=strand*Math.PI*2/3,steps=240,turns=47;
+  for(let i=0;i<=steps;i++){
+   const q=i/steps,angle=q*Math.PI*2*turns+phase,y=cordTop-q*cordLength;
+   const radius=.023+.002*Math.sin(q*Math.PI*2*turns);
+   cablePoints.push(new T.Vector3(radius*Math.cos(angle),y,radius*Math.sin(angle)));
   }
-  bulbTube(cablePoints,.010,cordMaterial,120);
+  bulbTube(cablePoints,.009,cordMaterial,260);
  }
+ // Small brass canopy at the ceiling exit, mostly tucked beneath the sticky site header.
+ const canopy=new T.Mesh(new T.CylinderGeometry(.105,.14,.10,40),bulbBrass);
+ canopy.position.set(0,cordTop+.055,0);canopy.castShadow=false;bulbRoot.add(canopy);
+ const canopyLip=new T.Mesh(new T.TorusGeometry(.135,.012,8,40),bulbDarkBrass);
+ canopyLip.rotation.x=Math.PI/2;canopyLip.position.y=cordTop+.01;bulbRoot.add(canopyLip);
  const socketProfile=[
   new T.Vector2(0,.68),new T.Vector2(.125,.68),new T.Vector2(.16,.72),
   new T.Vector2(.155,.77),new T.Vector2(.17,.82),new T.Vector2(.155,.87),
@@ -1425,7 +1442,7 @@ function createScene(T){
  glowGradient.addColorStop(1,'rgba(255,145,62,0)');
  glowContext.fillStyle=glowGradient;glowContext.fillRect(0,0,128,128);
  const glowTexture=new T.CanvasTexture(glowCanvas);glowTexture.colorSpace=T.SRGBColorSpace;
- const glowMaterial=new T.SpriteMaterial({map:glowTexture,color:0xffc47e,transparent:true,opacity:.26,blending:T.AdditiveBlending,depthWrite:false});
+ const glowMaterial=new T.SpriteMaterial({map:glowTexture,color:0xffc47e,transparent:true,opacity:.24,blending:T.AdditiveBlending,depthWrite:false});
  const glowSprite=new T.Sprite(glowMaterial);glowSprite.position.set(0,-.035,.035);glowSprite.scale.set(1.12,1.36,1);glowSprite.renderOrder=2;bulbRoot.add(glowSprite);
 
  // Pear-shaped glass envelope, internally supported like a traditional incandescent lamp.
@@ -1453,7 +1470,7 @@ function createScene(T){
  // Thin glass reflections give the clear envelope a dimensional edge without a flat icon.
  const reflectionMaterial=new T.MeshBasicMaterial({color:0xfff2d8,transparent:true,opacity:.25,depthWrite:false});
  bulbTube([new T.Vector3(-.30,.30,.12),new T.Vector3(-.36,.10,.18),new T.Vector3(-.35,-.12,.20),new T.Vector3(-.25,-.35,.15)],.009,reflectionMaterial,48);
- const bulbPointLight=new T.PointLight(0xffb75f,1.65,4.4,2);
+ const bulbPointLight=new T.PointLight(0xffc37a,1.35,4.8,2);
  bulbPointLight.position.set(0,-.04,.16);bulbRoot.add(bulbPointLight);
 
  sceneState.themeBulb={root:bulbRoot,baseY:bulbRoot.position.y,pointLight:bulbPointLight,filament:filamentMaterial,glow:glowMaterial,targetLit:true};
@@ -1503,11 +1520,11 @@ function createScene(T){
   sceneState.books.forEach((g,i)=>{if(sceneState.pullState&&g===sceneState.pullState.book)return;if(sceneState.returnState&&g===sceneState.returnState.book)return;const target=g.userData.hover?1.055:1;const dt=Math.min(sceneState.clock.getDelta(),.05);const hoverAlpha=1-Math.exp(-10*dt);const floatAlpha=1-Math.exp(-7*dt);hoverScaleTarget.set(target,target,target);g.scale.lerp(hoverScaleTarget,hoverAlpha);g.position.y+=(g.userData.baseY-g.position.y)*floatAlpha;});
   if(sceneState.themeBulb){
    const lamp=sceneState.themeBulb;
-   lamp.root.rotation.z=Math.sin(t*.64)*.026;
-   lamp.root.position.y=lamp.baseY+Math.sin(t*.78)*.012;
-   const glowTarget=lamp.targetLit?1.65:.06;
-   const filamentTarget=lamp.targetLit?2.2:.08;
-   const haloTarget=lamp.targetLit?.30:.025;
+   lamp.root.rotation.z=Math.sin(t*.64)*.018;
+   lamp.root.position.y=lamp.baseY+Math.sin(t*.78)*.008;
+   const glowTarget=lamp.targetLit?1.35:.045;
+   const filamentTarget=lamp.targetLit?1.85:.06;
+   const haloTarget=lamp.targetLit?.24:.018;
    lamp.pointLight.intensity+=(glowTarget-lamp.pointLight.intensity)*.055;
    lamp.filament.emissiveIntensity+=(filamentTarget-lamp.filament.emissiveIntensity)*.055;
    lamp.glow.opacity+=(haloTarget-lamp.glow.opacity)*.055;
@@ -1526,6 +1543,6 @@ loadThree().then(initialize).catch(error=>{console.error('FUNDANICS 3D startup f
 // Reader buttons remain available even if WebGL cannot be initialized; a graceful message is shown in that case.
 })();
 </script>
-<script src="./assets/js/nav.js?v=fundanics-pendant-20261231" defer></script>
+<script src="./assets/js/nav.js?v=fundanics-pendant-lite-20261231" defer></script>
 </body>
 </html>
