@@ -110,3 +110,15 @@ The shelf bird is constructed from shared sphere and custom feather geometries. 
 
 At rest the bird uses low-amplitude breathing, head attention and blinking. Its existing fly/return cycle uses eased movement and stronger wing strokes. Feet include front and rear toes plus small claws, with the perch height set to bring toe tips to the top surface of the oak shelf.
 
+
+
+## Interaction-safe 3D rendering and reader scheduling
+
+The homepage still uses the full 3D scene, but its render loop is timer-paced: one animation-frame callback is requested only after the configured render interval. The loop is cancelled when the hero leaves the viewport, the document becomes hidden, or the research reader opens. It resumes when the hero is visible and the reader closes.
+
+The hanging bulb's accessible HTML button is projected onto the 3D bulb only on initial layout and canvas resize. It is no longer moved or hidden by DOM writes during the animation loop. This keeps its target stable for pointer, keyboard and browser automation interaction.
+
+The research reader is event-driven. It renders once when opened, continues only while the camera/cover is moving or a page is turning, and stops after those animations settle. Opening the cover, flipping a page and closing the reader explicitly request the next animation frames. The reader also pauses while the document is hidden and resumes an unfinished transition when visible again.
+
+The scheduler uses the same device profile frame interval as the homepage. Source checks cover the timer-based scheduler, off-screen/hidden pausing, stable bulb target, and on-demand reader rendering. This reduces unnecessary redraws; it is not a substitute for measured browser frame-time testing on the target device.
+
