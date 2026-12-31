@@ -420,9 +420,9 @@ html{scrollbar-color:rgba(199,167,122,.42) #1c1714}
 <button class="add-hypothesis-fab" id="addHypothesis" type="button" hidden><span class="fab-mark">＋</span><span>Add hypothesis</span></button>
 
 <div class="dialog-scrim" id="uploadDialog" aria-hidden="true">
-  <section class="parchment-dialog" role="dialog" aria-modal="true" aria-labelledby="uploadTitle">
+  <section class="parchment-dialog" role="dialog" aria-modal="true" aria-labelledby="uploadTitle" aria-describedby="uploadDescription" tabindex="-1">
     <button class="dialog-close" type="button" data-close-upload aria-label="Close upload form">×</button>
-    <div class="dialog-eyebrow">FUNDANICS · ARCHIVE INTAKE</div><h2 id="uploadTitle">Add a hypothesis.</h2><p class="dialog-intro">Record the core details, add the abstract and provide the body or upload a text, Markdown or PDF manuscript. The new volume is stored in this browser and placed on the shelf.</p>
+    <div class="dialog-eyebrow">FUNDANICS · ARCHIVE INTAKE</div><h2 id="uploadTitle">Add a hypothesis.</h2><p class="dialog-intro" id="uploadDescription">Record the core details, add the abstract and provide the body or upload a text, Markdown or PDF manuscript. The new volume is stored in this browser and placed on the shelf.</p>
     <form class="hypothesis-form" id="hypothesisForm">
       <div class="field wide"><label for="hypTitle">Hypothesis title</label><input id="hypTitle" name="title" required maxlength="120" placeholder="A clear, descriptive title"></div>
       <div class="field"><label for="hypAuthor">Author</label><input id="hypAuthor" name="author" required maxlength="100" placeholder="Author or research group"></div>
@@ -436,10 +436,10 @@ html{scrollbar-color:rgba(199,167,122,.42) #1c1714}
   </section>
 </div>
 
-<div class="reader-overlay" id="readerOverlay" aria-hidden="true">
+<div class="reader-overlay" id="readerOverlay" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="readerVolumeName" aria-describedby="readerDescription" tabindex="-1">
   <div class="reader-topbar"><span id="readerVolumeName">FUNDANICS / VOLUME 001</span><span id="readerPageTop">FRONT COVER</span><button id="readerOpenCover" type="button">Open cover ↗</button><button id="readerRemove" type="button" hidden>Remove from shelf</button><button id="readerClose" type="button">Close volume ×</button></div>
   <div class="reader-stage"><canvas id="readerCanvas" aria-label="Three-dimensional book cover and open research book. Drag or use arrow keys to turn pages."></canvas><div class="reader-fallback-cover" id="readerFallbackCover" hidden><div class="reader-fallback-hardback"><div class="reader-fallback-pages"></div><div class="reader-fallback-front"><small>FUNDANICS · RESEARCH ARCHIVE</small><span class="reader-fallback-sigil">◉</span><strong id="readerFallbackCoverTitle">FADH</strong><span>INDEPENDENT SCIENTIFIC RESEARCH</span><span id="readerFallbackCoverId">FND-2026-002 · VOLUME 001</span></div></div><p>OPEN THE COVER TO READ THE VOLUME</p></div><div class="reader-text-fallback" id="readerTextFallback" hidden><article class="reader-text-page"><small id="fallbackPageLabelA"></small><h2 id="fallbackPageTitleA"></h2><p id="fallbackPageBodyA"></p></article><article class="reader-text-page" id="fallbackPageB"><small id="fallbackPageLabelB"></small><h2 id="fallbackPageTitleB"></h2><p id="fallbackPageBodyB"></p></article></div></div>
-  <div class="reader-bottom"><button id="readerPrevious" type="button">← Previous</button><span class="reader-status" id="readerStatus">PAGES 01–02 / 12</span><button id="readerNext" type="button">Next →</button><span class="reader-instruction">DRAG THE PAGE · TAP THE EDGES · USE ← / → KEYS</span></div>
+  <div class="reader-bottom"><button id="readerPrevious" type="button">← Previous</button><span class="reader-status" id="readerStatus">PAGES 01–02 / 12</span><button id="readerNext" type="button">Next →</button><span class="reader-instruction" id="readerDescription">DRAG THE PAGE · TAP THE EDGES · USE ← / → KEYS</span></div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -499,10 +499,57 @@ let uploaded=[];
 try{const raw=localStorage.getItem(STORAGE_KEY);if(raw){const data=JSON.parse(raw);if(Array.isArray(data))uploaded=data.filter(validRecord).slice(0,7);}}catch(e){console.warn('Local archive could not be read',e);}
 function validRecord(r){return !!(r&&typeof r.id==='string'&&typeof r.title==='string'&&Array.isArray(r.pages));}
 function showToast(message){const node=$('toast');node.textContent=message;node.classList.add('show');clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>node.classList.remove('show'),3600);}
-function setModal(node,open){node.classList.toggle('open',open);node.setAttribute('aria-hidden',String(!open));document.body.classList.toggle('modal-open',open||$('readerOverlay').classList.contains('open'));}
+// Accessible modal focus management for the existing upload form and research reader.
+let uploadReturnFocus=null,readerReturnFocus=null,modalInertSnapshot=null;
+function modalFocusableElements(container){
+ return Array.from(container.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'))
+  .filter(element=>!element.hidden&&element.getAttribute('aria-hidden')!=='true'&&!element.closest('[inert]')&&element.getClientRects().length>0&&getComputedStyle(element).visibility!=='hidden');
+}
+function trapModalTab(event,container){
+ const items=modalFocusableElements(container);
+ if(!items.length){event.preventDefault();container.focus({preventScroll:true});return;}
+ const first=items[0],last=items[items.length-1],active=document.activeElement;
+ if(event.shiftKey&&(active===first||!container.contains(active))){event.preventDefault();last.focus({preventScroll:true});}
+ else if(!event.shiftKey&&(active===last||!container.contains(active))){event.preventDefault();first.focus({preventScroll:true});}
+}
+function setModalBackground(activeModal){
+ if(!modalInertSnapshot)modalInertSnapshot=new Map();
+ Array.from(document.body.children).forEach(child=>{
+  if(!modalInertSnapshot.has(child))modalInertSnapshot.set(child,child.inert);
+  child.inert=child!==activeModal;
+ });
+}
+function restoreModalBackground(){
+ if(!modalInertSnapshot)return;
+ modalInertSnapshot.forEach((wasInert,element)=>{if(element.isConnected)element.inert=wasInert;});
+ modalInertSnapshot=null;
+}
+function restoreModalFocus(preferred,fallbackSelector='.action-primary'){
+ const usable=element=>element&&element!==document.body&&element.isConnected&&!element.disabled&&!element.hidden&&!element.closest('[inert]')&&element.getClientRects().length>0&&getComputedStyle(element).visibility!=='hidden';
+ let target=usable(preferred)?preferred:null;
+ if(!target)target=document.querySelector(fallbackSelector);
+ if(usable(target))target.focus({preventScroll:true});
+}
+function setModal(node,open){
+ node.classList.toggle('open',open);node.setAttribute('aria-hidden',String(!open));
+ const readerOverlay=$('readerOverlay');
+ const activeModal=readerOverlay.classList.contains('open')?readerOverlay:(uploadDialog&&uploadDialog.classList.contains('open')?uploadDialog:null);
+ document.body.classList.toggle('modal-open',!!activeModal);
+ if(activeModal)setModalBackground(activeModal);else restoreModalBackground();
+}
 const uploadDialog=$('uploadDialog');
-function openUpload(){if(!$('hypDate').value){const now=new Date();const local=new Date(now.getTime()-now.getTimezoneOffset()*60000);$('hypDate').value=local.toISOString().slice(0,10);}setModal(uploadDialog,true);$('hypTitle').focus();}
-function closeUpload(){setModal(uploadDialog,false);}
+function openUpload(){
+ if(uploadDialog.classList.contains('open'))return;
+ uploadReturnFocus=document.activeElement!==document.body?document.activeElement:null;
+ if(!$('hypDate').value){const now=new Date();const local=new Date(now.getTime()-now.getTimezoneOffset()*60000);$('hypDate').value=local.toISOString().slice(0,10);}
+ setModal(uploadDialog,true);$('hypTitle').focus({preventScroll:true});
+}
+function closeUpload(){
+ if(!uploadDialog.classList.contains('open'))return;
+ setModal(uploadDialog,false);
+ const preferred=uploadReturnFocus;uploadReturnFocus=null;
+ if(!$('readerOverlay').classList.contains('open'))restoreModalFocus(preferred);
+}
 $('addHypothesis').addEventListener('click',openUpload);$('heroAdd').addEventListener('click',openUpload);$('navAdd').addEventListener('click',e=>{e.preventDefault();openUpload();});
 document.querySelector('[data-close-upload]').addEventListener('click',closeUpload);
 uploadDialog.addEventListener('click',e=>{if(e.target===uploadDialog)closeUpload();});
@@ -567,8 +614,9 @@ async function extractPdf(file){
  return pages;
 }
 $('hypFile').addEventListener('change',()=>{const f=$('hypFile').files[0];$('fileHelp').textContent=f?f.name+' · '+(f.size/1024).toFixed(0)+' KB':'Maximum file size: 8 MB.';});
+let hypothesisSubmitting=false;
 $('hypothesisForm').addEventListener('submit',async e=>{
- e.preventDefault();const status=$('formStatus');const form=e.currentTarget;const f=$('hypFile').files[0];const submit=form.querySelector('[type=submit]');
+ e.preventDefault();if(hypothesisSubmitting)return;hypothesisSubmitting=true;const status=$('formStatus');const form=e.currentTarget;const f=$('hypFile').files[0];const submit=form.querySelector('[type=submit]');
  try{
   const data=new FormData(form);const title=String(data.get('title')||'').trim(),author=String(data.get('author')||'').trim(),date=String(data.get('date')||''),category=String(data.get('category')||''),abstract=String(data.get('abstract')||'').trim();
   if(!title||!author||!date||!category||!abstract)throw new Error('Complete the title, author, date, category and abstract.');
@@ -589,7 +637,7 @@ $('hypothesisForm').addEventListener('submit',async e=>{
   updateCount();status.textContent='Volume added to this browser’s shelf.';form.reset();$('fileHelp').textContent='Maximum file size: 8 MB.';
   setTimeout(()=>{closeUpload();openReader(record);showToast('“'+title+'” has been placed on the shelf.');},450);
  }catch(err){status.textContent=err.message||'The volume could not be saved.';}
- finally{submit.disabled=false;}
+ finally{hypothesisSubmitting=false;submit.disabled=false;}
 });
 function updateCount(){$('publishedCount').textContent=String(1+uploaded.length).padStart(2,'0');}
 updateCount();
@@ -918,11 +966,10 @@ function readerTurn(direction){
  if(!reader.renderer&&!reader.fallbackCoverOpened){openReaderCover();return;}
  if(!reader.renderer){const next=readerFallbackCursor+direction*2;if(next<0||next>=reader.pages.length)return;readerFallbackCursor=next;renderReaderFallback();}else flipPage(direction);
 }
-function openReader(record){reader.closing=false;reader.pages=buildReaderPages(record);$('readerClose').disabled=false;$('readerNext').disabled=false;$('readerPrevious').disabled=true;$('readerOpenCover').hidden=false;$('readerOpenCover').disabled=false;$('readerOpenCover').textContent='Open cover ↗';$('readerNext').textContent='Open book →';if(sceneState.raf){cancelAnimationFrame(sceneState.raf);sceneState.raf=0;}reader.record=record;reader.cursor=0;readerFallbackCursor=0;$('readerVolumeName').textContent='FUNDANICS / '+(record.id||'RESEARCH VOLUME')+' / '+record.title.toUpperCase();$('readerRemove').hidden=!(record&&String(record.id||'').startsWith('USR-'));$('readerOverlay').classList.add('open');$('readerOverlay').setAttribute('aria-hidden','false');document.body.classList.add('modal-open');try{reader.fallbackCoverOpened=false;$('readerFallbackCoverTitle').textContent=(record.fullTitle||record.title||'RESEARCH').toUpperCase();$('readerFallbackCoverId').textContent=(record.id||'FUNDANICS')+' · VERSION '+(record.version||'1.0');if(window.THREE){$('readerCanvas').style.display='block';$('readerFallbackCover').hidden=true;$('readerTextFallback').hidden=true;createReaderScene(record,record.bindingColor);refreshSpread();$('readerPageTop').textContent='FRONT COVER';$('readerStatus').textContent='CLOSED COVER / '+String(reader.pages.length).padStart(2,'0')+' PAGES';}else{if(reader.raf)cancelAnimationFrame(reader.raf);$('readerCanvas').style.display='none';$('readerTextFallback').hidden=true;$('readerFallbackCover').hidden=false;$('readerOpenCover').hidden=false;$('readerOpenCover').disabled=false;$('readerOpenCover').textContent='Open cover ↗';$('readerPageTop').textContent='FRONT COVER';$('readerStatus').textContent='CLOSED COVER / '+String(reader.pages.length).padStart(2,'0')+' PAGES';}}catch(e){console.warn('Using text reader fallback',e);if(reader.raf)cancelAnimationFrame(reader.raf);reader.raf=0;if(reader.renderer){reader.renderer.dispose();reader.renderer=null;}reader.anim=null;reader.scene=null;reader.fallbackCoverOpened=false;$('readerCanvas').style.display='none';$('readerTextFallback').hidden=true;$('readerFallbackCover').hidden=false;$('readerOpenCover').hidden=false;$('readerOpenCover').disabled=false;$('readerOpenCover').textContent='Open cover ↗';$('readerPageTop').textContent='FRONT COVER';$('readerStatus').textContent='CLOSED COVER / '+String(reader.pages.length).padStart(2,'0')+' PAGES';}}
+function openReader(record){readerReturnFocus=document.activeElement!==document.body?document.activeElement:null;reader.closing=false;reader.pages=buildReaderPages(record);$('readerClose').disabled=false;$('readerNext').disabled=false;$('readerPrevious').disabled=true;$('readerOpenCover').hidden=false;$('readerOpenCover').disabled=false;$('readerOpenCover').textContent='Open cover ↗';$('readerNext').textContent='Open book →';if(sceneState.raf){cancelAnimationFrame(sceneState.raf);sceneState.raf=0;}reader.record=record;reader.cursor=0;readerFallbackCursor=0;$('readerVolumeName').textContent='FUNDANICS / '+(record.id||'RESEARCH VOLUME')+' / '+record.title.toUpperCase();$('readerRemove').hidden=!(record&&String(record.id||'').startsWith('USR-'));setModal($('readerOverlay'),true);try{reader.fallbackCoverOpened=false;$('readerFallbackCoverTitle').textContent=(record.fullTitle||record.title||'RESEARCH').toUpperCase();$('readerFallbackCoverId').textContent=(record.id||'FUNDANICS')+' · VERSION '+(record.version||'1.0');if(window.THREE){$('readerCanvas').style.display='block';$('readerFallbackCover').hidden=true;$('readerTextFallback').hidden=true;createReaderScene(record,record.bindingColor);refreshSpread();$('readerPageTop').textContent='FRONT COVER';$('readerStatus').textContent='CLOSED COVER / '+String(reader.pages.length).padStart(2,'0')+' PAGES';}else{if(reader.raf)cancelAnimationFrame(reader.raf);$('readerCanvas').style.display='none';$('readerTextFallback').hidden=true;$('readerFallbackCover').hidden=false;$('readerOpenCover').hidden=false;$('readerOpenCover').disabled=false;$('readerOpenCover').textContent='Open cover ↗';$('readerPageTop').textContent='FRONT COVER';$('readerStatus').textContent='CLOSED COVER / '+String(reader.pages.length).padStart(2,'0')+' PAGES';}}catch(e){console.warn('Using text reader fallback',e);if(reader.raf)cancelAnimationFrame(reader.raf);reader.raf=0;if(reader.renderer){reader.renderer.dispose();reader.renderer=null;}reader.anim=null;reader.scene=null;reader.fallbackCoverOpened=false;$('readerCanvas').style.display='none';$('readerTextFallback').hidden=true;$('readerFallbackCover').hidden=false;$('readerOpenCover').hidden=false;$('readerOpenCover').disabled=false;$('readerOpenCover').textContent='Open cover ↗';$('readerPageTop').textContent='FRONT COVER';$('readerStatus').textContent='CLOSED COVER / '+String(reader.pages.length).padStart(2,'0')+' PAGES';}$('readerClose').focus({preventScroll:true});}
 function finalizeReaderClose(){
  $('readerRemove').hidden=true;
- $('readerOverlay').classList.remove('open');$('readerOverlay').setAttribute('aria-hidden','true');
- document.body.classList.toggle('modal-open',uploadDialog.classList.contains('open'));
+ setModal($('readerOverlay'),false);
  if(reader.raf)cancelAnimationFrame(reader.raf);reader.raf=0;
  if(reader.resizeObserver){reader.resizeObserver.disconnect();reader.resizeObserver=null;}
  if(reader.resizeListener){window.removeEventListener('resize',reader.resizeListener);reader.resizeListener=null;}
@@ -931,12 +978,14 @@ function finalizeReaderClose(){
  $('readerCanvas').style.display='block';$('readerTextFallback').hidden=true;$('readerFallbackCover').hidden=true;
  if(sceneState.activePulledBook&&sceneState.camera){const a=sceneState.activePulledBook;sceneState.returnState={book:a.book,fromPosition:a.book.position.clone(),fromScale:a.book.scale.clone(),position:a.position.clone(),scale:a.scale.clone(),fromCamera:sceneState.camera.position.clone(),start:performance.now()};}
  if(sceneState.animate&&sceneState.renderer&&!sceneState.raf)sceneState.animate();
+ const preferred=readerReturnFocus;readerReturnFocus=null;restoreModalFocus(preferred);
 }
 function closeReader(){
  if(!reader.record||reader.closing)return;
  if(reader.renderer&&reader.anim&&reader.cover){
   reader.closing=true;reader.anim.closing=true;reader.anim.turn=null;
   if(reader.turn)reader.turn.mesh.visible=false;
+  $('readerOverlay').focus({preventScroll:true});
   $('readerClose').disabled=true;$('readerNext').disabled=true;$('readerPrevious').disabled=true;
   return;
  }
@@ -955,7 +1004,19 @@ $('readerRemove').addEventListener('click',()=>{
  $('readerRemove').hidden=true;closeReader();showToast('Volume removed from the local shelf.');
 });
 $('readerOverlay').addEventListener('click',e=>{if(e.target===$('readerOverlay'))closeReader();});
-window.addEventListener('keydown',e=>{if(!$('readerOverlay').classList.contains('open')){if(e.key==='Escape'&&uploadDialog.classList.contains('open'))closeUpload();return;}if(e.key==='Escape')closeReader();if(e.key==='ArrowRight')readerTurn(1);if(e.key==='ArrowLeft')readerTurn(-1);});
+function handleModalKeydown(event){
+ if(uploadDialog.classList.contains('open')){
+  if(event.key==='Escape'){event.preventDefault();closeUpload();return;}
+  if(event.key==='Tab'){trapModalTab(event,uploadDialog.querySelector('[role="dialog"]'));return;}
+  return;
+ }
+ if(!$('readerOverlay').classList.contains('open'))return;
+ if(event.key==='Escape'){event.preventDefault();closeReader();return;}
+ if(event.key==='Tab'){trapModalTab(event,$('readerOverlay'));return;}
+ if(event.key==='ArrowRight')readerTurn(1);
+ if(event.key==='ArrowLeft')readerTurn(-1);
+}
+window.addEventListener('keydown',handleModalKeydown);
 let dragStart=null;$('readerCanvas').addEventListener('pointerdown',e=>{dragStart={x:e.clientX,y:e.clientY};});$('readerCanvas').addEventListener('pointerup',e=>{if(!dragStart)return;const dx=e.clientX-dragStart.x;const dy=e.clientY-dragStart.y;dragStart=null;if(reader.anim&&!reader.anim.coverOpened){openReaderCover();return;}if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)){flipPage(dx<0?1:-1);return;}if(Math.abs(dx)<12&&Math.abs(dy)<12){const rect=$('readerCanvas').getBoundingClientRect();if(rect.width>0){const x=(e.clientX-rect.left)/rect.width;if(x<.35)flipPage(-1);else if(x>.65)flipPage(1);}}});
 
 /* Main Three.js brick world */
