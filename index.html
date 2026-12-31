@@ -864,6 +864,7 @@ function createReaderScene(record,leatherColor){
   reader.coverCameraZ=Math.max(coverFitHeight,coverFitWidth)*padding+.04;
   camera.position.set(reader.coverCameraX,.07,reader.coverCameraZ);
   camera.lookAt(reader.coverCameraX,0,0);camera.updateProjectionMatrix();
+  if(reader.renderer)renderer.render(scene,camera);
  };
  reader.resize=resize;
  if(typeof ResizeObserver!=='undefined'){reader.resizeObserver=new ResizeObserver(resize);reader.resizeObserver.observe(canvas.parentElement);}
@@ -871,7 +872,9 @@ function createReaderScene(record,leatherColor){
  resize();reader.anim={coverProgress:0,turn:null,closing:false,coverOpened:false,coverUiReady:false};reader.clock=new THREE.Clock();
  function smoothstep01(v){return v*v*(3-2*v);}
  function frame(){
-  reader.raf=requestAnimationFrame(frame);const dt=Math.min(reader.clock.getDelta(),.035);
+  reader.raf=0;
+  if(document.hidden||!reader.anim)return;
+  const dt=Math.min(reader.clock.getDelta(),.05);
   const a=reader.anim,coverTarget=a.closing?0:(a.coverOpened?1:0);
   const cameraTargetZ=a.closing?reader.coverCameraZ:(a.coverOpened?reader.spreadCameraZ:reader.coverCameraZ);
   const cameraTargetX=a.closing?reader.coverCameraX:(a.coverOpened?0:reader.coverCameraX);
@@ -919,7 +922,8 @@ function createReaderScene(record,leatherColor){
   if(document.hidden)stopReaderRenderLoop();
   else if(reader.anim&&(reader.anim.closing||reader.anim.turn||
     Math.abs((reader.anim.coverOpened?1:0)-reader.anim.coverProgress)>.001||
-    Math.abs(camera.position.z-(reader.anim.coverOpened?reader.spreadCameraZ:reader.coverCameraZ))>.002))
+    Math.abs(camera.position.z-(reader.anim.coverOpened?reader.spreadCameraZ:reader.coverCameraZ))>.002||
+    Math.abs(camera.position.x-(reader.anim.coverOpened?0:reader.coverCameraX))>.002))
     reader.requestFrame();
  };
  document.addEventListener('visibilitychange',reader.visibilityHandler);
