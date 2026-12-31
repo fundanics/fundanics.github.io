@@ -94,3 +94,13 @@ External link reachability from the build sandbox: github.com/ontologicalcipher 
 - Added forward toes, rear toes and claws so the feet read as gripping the oak shelf. Lowered the perch target to bring the toe tips into contact with the shelf surface.
 - Added subtle breathing, head attention, blinking and shoulder-driven wing motion while preserving the existing smooth flight/return sequence.
 - Feather counts and sphere segment counts follow the 4 GB low-memory profile. The bird remains geometry-based and uses the existing scene lighting; no external texture or image asset is required.
+
+
+## Smoothness and render-budget repair (2026-12-31)
+
+- Replaced the previous 4 GB render budget that still retained a large real-time shadow pass. The low-memory tier now disables dynamic shadows, uses a 1.0 pixel-ratio cap, 512 px procedural textures, 4,500 noise marks, 4× anisotropy, and a 30 FPS frame cap while keeping antialiasing enabled.
+- Added medium/high tiers (45/55 FPS caps) plus a runtime fallback that disables shadows and reduces render scale after sustained slow frames.
+- Fixed the homepage animation loop to read clock delta once per rendered frame and reuse it for camera and book easing. This restores consistent motion timing and removes repeated clock reads from the per-book loop.
+- Throttled book raycasts to 48 ms and bulb screen-position/layout work to 100 ms.
+- Added a soft pre-rendered bird contact shadow for the no-realtime-shadow tier, and a procedural feather-grain map. Low-memory bird surfaces use standard materials instead of more expensive physical shading.
+- Applied adaptive pixel ratio, antialiasing and shadow settings to both the hero renderer and the 3D book reader.
