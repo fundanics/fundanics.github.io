@@ -78,9 +78,10 @@ External link reachability from the build sandbox: github.com/ontologicalcipher 
 - Browser automation was attempted with the system Chromium, but this environment blocks both local HTTP and `file://` navigation with `ERR_BLOCKED_BY_ADMINISTRATOR`. The Playwright interaction, screenshot, and accessibility runs therefore remain unverified in this environment. The automated suite is retained for execution on a normal local machine.
 
 
-## Day/night theme and language selector (2026-12-31)
+## Pendant bulb theme control (2026-12-31)
 
-- Added shared Night / Day / Auto preferences to the public-site navigation. Night preserves the existing warm-dark presentation as the first-visit default; Day provides a light palette; Auto follows the operating-system preference. The choice persists in local storage.
-- Added a 36-language selector covering major world languages and Indian languages. English remains the original.
-- Language selection uses a full-page Google Translate route, with clear documentation that this is machine translation and may alter technical or scientific wording.
-- Added a dedicated theme stylesheet and extended the shared navigation script so generated public pages receive the controls without loading a translation widget.
+- Replaced the navigation theme/language toolbar with an integrated, accessible 3D Edison bulb in the homepage hero.
+- The bulb is built in the existing Three.js scene: twisted hanging cord, aged brass screw holder, transparent glass envelope, internal supports and filament, warm glow and gentle swing.
+- The bulb cycles Night / Day / Auto; its transparent hit area follows the 3D projection as the scene moves. Secondary public pages retain a compact theme button.
+- Removed the Google Translate redirect and language selector completely.
+- Softened the brick-world lighting and material palette and added smoother transitions between theme states.
