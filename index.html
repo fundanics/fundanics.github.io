@@ -1054,7 +1054,7 @@
       .colophon-title { font-size:clamp(28px,2vw,36px); }
     }
   </style>
-<link rel="stylesheet" href="./assets/css/theme-controls.css?v=fundanics-white-singularity-polish-20270101" data-fundanics-theme-controls="1">
+<link rel="stylesheet" href="./assets/css/theme-controls.css?v=fundanics-responsive-lock-20270101" data-fundanics-theme-controls="1">
 </head>
 <body>
 
@@ -1468,8 +1468,10 @@
     function applyEffectiveDpr() {
       const preset = QUALITY_PRESETS[state.quality] || QUALITY_PRESETS.balanced;
       const dpr = Math.min(window.devicePixelRatio || 1, preset.dprCap) * state.autoDprScale;
+      const width = Math.max(1, Math.round(window.visualViewport?.width || window.innerWidth));
+      const height = Math.max(1, Math.round(window.visualViewport?.height || window.innerHeight));
       renderer.setPixelRatio(Math.max(0.75, dpr));
-      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setSize(width, height, false);
     }
     fitCamera();
     applyEffectiveDpr();
@@ -2823,10 +2825,15 @@
     });
 
     let resizeTimer = null;
-    window.addEventListener('resize', () => {
+    function scheduleViewportResize() {
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(() => { fitCamera(); applyEffectiveDpr(); }, 60);
-    });
+    }
+    window.addEventListener('resize', scheduleViewportResize, { passive:true });
+    window.addEventListener('orientationchange', scheduleViewportResize, { passive:true });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', scheduleViewportResize, { passive:true });
+    }
 
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) { lastNow = performance.now(); state.fpsLastTime = lastNow; state.fpsFrames = 0; }
@@ -3031,6 +3038,6 @@
 
     animate();
   </script>
-<script src="./assets/js/observatory-nav.js?v=fundanics-observatory-3d-20270101" defer></script>
+<script src="./assets/js/observatory-nav.js?v=fundanics-responsive-lock-20270101" defer></script>
 </body>
 </html>
