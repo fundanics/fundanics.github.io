@@ -15,6 +15,15 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,300;1,6..72,400&display=swap" />
   </noscript>
 
+  <script>
+    (function () {
+      var mode = 'dark';
+      try { mode = localStorage.getItem('fundanics-theme') || 'dark'; } catch (e) {}
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var isDay = mode === 'light' || (mode === 'system' && !prefersDark);
+      document.documentElement.setAttribute('data-theme', isDay ? 'light' : 'dark');
+    })();
+  </script>
   <style>
     /* =========================================================================
        FUNDANICS ARCHIVAL DESIGN SYSTEM
@@ -968,6 +977,11 @@
     </a>
 
     <div class="top-actions">
+      <div class="theme-switch" role="group" aria-label="Observatory theme mode">
+        <button type="button" class="theme-opt" data-theme-set="dark" aria-pressed="false">Night</button>
+        <button type="button" class="theme-opt" data-theme-set="light" aria-pressed="false">Day</button>
+        <button type="button" class="theme-opt" data-theme-set="system" aria-pressed="false">Auto</button>
+      </div>
       <button type="button" id="btn-galaxy-toggle" class="quiet-btn" aria-label="Toggle Ten-Galaxy Universe View">
         <span id="galaxy-toggle-label">10 Galaxies</span>
       </button>
@@ -1117,6 +1131,13 @@
       }
     }
 
+    let createWhiteSingularity = null;
+    try {
+      ({ createWhiteSingularity } = await import('./assets/js/white-singularity.js'));
+    } catch (error) {
+      console.warn('White Singularity module unavailable; Night mode remains available.', error);
+    }
+
     // =========================================================================
     // 1. CONSTANTS, PRNG & STATE
     // =========================================================================
@@ -1231,6 +1252,60 @@
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x000000);
+    const whiteSingularity = createWhiteSingularity
+      ? createWhiteSingularity(THREE, scene, { lowEnd, isMobile })
+      : null;
+    const nightBackgroundColor = new THREE.Color(0x000000);
+    const dayBackgroundColor = new THREE.Color(0xf7f8fc);
+    let themeMode = 'dark';
+    try { themeMode = localStorage.getItem('fundanics-theme') || 'dark'; } catch (e) {}
+    const colorSchemeQuery = window.matchMedia
+      ? window.matchMedia('(prefers-color-scheme: dark)')
+      : null;
+    let themeTargetMix = document.documentElement.getAttribute('data-theme') === 'light' ? 1 : 0;
+    let themeMix = themeTargetMix;
+    const themeButtons = Array.from(document.querySelectorAll('[data-theme-set]'));
+
+    function applyObservatoryTheme(nextMode, persist = true) {
+      if (!['dark', 'light', 'system'].includes(nextMode)) nextMode = 'dark';
+      themeMode = nextMode;
+      if (persist) {
+        try { localStorage.setItem('fundanics-theme', themeMode); } catch (e) {}
+      }
+      const isDark = themeMode === 'dark' ||
+        (themeMode === 'system' && !!(colorSchemeQuery && colorSchemeQuery.matches));
+      themeTargetMix = isDark ? 0 : 1;
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+      if (themeMeta) themeMeta.setAttribute('content', isDark ? '#000000' : '#f7f8fc');
+      themeButtons.forEach((button) => {
+        const active = button.dataset.themeSet === themeMode;
+        button.classList.toggle('active', active);
+        button.setAttribute('aria-pressed', String(active));
+      });
+      if (!whiteSingularity) {
+        themeButtons.filter((button) => button.dataset.themeSet === 'light')
+          .forEach((button) => { button.disabled = true; button.title = 'White Singularity could not be loaded'; });
+      }
+      return themeTargetMix;
+    }
+
+    function cycleObservatoryTheme() {
+      const next = themeMode === 'dark' ? 'light' : (themeMode === 'light' ? 'system' : 'dark');
+      applyObservatoryTheme(next, true);
+    }
+
+    themeButtons.forEach((button) => {
+      button.addEventListener('click', () => applyObservatoryTheme(button.dataset.themeSet, true));
+    });
+    applyObservatoryTheme(themeMode, false);
+    if (colorSchemeQuery) {
+      const syncSystemTheme = () => {
+        if (themeMode === 'system') applyObservatoryTheme('system', false);
+      };
+      if (colorSchemeQuery.addEventListener) colorSchemeQuery.addEventListener('change', syncSystemTheme);
+      else if (colorSchemeQuery.addListener) colorSchemeQuery.addListener(syncSystemTheme);
+    }
 
     const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 4500);
 
@@ -2322,7 +2397,7 @@
     function triggerFlare(silent = false) {
       state.pulseEnergy = 1.0;
       state.pulseWaveTime = 0.0;
-      if (!silent) showToast('Solar flare surge');
+      if (!silent) showToast(themeMix > 0.5 ? 'Singularity lensing pulse' : 'Solar flare surge');
       sunClickListeners.forEach((fn) => { try { fn({ time: state.simTime }); } catch (e) {} });
     }
 
@@ -2448,7 +2523,9 @@
 
     function checkSunHit() {
       raycaster.setFromCamera(state.pointerNdc, camera);
-      const targetMesh = camera.position.length() > 70.0 ? sunUniverseHitMesh : sunMesh;
+      const targetMesh = themeMix > 0.5 && whiteSingularity
+        ? whiteSingularity.hitMesh
+        : (camera.position.length() > 70.0 ? sunUniverseHitMesh : sunMesh);
       return raycaster.intersectObject(targetMesh, false).length > 0;
     }
 
@@ -2586,6 +2663,7 @@
         return;
       }
       if (state.menuOpen) return;
+      if (e.key === 't' || e.key === 'T') { cycleObservatoryTheme(); return; }
       if (e.key === 'r' || e.key === 'R') resetView();
       else if (e.key === 'g' || e.key === 'G') toggleGalaxyView();
       else if (e.key === 'ArrowRight' && state.activeGalaxyIndex !== -1) openHypothesis(state.activeGalaxyIndex + 1);
@@ -2659,6 +2737,10 @@
       }
 
       const t = state.simTime;
+      themeMix += (themeTargetMix - themeMix) * (1.0 - Math.exp(-dt * 2.35));
+      if (Math.abs(themeTargetMix - themeMix) < 0.001) themeMix = themeTargetMix;
+      scene.background.copy(nightBackgroundColor).lerp(dayBackgroundColor, themeMix);
+      starPoints.visible = themeMix < 0.5;
       sunMat.uniforms.uTime.value = t; sunMat.uniforms.uHover.value = state.hoverMix;
       sunMat.uniforms.uPulse.value = state.pulseEnergy; sunMat.uniforms.uPulseWave.value = state.pulseWaveTime;
       flameMat.uniforms.uTime.value = t; flameMat.uniforms.uHover.value = state.hoverMix;
@@ -2704,6 +2786,15 @@
 
       const solarScale = 1.0 + 13.5 * THREE.MathUtils.smoothstep(distFromSun, 35.0, 560.0);
       solarSystemGroup.scale.setScalar(solarScale);
+      const solarVisibility = Math.max(0.001, 1.0 - themeMix);
+      sunMesh.scale.setScalar(solarVisibility);
+      sunUniverseHitMesh.visible = themeMix < 0.5;
+      sunUniverseHitMesh.scale.setScalar(solarVisibility);
+      flameMesh.scale.setScalar(solarVisibility);
+      glareMesh.scale.setScalar(solarVisibility);
+      emberPoints.visible = themeMix < 0.5 && distFromSun < 220.0;
+      motePoints.visible = themeMix < 0.5;
+      if (whiteSingularity) whiteSingularity.update(t, themeMix, solarScale);
       flameMat.uniforms.uScale.value = solarScale;
       asteroidMat.uniforms.uScale.value = solarScale;
 
@@ -2756,7 +2847,8 @@
       const coronaOffset = (BELT_OUTER_RADIUS + 1.5) * solarScale;
       camDirVec.copy(camera.position).normalize();
       coronaMesh.position.copy(camDirVec).multiplyScalar(-coronaOffset);
-      coronaMesh.scale.setScalar(solarScale * ((distFromSun + coronaOffset) / Math.max(distFromSun, 0.1)));
+      coronaMesh.scale.setScalar(solarScale * ((distFromSun + coronaOffset) / Math.max(distFromSun, 0.1)) * Math.max(0.001, 1.0 - themeMix));
+      coronaMesh.visible = themeMix < 0.999;
       coronaMesh.quaternion.copy(camera.quaternion);
       glareMesh.quaternion.copy(camera.quaternion);
 
