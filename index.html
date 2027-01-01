@@ -1275,7 +1275,34 @@
       }
       const isDark = themeMode === 'dark' ||
         (themeMode === 'system' && !!(colorSchemeQuery && colorSchemeQuery.matches));
+      const wasDayMode = themeTargetMix > 0.5;
       themeTargetMix = isDark ? 0 : 1;
+
+      // Restore the original opaque black Solar Observatory rendering in Night.
+      // Day keeps a transparent canvas so its white atmospheric CSS background shows through.
+      if (isDark) {
+        scene.background = new THREE.Color(0x000000);
+        renderer.setClearColor(0x000000, 1);
+
+        // Returning to Night restores the original Solar Core viewpoint.
+        // The Ten-Galaxy view remains available through the existing toggle.
+        if (wasDayMode || state.camTarget.radius > 120.0 || state.activeGalaxyIndex !== -1) {
+          state.focusTargetVec.set(0, 0, 0);
+          state.camTarget.radius = DEFAULT_CAM.radius;
+          state.camTarget.theta = DEFAULT_CAM.theta;
+          state.camTarget.phi = DEFAULT_CAM.phi;
+          state.activeGalaxyIndex = -1;
+          const activePanel = document.getElementById('hypothesis-panel');
+          if (activePanel) {
+            activePanel.classList.add('panel-hidden');
+            activePanel.classList.remove('panel-open');
+          }
+        }
+      } else {
+        scene.background = null;
+        renderer.setClearColor(0x000000, 0);
+      }
+
       document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
       const themeMeta = document.querySelector('meta[name="theme-color"]');
       if (themeMeta) themeMeta.setAttribute('content', isDark ? '#000000' : '#f7f8fc');
