@@ -1624,7 +1624,8 @@
 
     const asteroidMat = new THREE.ShaderMaterial({
       extensions: { derivatives: true },
-      uniforms: { uTime: { value: 0 }, uHover: { value: 0 }, uPulse: { value: 0 }, uScale: { value: 1.0 }, uNoiseTex: { value: noiseTex } },
+      uniforms: { uTime: { value: 0 }, uHover: { value: 0 }, uPulse: { value: 0 }, uScale: { value: 1.0 }, uDayFade: { value: 0 }, uNoiseTex: { value: noiseTex } },
+      transparent: true, depthWrite: false,
       vertexShader: /* glsl */ `
         attribute vec4 aOrbit; attribute vec4 aBobScale; attribute vec3 aRotInit; attribute vec3 aRotSpeed;
         uniform float uTime;
@@ -1651,7 +1652,7 @@
         }
       `,
       fragmentShader: /* glsl */ `
-        uniform float uHover; uniform float uPulse; uniform float uScale;
+        uniform float uHover; uniform float uPulse; uniform float uScale; uniform float uDayFade;
         varying vec3 vWorldPos; varying vec3 vWorldNormal; varying vec3 vLocalPos; varying float vSeed;
         ${GLSL_FAST_NOISE_3D}
         void main() {
@@ -1674,7 +1675,7 @@
           vec3 H = normalize(L + V);
           vec3 specular = vec3(1.8, 1.1, 0.55) * pow(max(dot(Nb, H), 0.0), 18.0) * 0.14 * ndotl * cavityAO * solarEnergy;
           vec3 ambient = vec3(0.004, 0.0025, 0.0018) * (0.4 + 0.6 * cavityAO);
-          gl_FragColor = vec4(ambient + diffuse + specular, 1.0);
+          gl_FragColor = vec4(ambient + diffuse + specular, 1.0 - uDayFade);
         }
       `
     });
@@ -2797,7 +2798,8 @@
       glareMesh.scale.setScalar(solarVisibility);
       emberPoints.visible = themeMix < 0.5 && distFromSun < 220.0;
       motePoints.visible = themeMix < 0.5;
-      beltGroup.visible = themeMix < 0.5;
+      asteroidMat.uniforms.uDayFade.value = themeMix;
+      beltGroup.visible = true;
       if (whiteSingularity) whiteSingularity.update(t, themeMix, solarScale, state.hoverMix, state.pulseEnergy, distFromSun);
       flameMat.uniforms.uScale.value = solarScale;
       asteroidMat.uniforms.uScale.value = solarScale;
