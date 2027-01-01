@@ -202,7 +202,7 @@ export function createWhiteSingularity(THREE, scene, options = {}) {
       ));
     }
     const orbitGeometry = new THREE.BufferGeometry().setFromPoints(points);
-    const orbitLine = new THREE.LineLoop(orbitGeometry, orbitMaterial.clone());
+    const orbitLine = new THREE.LineLoop(orbitGeometry, orbitMaterial);
     orbitPlane.add(orbitLine);
 
     const material = new THREE.MeshStandardMaterial({
