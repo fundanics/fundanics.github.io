@@ -1223,9 +1223,9 @@
     try {
       renderer = new THREE.WebGLRenderer({
         antialias: !isMobile,
-        alpha: false,
+        alpha: true,
         stencil: false,
-        powerPreference: 'high-performance'
+        powerPreference: 'low-power'
       });
     } catch (err) {
       document.getElementById('webgl-fallback').classList.remove('hidden');
@@ -1235,6 +1235,7 @@
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
+    renderer.setClearColor(0x000000, 0);
     container.appendChild(renderer.domElement);
 
     let lastNow = performance.now();
@@ -1253,12 +1254,10 @@
     });
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x000000);
+    scene.background = null;
     const whiteSingularity = createWhiteSingularity
       ? createWhiteSingularity(THREE, scene, { lowEnd, isMobile })
       : null;
-    const nightBackgroundColor = new THREE.Color(0x000000);
-    const dayBackgroundColor = new THREE.Color(0xf7f8fc);
     let themeMode = 'dark';
     try { themeMode = localStorage.getItem('fundanics-theme') || 'dark'; } catch (e) {}
     const colorSchemeQuery = window.matchMedia
@@ -1811,7 +1810,7 @@
           gl_PointSize = clamp(aSize * sizeBoost, 1.0, 4.2);
         }
       `,
-      fragmentShader: `varying vec3 vCol; void main() { float d = length(gl_PointCoord - 0.5) * 2.0; if (d > 1.0) discard; gl_FragColor = vec4(vCol * exp(-d * d * 7.5), 1.0); }`
+      fragmentShader: `uniform float uDayMode; varying vec3 vCol; void main() { float d = length(gl_PointCoord - 0.5) * 2.0; if (d > 1.0) discard; float glow = exp(-d * d * 7.5); gl_FragColor = vec4(vCol * mix(glow,1.0,uDayMode), mix(1.0,glow,uDayMode)); }`
     });
     const starPoints = new THREE.Points(starGeo, starMat);
     starPoints.frustumCulled = false;
@@ -1940,7 +1939,7 @@
 
     const galCoreGeo = new THREE.PlaneGeometry(1.0, 1.0);
     const galCoreVert = `varying vec2 vUv; void main() { vUv = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
-    const galCoreFrag = `uniform float uFade; uniform vec3 uCoreCol; uniform vec3 uHaloCol; varying vec2 vUv; void main() { float r = length(vUv); if (r > 1.0) discard; float core = exp(-r * r * 14.0) * 0.72 + exp(-r * 3.1) * 0.28; vec3 col = mix(uHaloCol, uCoreCol, exp(-r * 4.8)); gl_FragColor = vec4(col * core * uFade * smoothstep(1.0, 0.42, r), 1.0); }`;
+    const galCoreFrag = `uniform float uFade; uniform float uDayMode; uniform vec3 uCoreCol; uniform vec3 uHaloCol; varying vec2 vUv; void main() { float r = length(vUv); if (r > 1.0) discard; float core = exp(-r * r * 14.0) * 0.72 + exp(-r * 3.1) * 0.28; vec3 col = mix(uHaloCol, uCoreCol, exp(-r * 4.8)); float edge = smoothstep(1.0, 0.42, r); vec3 dayCol = mix(vec3(0.27,0.31,0.38), vec3(0.56,0.47,0.36), clamp(dot(col, vec3(0.333)), 0.0, 1.0) * 0.42); vec3 outCol = mix(col * core, dayCol, uDayMode); float alpha = mix(1.0, core * edge * 0.68, uDayMode); gl_FragColor = vec4(outCol * uFade, alpha); }`;
     const hitSphereGeo = new THREE.SphereGeometry(1.0, 12, 12);
     const hitSphereMat = new THREE.MeshBasicMaterial({ visible: false });
 
@@ -1983,7 +1982,7 @@
       }
 
       const coreMat = new THREE.ShaderMaterial({
-        uniforms: { uFade: { value: 0 }, uCoreCol: { value: cCore }, uHaloCol: { value: cInner } },
+        uniforms: { uFade: { value: 0 }, uDayMode: { value: 0 }, uCoreCol: { value: cCore }, uHaloCol: { value: cInner } },
         transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
         vertexShader: galCoreVert, fragmentShader: galCoreFrag
       });
@@ -2017,13 +2016,15 @@
     universeGeo.setAttribute('aPhase', new THREE.BufferAttribute(uniPhases, 1));
 
     const universeMat = new THREE.ShaderMaterial({
-      uniforms: { uTime: { value: 0 }, uFade: { value: 0 }, uPixelRatio: { value: renderer.getPixelRatio() } },
+      uniforms: { uTime: { value: 0 }, uFade: { value: 0 }, uDayMode: { value: 0 }, uPixelRatio: { value: renderer.getPixelRatio() } },
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
       vertexShader: /* glsl */ `
         attribute vec3 color; attribute float aSize; attribute float aPhase;
-        uniform float uTime; uniform float uFade; uniform float uPixelRatio; varying vec3 vCol;
+        uniform float uTime; uniform float uFade; uniform float uDayMode; uniform float uPixelRatio; varying vec3 vCol;
         void main() {
-          vCol = color * (0.85 + 0.15 * sin(uTime * 0.9 + aPhase)) * uFade;
+          vec3 nightColor = color * (0.85 + 0.15 * sin(uTime * 0.9 + aPhase));
+          vec3 dayColor = mix(vec3(0.27,0.31,0.38), vec3(0.56,0.47,0.36), clamp(dot(color,vec3(0.333)),0.0,1.0)*0.42);
+          vCol = mix(nightColor, dayColor, uDayMode) * uFade;
           vec4 mv = modelViewMatrix * vec4(position, 1.0);
           gl_Position = projectionMatrix * mv;
           gl_PointSize = clamp(aSize * uPixelRatio * (460.0 / max(-mv.z, 25.0)), 1.0, 6.5);
@@ -2410,7 +2411,7 @@
       state.camTarget.radius = DEFAULT_CAM.radius;
       state.camTarget.theta = DEFAULT_CAM.theta;
       state.camTarget.phi = DEFAULT_CAM.phi;
-      if (!silentToast) showToast('Focused on Solar Core');
+      if (!silentToast) showToast(themeMix > 0.5 ? 'Focused on Black Hole' : 'Focused on Solar Core');
     }
 
     function openUniverseView(silentToast = false) {
@@ -2693,6 +2694,7 @@
     const drawCallsEl = document.getElementById('draw-calls-badge');
     let lastInUniverseUI = null;
     let lastColophonFaded = null;
+    let lastUniverseBlendDay = null;
     let firstFrameRendered = false;
 
     function animate() {
@@ -2741,7 +2743,6 @@
       const t = state.simTime;
       themeMix += (themeTargetMix - themeMix) * (1.0 - Math.exp(-dt * 2.35));
       if (Math.abs(themeTargetMix - themeMix) < 0.001) themeMix = themeTargetMix;
-      scene.background.copy(nightBackgroundColor).lerp(dayBackgroundColor, themeMix);
       starPoints.visible = themeMix < 0.5;
       sunMat.uniforms.uTime.value = t; sunMat.uniforms.uHover.value = state.hoverMix;
       sunMat.uniforms.uPulse.value = state.pulseEnergy; sunMat.uniforms.uPulseWave.value = state.pulseWaveTime;
@@ -2796,16 +2797,30 @@
       glareMesh.scale.setScalar(solarVisibility);
       emberPoints.visible = themeMix < 0.5 && distFromSun < 220.0;
       motePoints.visible = themeMix < 0.5;
-      if (whiteSingularity) whiteSingularity.update(t, themeMix, solarScale);
+      beltGroup.visible = themeMix < 0.5;
+      if (whiteSingularity) whiteSingularity.update(t, themeMix, solarScale, state.hoverMix, state.pulseEnergy, distFromSun);
       flameMat.uniforms.uScale.value = solarScale;
       asteroidMat.uniforms.uScale.value = solarScale;
 
       const universeFade = THREE.MathUtils.smoothstep(distFromSun, 36.0, 145.0);
+      const dayGalaxyBlend = themeMix > 0.5;
+      if (dayGalaxyBlend !== lastUniverseBlendDay) {
+        const galaxyBlend = dayGalaxyBlend ? THREE.NormalBlending : THREE.AdditiveBlending;
+        universeMat.blending = galaxyBlend;
+        universeMat.needsUpdate = true;
+        galaxyCoreMeshes.forEach((mesh) => {
+          mesh.material.blending = galaxyBlend;
+          mesh.material.needsUpdate = true;
+        });
+        lastUniverseBlendDay = dayGalaxyBlend;
+      }
+      universeMat.uniforms.uDayMode.value = themeMix;
       universeGroup.visible = universeFade > 0.005;
       if (universeGroup.visible) {
         universeMat.uniforms.uFade.value = universeFade;
         for (let i = 0; i < galaxyCoreMeshes.length; i++) {
           galaxyCoreMeshes[i].material.uniforms.uFade.value = universeFade;
+          galaxyCoreMeshes[i].material.uniforms.uDayMode.value = themeMix;
           galaxyCoreMeshes[i].quaternion.copy(camera.quaternion);
         }
       }
