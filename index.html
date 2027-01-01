@@ -1,62 +1,2772 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#030405">
-<meta name="description" content="FUNDANICS — an interactive research observatory with a 3D solar system and ten galaxy sectors.">
-<title>FUNDANICS — Research Observatory</title>
-<style>
-:root{color-scheme:dark;background:#030405;color:#f3ece2;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 45%,#2b160d 0,#100906 42%,#030405 82%)}
-main{width:min(520px,calc(100% - 36px));padding:28px;border:1px solid #ffffff20;background:#08090be8;box-shadow:0 20px 70px #000a;border-radius:12px}
-.brand{font-size:11px;font-weight:700;letter-spacing:.28em;color:#f4b36b}h1{font-size:clamp(21px,4vw,29px);font-weight:550;letter-spacing:-.035em;margin:24px 0 8px}p{font-size:13px;line-height:1.65;color:#aca49b;margin:0}.progress{height:3px;background:#2b211a;margin-top:22px;overflow:hidden;border-radius:5px}.progress span{display:block;height:100%;width:30%;background:#f4a65a;animation:load 1.2s ease-in-out infinite alternate}@keyframes load{to{width:100%}}#error{display:none;color:#ffb5a9;margin-top:14px}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="description" content="FUNDANICS — Independent archive for theoretical physics, mathematical inquiry, and falsifiable hypotheses." />
+  <title>FUNDANICS — Independent Research Archive</title>
+
+  <!-- Scholarly Editorial Typography: Newsreader (Optical Serif), Inter (UI Sans), JetBrains Mono (Catalogue Numbers) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,300;1,6..72,400&display=swap" media="print" onload="this.media='all'" />
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,300;1,6..72,400&display=swap" />
+  </noscript>
+
+  <style>
+    /* =========================================================================
+       FUNDANICS ARCHIVAL DESIGN SYSTEM
+       Quiet, human, scholarly. Pure black space, warm archival ivory, hairline rules.
+       ========================================================================= */
+    :root {
+      color-scheme: dark;
+      --void: #000000;
+      --surface: rgba(8, 8, 9, 0.86);
+      --surface-solid: #09090b;
+      --ink: #ece7df;
+      --ink-soft: rgba(236, 231, 223, 0.68);
+      --ink-muted: rgba(236, 231, 223, 0.40);
+      --hairline: rgba(236, 231, 223, 0.12);
+      --hairline-strong: rgba(236, 231, 223, 0.24);
+      --brass: #d4a66a;
+      --brass-pale: #f0d5ad;
+
+      --serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--void);
+      color: var(--ink);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      touch-action: none;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input { font: inherit; color: inherit; background: transparent; border: 0; }
+    button { cursor: pointer; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    :focus-visible { outline: 1px solid var(--brass); outline-offset: 4px; }
+    .hidden { display: none !important; }
+
+    /* =========================================================================
+       FULL-VIEWPORT 3D OBSERVATORY CANVAS (CLEAN, UNOBSTRUCTED)
+       ========================================================================= */
+    #bg-canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      z-index: 0;
+      background: radial-gradient(circle at 50% 50%, rgba(125, 52, 10, 0.18) 0%, #000000 54%);
+      cursor: grab;
+    }
+    #bg-canvas-container.webgl-ready { background: #000000; }
+    #bg-canvas-container.dragging { cursor: grabbing; }
+    #bg-canvas-container.sun-hover { cursor: pointer; }
+    #bg-canvas-container canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      outline: none;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+    }
+    #bg-canvas-container.webgl-ready canvas { opacity: 1; }
+
+    /* =========================================================================
+       WHISPER-QUIET PERIMETER CHROME (NO BOXES, NO NAV CLUTTER)
+       ========================================================================= */
+    .top-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: max(22px, env(safe-area-inset-top)) clamp(20px, 3.5vw, 44px) 18px;
+      pointer-events: none;
+    }
+
+    .brand {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      transition: opacity 0.25s ease;
+    }
+    .brand:hover { opacity: 0.82; }
+
+    .brand-mark {
+      width: 22px;
+      height: 22px;
+      color: var(--brass-pale);
+      flex-shrink: 0;
+    }
+
+    .brand-wordmark {
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .brand-sep {
+      width: 1px;
+      height: 12px;
+      background: var(--hairline-strong);
+      display: inline-block;
+    }
+
+    .brand-est {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.10em;
+      color: var(--ink-muted);
+    }
+
+    .top-actions {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .quiet-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 400;
+      letter-spacing: 0.06em;
+      color: var(--ink-soft);
+      padding: 6px 2px;
+      position: relative;
+      transition: color 0.25s ease;
+    }
+    .quiet-btn::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 1px;
+      background: var(--brass);
+      transform: scaleX(0);
+      transform-origin: right;
+      transition: transform 0.35s var(--ease);
+    }
+    .quiet-btn:hover,
+    .quiet-btn.active {
+      color: var(--ink);
+    }
+    .quiet-btn:hover::after,
+    .quiet-btn.active::after {
+      transform: scaleX(1);
+      transform-origin: left;
+    }
+
+    .menu-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 400;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink);
+      padding: 8px 0 8px 14px;
+      border-left: 1px solid var(--hairline);
+      transition: color 0.25s ease;
+    }
+    .menu-trigger:hover { color: var(--brass-pale); }
+
+    .menu-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      width: 18px;
+    }
+    .menu-lines span {
+      display: block;
+      height: 1px;
+      width: 100%;
+      background: currentColor;
+      transition: transform 0.3s var(--ease), opacity 0.2s ease;
+    }
+    .menu-lines span:last-child { width: 12px; margin-left: auto; }
+    .menu-trigger[aria-expanded="true"] .menu-lines span:first-child { transform: translateY(2.5px) rotate(45deg); }
+    .menu-trigger[aria-expanded="true"] .menu-lines span:last-child { width: 18px; transform: translateY(-2.5px) rotate(-45deg); }
+
+    /* =========================================================================
+       BOTTOM PERIMETER — QUIET EDITORIAL COLOPHON & COLLAPSED STAGE CONTROL
+       ========================================================================= */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 25;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 18px clamp(20px, 3.5vw, 44px) max(22px, env(safe-area-inset-bottom));
+      pointer-events: none;
+    }
+
+    .colophon {
+      max-width: 420px;
+      transition: opacity 0.45s ease, transform 0.45s var(--ease);
+    }
+    .colophon.faded {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    .colophon-title {
+      font-family: var(--serif);
+      font-size: clamp(22px, 2.3vw, 30px);
+      font-weight: 300;
+      line-height: 1.22;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+      text-shadow: 0 2px 18px rgba(0, 0, 0, 0.9);
+      margin-bottom: 8px;
+    }
+    .colophon-title em {
+      font-style: italic;
+      color: var(--brass-pale);
+    }
+
+    .colophon-note {
+      font-size: 12px;
+      font-weight: 300;
+      line-height: 1.65;
+      color: var(--ink-soft);
+      text-shadow: 0 1px 12px rgba(0, 0, 0, 0.95);
+    }
+
+    .stage-dock {
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 12px;
+    }
+
+    .stage-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+    .stage-links button {
+      transition: color 0.2s ease;
+      padding: 4px 0;
+    }
+    .stage-links button:hover,
+    .stage-links button.active {
+      color: var(--brass-pale);
+    }
+
+    /* Ultra-minimal collapsed Stage Drawer */
+    .stage-drawer {
+      width: min(296px, calc(100vw - 40px));
+      padding: 18px;
+      background: rgba(8, 8, 10, 0.90);
+      border: 1px solid var(--hairline);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    .drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--hairline);
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+    }
+    .drawer-meta {
+      color: var(--brass-pale);
+    }
+
+    .drawer-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .drawer-row.two { grid-template-columns: 1fr 1fr; }
+
+    .drawer-btn {
+      padding: 8px 6px;
+      border: 1px solid var(--hairline);
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      color: var(--ink-soft);
+      transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+    }
+    .drawer-btn:hover,
+    .drawer-btn.active {
+      border-color: var(--brass);
+      color: var(--brass-pale);
+      background: rgba(212, 166, 106, 0.08);
+    }
+
+    .drawer-hint {
+      font-size: 10.5px;
+      line-height: 1.6;
+      color: var(--ink-muted);
+      margin-top: 8px;
+    }
+
+    /* =========================================================================
+       INTERACTIVE DYNAMIC ARCHITECTURAL MENU (SEPARATE PAGES & LIVE PREVIEW)
+       ========================================================================= */
+    .dynamic-menu {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(5, 5, 6, 0.94);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s var(--ease);
+      touch-action: pan-y;
+    }
+    .dynamic-menu.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .menu-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: max(22px, env(safe-area-inset-top)) clamp(20px, 4vw, 56px) 18px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .menu-search-wrap {
+      flex: 1;
+      max-width: 420px;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .menu-search {
+      width: 100%;
+      padding: 8px 0 8px 24px;
+      border-bottom: 1px solid var(--hairline);
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 300;
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.25s ease;
+    }
+    .menu-search::placeholder { color: var(--ink-muted); }
+    .menu-search:focus { border-bottom-color: var(--brass); }
+
+    .menu-search-icon {
+      position: absolute;
+      left: 0;
+      width: 14px;
+      height: 14px;
+      color: var(--ink-muted);
+      pointer-events: none;
+    }
+
+    .menu-close {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      padding: 8px 2px;
+      transition: color 0.2s ease;
+    }
+    .menu-close:hover { color: var(--brass-pale); }
+
+    .menu-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(280px, 0.92fr) 1.08fr;
+      overflow: hidden;
+    }
+
+    /* Left Column: Separate Pages Directory */
+    .menu-nav-col {
+      padding: clamp(24px, 4vh, 48px) clamp(20px, 4vw, 56px);
+      border-right: 1px solid var(--hairline);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 32px;
+    }
+
+    .menu-section-kicker {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 18px;
+    }
+
+    .page-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .page-item {
+      border-bottom: 1px solid rgba(236, 231, 223, 0.06);
+    }
+
+    .page-link-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      width: 100%;
+      padding: 13px 0;
+      text-align: left;
+      transition: padding-left 0.28s var(--ease), color 0.2s ease;
+    }
+
+    .page-link-left {
+      display: flex;
+      align-items: baseline;
+      gap: 16px;
+    }
+
+    .page-num {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--ink-muted);
+      transition: color 0.2s ease;
+    }
+
+    .page-title {
+      font-family: var(--serif);
+      font-size: clamp(22px, 2.4vw, 31px);
+      font-weight: 300;
+      letter-spacing: -0.015em;
+      color: var(--ink-soft);
+      transition: color 0.25s ease;
+    }
+
+    .page-route {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--ink-muted);
+      opacity: 0;
+      transform: translateX(-6px);
+      transition: opacity 0.25s ease, transform 0.25s var(--ease);
+    }
+
+    .page-link-row:hover,
+    .page-link-row.active {
+      padding-left: 10px;
+    }
+    .page-link-row:hover .page-title,
+    .page-link-row.active .page-title {
+      color: var(--ink);
+    }
+    .page-link-row:hover .page-num,
+    .page-link-row.active .page-num {
+      color: var(--brass);
+    }
+    .page-link-row:hover .page-route,
+    .page-link-row.active .page-route {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .menu-authenticity {
+      padding-top: 20px;
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--ink-muted);
+      letter-spacing: 0.06em;
+    }
+    .menu-authenticity button {
+      color: var(--brass-pale);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    /* Right Column: Dynamic Contextual Preview Pane */
+    .menu-preview-col {
+      padding: clamp(24px, 4vh, 48px) clamp(24px, 4.5vw, 64px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .preview-stage {
+      max-width: 560px;
+      animation: previewFade 0.28s var(--ease);
+    }
+
+    @keyframes previewFade {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .preview-kicker {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--brass);
+      margin-bottom: 14px;
+    }
+
+    .preview-heading {
+      font-family: var(--serif);
+      font-size: clamp(28px, 3vw, 40px);
+      font-weight: 300;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      margin-bottom: 14px;
+    }
+
+    .preview-desc {
+      font-size: 13.5px;
+      font-weight: 300;
+      line-height: 1.78;
+      color: var(--ink-soft);
+      margin-bottom: 26px;
+    }
+
+    .preview-primary-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--brass-pale);
+      padding: 11px 18px;
+      border: 1px solid var(--hairline-strong);
+      margin-bottom: 28px;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .preview-primary-link:hover {
+      border-color: var(--brass);
+      background: rgba(212, 166, 106, 0.08);
+    }
+
+    .sublink-list {
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sublink-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(236, 231, 223, 0.07);
+      transition: border-color 0.2s ease;
+    }
+    .sublink-row:hover { border-bottom-color: rgba(212, 166, 106, 0.35); }
+
+    .sublink-main {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .sublink-code {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      letter-spacing: 0.10em;
+      color: var(--ink-muted);
+    }
+    .sublink-name {
+      font-family: var(--serif);
+      font-size: 16.5px;
+      font-weight: 400;
+      color: var(--ink);
+    }
+    .sublink-row:hover .sublink-name { color: var(--brass-pale); }
+
+    .sublink-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+    }
+    .sublink-actions button:hover,
+    .sublink-actions a:hover {
+      color: var(--brass-pale);
+    }
+
+    .domain-inline-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 20px;
+      border-top: 1px solid var(--hairline);
+      padding-top: 16px;
+    }
+    .domain-inline-grid a {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(236, 231, 223, 0.06);
+      font-size: 12.5px;
+      color: var(--ink-soft);
+      transition: color 0.2s ease;
+    }
+    .domain-inline-grid a:hover { color: var(--brass-pale); }
+    .domain-inline-grid span { font-family: var(--mono); font-size: 9.5px; color: var(--ink-muted); }
+
+    /* =========================================================================
+       3D GALAXY LABELS & MINIMALIST ARCHIVAL DOSSIER PANEL
+       ========================================================================= */
+    #galaxy-labels-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .galaxy-label {
+      position: fixed;
+      top: 0;
+      left: 0;
+      transform: translate(-50%, -50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      max-width: min(260px, 72vw);
+      padding: 5px 10px;
+      background: rgba(6, 6, 8, 0.80);
+      border: 1px solid var(--hairline);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 10.5px;
+      font-weight: 400;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      cursor: pointer;
+      transition: opacity 0.25s ease, border-color 0.2s ease, background 0.2s ease;
+      will-change: transform, opacity;
+    }
+    .galaxy-label.visible { pointer-events: auto; }
+    .galaxy-label:hover {
+      border-color: var(--brass);
+      background: rgba(16, 13, 9, 0.92);
+    }
+    .galaxy-index {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      color: var(--brass-pale);
+    }
+    .label-title { overflow: hidden; text-overflow: ellipsis; }
+
+    #hypothesis-panel {
+      position: fixed;
+      z-index: 32;
+      left: clamp(16px, 3.5vw, 44px);
+      top: 50%;
+      width: min(390px, calc(100vw - 32px));
+      max-height: min(78dvh, 680px);
+      overflow-y: auto;
+      padding: 26px 24px;
+      background: rgba(7, 7, 9, 0.90);
+      border: 1px solid var(--hairline);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      color: var(--ink);
+      transition: opacity 0.3s ease, transform 0.3s var(--ease);
+      touch-action: pan-y;
+      overscroll-behavior: contain;
+    }
+    #hypothesis-panel.panel-hidden { opacity: 0; transform: translate(-16px, -50%); pointer-events: none; }
+    #hypothesis-panel.panel-open { opacity: 1; transform: translate(0, -50%); pointer-events: auto; }
+
+    .hyp-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--hairline);
+    }
+    .hyp-kicker {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--brass-pale);
+    }
+    .hyp-close {
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--ink-muted);
+      padding: 2px 6px;
+    }
+    .hyp-close:hover { color: var(--ink); }
+
+    #hyp-domain {
+      display: block;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      margin-bottom: 8px;
+    }
+
+    #hyp-title {
+      font-family: var(--serif);
+      font-size: 24px;
+      font-weight: 400;
+      line-height: 1.2;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+      margin-bottom: 14px;
+    }
+
+    #hyp-summary {
+      font-size: 13px;
+      font-weight: 300;
+      line-height: 1.72;
+      color: var(--ink-soft);
+      margin-bottom: 18px;
+    }
+
+    .hyp-meta-rows {
+      border-top: 1px solid var(--hairline);
+      margin-bottom: 16px;
+    }
+    .hyp-meta-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 0;
+      border-bottom: 1px solid rgba(236, 231, 223, 0.06);
+      font-size: 11px;
+    }
+    .hyp-meta-row span { font-family: var(--mono); font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-muted); }
+    .hyp-meta-row strong { font-weight: 400; color: var(--ink); text-align: right; }
+
+    .hyp-notes {
+      padding: 12px 14px;
+      border-left: 1px solid var(--brass);
+      background: rgba(236, 231, 223, 0.025);
+      font-size: 11.5px;
+      font-weight: 300;
+      line-height: 1.68;
+      color: var(--ink-soft);
+      margin-bottom: 18px;
+    }
+
+    .hyp-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .hyp-action-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 13px;
+      border: 1px solid var(--hairline-strong);
+      font-family: var(--mono);
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--brass-pale);
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .hyp-action-link:hover {
+      border-color: var(--brass);
+      background: rgba(212, 166, 106, 0.08);
+    }
+    .hyp-action-link.subtle {
+      border-color: var(--hairline);
+      color: var(--ink-soft);
+    }
+
+    .hyp-nav {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+    }
+    .hyp-nav button {
+      padding: 8px 4px;
+      border: 1px solid var(--hairline);
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      color: var(--ink-soft);
+      transition: border-color 0.2s ease, color 0.2s ease;
+    }
+    .hyp-nav button:hover { border-color: var(--brass); color: var(--brass-pale); }
+
+    /* Quiet Toast */
+    .toast {
+      position: fixed;
+      z-index: 70;
+      left: 50%;
+      bottom: max(22px, env(safe-area-inset-bottom));
+      transform: translate(-50%, 10px);
+      padding: 9px 16px;
+      background: rgba(9, 9, 11, 0.94);
+      border: 1px solid var(--hairline-strong);
+      font-family: var(--mono);
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
+      color: var(--brass-pale);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s var(--ease);
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    /* WebGL Fallback */
+    #webgl-fallback {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: #000000;
+    }
+    #webgl-fallback > div {
+      max-width: 440px;
+      padding: 28px;
+      border: 1px solid var(--hairline);
+    }
+    #webgl-fallback h2 { font-family: var(--serif); font-weight: 400; font-size: 22px; margin-bottom: 10px; }
+    #webgl-fallback p { font-size: 13px; color: var(--ink-soft); line-height: 1.7; }
+
+    /* =========================================================================
+       RESPONSIVE MOBILE & TOUCH REFINEMENTS
+       ========================================================================= */
+    @media (max-width: 860px) {
+      .brand-sep, .brand-est { display: none; }
+      .menu-grid { grid-template-columns: 1fr; overflow-y: auto; }
+      .menu-nav-col { border-right: 0; border-bottom: 1px solid var(--hairline); overflow-y: visible; }
+      .menu-preview-col { overflow-y: visible; justify-content: flex-start; }
+      .domain-inline-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .colophon { max-width: 66vw; }
+      .colophon-note { display: none; }
+      .top-actions { gap: 14px; }
+      #hypothesis-panel {
+        left: 12px;
+        right: 12px;
+        top: auto;
+        bottom: max(62px, calc(env(safe-area-inset-bottom) + 52px));
+        width: auto;
+        max-height: 64dvh;
+        padding: 20px 18px;
+      }
+      #hypothesis-panel.panel-hidden { transform: translateY(18px); }
+      #hypothesis-panel.panel-open { transform: translateY(0); }
+    }
+
+    @media (pointer: coarse) {
+      .dynamic-menu, .stage-drawer, #hypothesis-panel {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        background: rgba(6, 6, 8, 0.96);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+  </style>
 </head>
 <body>
-<main>
-<div class="brand">F U N D A N I C S</div>
-<h1 id="message">Opening the research universe</h1>
-<p id="detail">Loading the 3D solar observatory and ten galaxy sectors…</p>
-<div class="progress" id="progress"><span></span></div>
-<p id="error" role="alert"></p>
-</main>
-<script>
-(async function(){
-  const root="./assets/";
-  const version="?v=fundanics-home-v2-20270101";
-  const files=Array.from({length:19},(_,i)=>root+"fundanics-home-v2-seg-"+String(i+1).padStart(2,"0")+".txt"+version);
-  const fail=message=>{
-    document.getElementById("message").textContent="The observatory could not be loaded";
-    document.getElementById("detail").textContent="No partial page has been displayed. Check the connection and reload.";
-    document.getElementById("progress").hidden=true;
-    const e=document.getElementById("error");e.style.display="block";e.textContent=message;
-  };
-  try{
-    if(!("DecompressionStream" in window))throw new Error("This browser does not support native gzip decompression.");
-    const parts=await Promise.all(files.map(async(url,i)=>{
-      const response=await fetch(url,{cache:"no-store"});
-      if(!response.ok)throw new Error("Homepage segment "+(i+1)+" returned HTTP "+response.status+".");
-      return response.text();
-    }));
-    const encoded=parts.join("").trim();
-    if(encoded.length!==46352||!/^[A-Za-z0-9+/=]+$/.test(encoded))throw new Error("The homepage payload failed its length or encoding check.");
-    const compressed=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
-    const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream("gzip"));
-    const html=await new Response(stream).text();
-    const required=[
-      "<title>FUNDANICS — Foundational Research & Interactive Cosmic Archive</title>",
-      'id="bg-canvas-container"',
-      '<main id="main"',
-      "const HYPOTHESIS_GALAXIES = [",
-      "FUNDANICS Atomic Decoupling Hypothesis (FADH)",
-      "Alternating Spherical Field Propulsion & Levitation Vehicle"
+
+  <!-- Pure Full-Viewport 3D Observatory Canvas -->
+  <div id="bg-canvas-container" aria-label="Interactive 3D Solar Core, Asteroid Ring, and Ten-Galaxy Archive"></div>
+
+  <!-- Quiet Minimalist Top Perimeter -->
+  <header class="top-bar">
+    <a href="#solar-core" id="brand-home" class="brand" aria-label="FUNDANICS Home — Focus Solar Core">
+      <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <circle cx="16" cy="16" r="3.4" fill="currentColor" />
+        <circle cx="16" cy="16" r="13.5" stroke="currentColor" stroke-width="0.9" opacity="0.45" />
+        <ellipse cx="16" cy="16" rx="13.5" ry="4.8" transform="rotate(-24 16 16)" stroke="currentColor" stroke-width="1" opacity="0.85" />
+      </svg>
+      <span class="brand-wordmark">FUNDANICS</span>
+      <span class="brand-sep" aria-hidden="true"></span>
+      <span class="brand-est">Independent Research · Est. 2026</span>
+    </a>
+
+    <div class="top-actions">
+      <button type="button" id="btn-galaxy-toggle" class="quiet-btn" aria-label="Toggle Ten-Galaxy Universe View">
+        <span id="galaxy-toggle-label">10 Galaxies</span>
+      </button>
+      <button type="button" id="btn-open-menu" class="menu-trigger" aria-expanded="false" aria-controls="dynamic-menu">
+        <span>Menu</span>
+        <span class="menu-lines" aria-hidden="true"><span></span><span></span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Floating Clickable Galaxy Labels (Shown Only When Zoomed Out) -->
+  <div id="galaxy-labels-layer" aria-label="Clickable Galaxy Sectors"></div>
+
+  <!-- Minimalist Archival Dossier Panel (Shown When a Galaxy Is Selected) -->
+  <aside id="hypothesis-panel" class="panel-hidden" aria-label="Selected Galaxy Research Record" aria-live="polite">
+    <div class="hyp-head">
+      <span id="hyp-index-badge" class="hyp-kicker">SECTOR 02 / 10</span>
+      <button type="button" id="btn-close-hypothesis" class="hyp-close" aria-label="Close panel">×</button>
+    </div>
+
+    <span id="hyp-domain">FND-2026-002 · Physics</span>
+    <h2 id="hyp-title">Hypothesis Title</h2>
+    <p id="hyp-summary"></p>
+
+    <div class="hyp-meta-rows">
+      <div class="hyp-meta-row"><span>Epistemic Status</span><strong id="hyp-status">—</strong></div>
+      <div class="hyp-meta-row"><span>Galaxy Sector</span><strong id="hyp-structure">—</strong></div>
+    </div>
+
+    <div id="hyp-notes" class="hyp-notes"></div>
+    <div class="hyp-actions">
+      <a id="btn-hyp-open-record" class="hyp-action-link hidden" href="#">
+        <span id="btn-hyp-open-record-label">Open Full Paper Page</span>
+        <span>→</span>
+      </a>
+      <a id="btn-hyp-open-pdf" class="hyp-action-link hidden" href="./hypothesis/fadh/paper/FUNDANICS_FADH.pdf" target="_blank" rel="noopener noreferrer">
+        <span>Download Manuscript (PDF)</span>
+        <span>↗</span>
+      </a>
+      <button type="button" id="btn-dive-sun" class="hyp-action-link subtle">
+        <span>Return to Solar Core</span>
+        <span>↩</span>
+      </button>
+    </div>
+
+    <div class="hyp-nav">
+      <button type="button" id="btn-hyp-prev">← Prev</button>
+      <button type="button" id="btn-hyp-universe">All 10</button>
+      <button type="button" id="btn-hyp-next">Next →</button>
+    </div>
+  </aside>
+
+  <!-- Quiet Bottom Perimeter: Editorial Colophon & Collapsed Stage Controls -->
+  <footer class="bottom-bar">
+    <div class="colophon" id="hero-colophon">
+      <h1 class="colophon-title">An independent archive for <em>testable</em> theoretical inquiry.</h1>
+      <p class="colophon-note">Drag to orbit · Scroll or pinch out to view ten galactic sectors · Open Menu for manuscripts, domains, and records.</p>
+    </div>
+
+    <div class="stage-dock">
+      <div id="control-drawer" class="stage-drawer hidden" aria-label="Observatory Rendering Controls">
+        <div class="drawer-head">
+          <span>Observatory Stage</span>
+          <span class="drawer-meta"><span id="fps-badge-drawer">60 FPS</span> · <span id="draw-calls-badge">10 DC</span></span>
+        </div>
+        <div class="drawer-row">
+          <button type="button" data-quality="lite" class="quality-btn drawer-btn">Lite</button>
+          <button type="button" data-quality="balanced" class="quality-btn drawer-btn active">Balanced</button>
+          <button type="button" data-quality="ultra" class="quality-btn drawer-btn">Ultra</button>
+        </div>
+        <div class="drawer-row two">
+          <button type="button" id="btn-play-pause" class="drawer-btn active"><span id="play-label">Playing</span></button>
+          <button type="button" id="btn-auto-orbit" class="drawer-btn active">Auto-Orbit</button>
+        </div>
+        <div class="drawer-row two">
+          <button type="button" id="btn-reset" class="drawer-btn">Reset View (R)</button>
+          <button type="button" id="btn-copy-url" class="drawer-btn">Copy Link</button>
+        </div>
+        <p class="drawer-hint">Keys: M = Menu · G = 10 Galaxies · R = Focus Sun · 1–0 = Jump to Sector.</p>
+      </div>
+
+      <div class="stage-links">
+        <button type="button" id="btn-toggle-drawer" aria-expanded="false" aria-controls="control-drawer">Stage</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================================
+       INTERACTIVE DYNAMIC MENU — ALL SEPARATE PAGES, HYPOTHESES & CITATIONS
+       ========================================================================= -->
+  <div id="dynamic-menu" class="dynamic-menu" role="dialog" aria-modal="true" aria-label="FUNDANICS Observatory Directory">
+    <div class="menu-topbar">
+      <div class="menu-search-wrap">
+        <svg class="menu-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="7" /><path d="m16.5 16.5 4.5 4.5" /></svg>
+        <input id="menu-search-input" class="menu-search" type="search" placeholder="Filter pages, FND records, hypotheses, or domains…" autocomplete="off" />
+      </div>
+      <button type="button" id="btn-close-menu" class="menu-close">Close (Esc) ×</button>
+    </div>
+
+    <div class="menu-grid">
+      <!-- Left Column: Separate Pages -->
+      <nav class="menu-nav-col" aria-label="Site Directory">
+        <div>
+          <div class="menu-section-kicker">Directory · Separate Pages</div>
+          <ul class="page-list" id="menu-page-list">
+            <!-- Populated dynamically from SITE_PAGES -->
+          </ul>
+        </div>
+
+        <div class="menu-authenticity">
+          <span>Registry · FND-2026 · Open to Falsification</span>
+          <button type="button" id="btn-copy-citation">Copy BibTeX Citation</button>
+        </div>
+      </nav>
+
+      <!-- Right Column: Live Dynamic Preview of Hovered / Selected Page -->
+      <div class="menu-preview-col" id="menu-preview-col" aria-live="polite">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- WebGL Fallback -->
+  <div id="webgl-fallback" class="hidden" role="status">
+    <div>
+      <h2>3D Observatory Unavailable</h2>
+      <p>Your browser could not initialize WebGL. Open the Menu in the top-right corner to browse all FUNDANICS research pages, manuscripts, and domains directly.</p>
+    </div>
+  </div>
+
+  <!-- Subtle Archival Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- =========================================================================
+       3D WEBGL ENGINE + DYNAMIC ARCHITECTURAL MENU CONTROLLER
+       ========================================================================= -->
+  <script type="module">
+    let THREE;
+    try {
+      THREE = await import('./assets/js/three.module.r160.js');
+    } catch (e) {
+      try {
+        THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+      } catch (err) {
+        document.getElementById('webgl-fallback').classList.remove('hidden');
+        throw err;
+      }
+    }
+
+    // =========================================================================
+    // 1. CONSTANTS, PRNG & STATE
+    // =========================================================================
+    const SUN_RADIUS = 3.2;
+    const FLAME_RADIUS = 4.55;
+    const BELT_INNER_RADIUS = 5.4;
+    const BELT_OUTER_RADIUS = 9.8;
+    const BELT_TILT_RAD = THREE.MathUtils.degToRad(11);
+    const RECOMMENDED_PLANET_ORBITS = [11.6, 14.5, 17.8, 21.2];
+
+    const DEFAULT_CAM = { radius: 15.8, theta: 0.0, phi: Math.PI * 0.485 };
+    const UNIVERSE_CAM = { radius: 1080.0, theta: 0.36, phi: 1.06 };
+    const MIN_CAM_RADIUS = 6.8;
+    const MAX_CAM_RADIUS = 1750.0;
+
+    function createRNG(seed) {
+      let s = seed >>> 0;
+      return function () {
+        s = (s + 0x6D2B79F5) >>> 0;
+        let t = Math.imul(s ^ (s >>> 15), 1 | s);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    const rand = createRNG(42197);
+    const isMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+      (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+    const prefersReducedMotion = window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const lowEnd = (navigator.deviceMemory || 8) <= 4 ||
+      (navigator.hardwareConcurrency || 8) <= 4 ||
+      navigator.connection?.saveData === true;
+
+    const QUALITY_PRESETS = {
+      lite:     { label: 'Lite',     dprCap: 1.15, octaves: 4, flameSteps: 8,  rockScale: 0.60, starScale: 0.55 },
+      balanced: { label: 'Balanced', dprCap: 1.55, octaves: 5, flameSteps: 11, rockScale: 0.85, starScale: 0.85 },
+      ultra:    { label: 'Ultra',    dprCap: 2.00, octaves: 6, flameSteps: 14, rockScale: 1.00, starScale: 1.00 }
+    };
+
+    const state = {
+      quality: (lowEnd || isMobile) ? 'lite' : 'balanced',
+      playing: !prefersReducedMotion,
+      autoOrbit: !prefersReducedMotion,
+      menuOpen: false,
+      activeMenuPageKey: 'research',
+      inViewport: true,
+      simTime: 0,
+      hoverTarget: 0,
+      hoverMix: 0,
+      pulseEnergy: 0,
+      pulseWaveTime: 0,
+      camTarget:  { ...DEFAULT_CAM },
+      camCurrent: { ...DEFAULT_CAM },
+      focusTargetVec:  new THREE.Vector3(0, 0, 0),
+      focusCurrentVec: new THREE.Vector3(0, 0, 0),
+      activeGalaxyIndex: -1,
+      parallaxTarget:  { x: 0, y: 0 },
+      parallaxCurrent: { x: 0, y: 0 },
+      pointerNdc: new THREE.Vector2(99, 99),
+      activePointers: new Map(),
+      isDragging: false,
+      pointerMoved: false,
+      pointerDownPos: { x: 0, y: 0 },
+      lastPointerPos: { x: 0, y: 0 },
+      pinchStartDist: 0,
+      pinchStartRadius: DEFAULT_CAM.radius,
+      autoDprScale: isMobile ? 0.85 : 1.0,
+      fpsFrames: 0,
+      fpsLastTime: performance.now(),
+      fpsValue: 60,
+      lowFpsStreak: 0,
+      highFpsStreak: 0
+    };
+
+    // =========================================================================
+    // 2. WEBGL RENDERER, SCENE, CAMERA & HARDWARE 3D NOISE TEXTURE
+    // =========================================================================
+    const container = document.getElementById('bg-canvas-container');
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        antialias: !isMobile,
+        alpha: false,
+        stencil: false,
+        powerPreference: 'high-performance'
+      });
+    } catch (err) {
+      document.getElementById('webgl-fallback').classList.remove('hidden');
+      throw err;
+    }
+
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    container.appendChild(renderer.domElement);
+
+    let lastNow = performance.now();
+    let contextLost = false;
+    renderer.domElement.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+      contextLost = true;
+    });
+    renderer.domElement.addEventListener('webglcontextrestored', () => {
+      contextLost = false;
+      lastNow = performance.now();
+      state.fpsLastTime = lastNow;
+      state.fpsFrames = 0;
+      state.lowFpsStreak = 0;
+      noiseTex.needsUpdate = true;
+    });
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x000000);
+
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 4500);
+
+    function fitCamera() {
+      const w = window.innerWidth, h = window.innerHeight;
+      camera.aspect = w / h;
+      camera.zoom = Math.min(1, camera.aspect / 0.9);
+      if (h > w) camera.setViewOffset(w, h, 0, h * 0.06, w, h);
+      else camera.clearViewOffset();
+      camera.updateProjectionMatrix();
+    }
+
+    function applyEffectiveDpr() {
+      const preset = QUALITY_PRESETS[state.quality] || QUALITY_PRESETS.balanced;
+      const dpr = Math.min(window.devicePixelRatio || 1, preset.dprCap) * state.autoDprScale;
+      renderer.setPixelRatio(Math.max(0.75, dpr));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+    fitCamera();
+    applyEffectiveDpr();
+
+    function createNoiseTexture() {
+      const size = 256;
+      const data = new Uint8Array(size * size * 4);
+      const rTex = createRNG(918273);
+      for (let i = 0; i < size * size; i++) {
+        data[i * 4] = Math.floor(rTex() * 256);
+        data[i * 4 + 2] = Math.floor(rTex() * 256);
+      }
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          const i = (y * size + x) * 4;
+          const ox = (x - 37 + size) % size;
+          const oy = (y - 17 + size) % size;
+          const j = (oy * size + ox) * 4;
+          data[i + 1] = data[j];
+          data[i + 3] = data[j + 2];
+        }
+      }
+      const tex = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.magFilter = THREE.LinearFilter;
+      tex.minFilter = THREE.LinearFilter;
+      tex.generateMipmaps = false;
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    const noiseTex = createNoiseTexture();
+
+    const GLSL_FAST_NOISE_3D = /* glsl */ `
+      uniform sampler2D uNoiseTex;
+      float iqNoise01(vec3 x) {
+        vec3 i = floor(x);
+        vec3 f = fract(x);
+        f = f * f * (3.0 - 2.0 * f);
+        vec2 uv = (i.xy + vec2(37.0, 17.0) * i.z) + f.xy;
+        vec2 rg = texture2D(uNoiseTex, (uv + 0.5) / 256.0).yx;
+        return mix(rg.x, rg.y, f.z);
+      }
+      float fbm(vec3 p, int octaves) {
+        float val = 0.0; float amp = 0.5;
+        for (int i = 0; i < 6; i++) {
+          if (i >= octaves) break;
+          val += amp * iqNoise01(p);
+          p = p * 2.04 + vec3(13.1, 7.3, 19.7);
+          amp *= 0.5;
+        }
+        return val;
+      }
+      float ridgedFbm(vec3 p, int octaves) {
+        float val = 0.0; float amp = 0.55; float weight = 1.0;
+        for (int i = 0; i < 5; i++) {
+          if (i >= octaves) break;
+          float n = 1.0 - abs(iqNoise01(p) * 2.0 - 1.0);
+          n *= n * weight;
+          weight = clamp(n * 1.6, 0.0, 1.0);
+          val += n * amp;
+          p = p * 2.12 + vec3(5.2, 11.4, 3.7);
+          amp *= 0.5;
+        }
+        return val;
+      }
+    `;
+
+    const solarSystemGroup = new THREE.Group();
+    scene.add(solarSystemGroup);
+
+    // =========================================================================
+    // 3. OPAQUE HDR BLACKBODY PHOTOSPHERE (UNTOUCHED)
+    // =========================================================================
+    const sunGeo = new THREE.SphereGeometry(SUN_RADIUS, isMobile ? 48 : 64, isMobile ? 48 : 64);
+    const sunMat = new THREE.ShaderMaterial({
+      uniforms: {
+        uTime: { value: 0 }, uHover: { value: 0 }, uPulse: { value: 0 },
+        uPulseWave: { value: 0 }, uOctaves: { value: 5 }, uNoiseTex: { value: noiseTex }
+      },
+      vertexShader: /* glsl */ `
+        varying vec3 vNormalDir; varying vec3 vWorldPos; varying vec3 vLocalDir;
+        void main() {
+          vLocalDir = normalize(position);
+          vec4 worldPos = modelMatrix * vec4(position, 1.0);
+          vWorldPos = worldPos.xyz;
+          vNormalDir = normalize(mat3(modelMatrix) * normal);
+          gl_Position = projectionMatrix * viewMatrix * worldPos;
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        uniform float uTime; uniform float uHover; uniform float uPulse;
+        uniform float uPulseWave; uniform int uOctaves;
+        varying vec3 vNormalDir; varying vec3 vWorldPos; varying vec3 vLocalDir;
+        ${GLSL_FAST_NOISE_3D}
+        vec3 blackbodySolar(float temp) {
+          vec3 darkSpot  = vec3(0.32, 0.04, 0.004);
+          vec3 deepAmber = vec3(1.15, 0.28, 0.02);
+          vec3 goldCore  = vec3(2.40, 1.05, 0.16);
+          vec3 whiteHot  = vec3(4.60, 3.65, 2.15);
+          vec3 col = mix(darkSpot, deepAmber, smoothstep(0.05, 0.36, temp));
+          col = mix(col, goldCore, smoothstep(0.34, 0.70, temp));
+          col = mix(col, whiteHot, smoothstep(0.68, 1.08, temp));
+          return col;
+        }
+        void main() {
+          vec3 N = normalize(vNormalDir);
+          vec3 V = normalize(cameraPosition - vWorldPos);
+          float mu = max(dot(N, V), 0.0);
+          float rot = uTime * 0.032;
+          float c = cos(rot), s = sin(rot);
+          vec3 p = vec3(vLocalDir.x * c - vLocalDir.z * s, vLocalDir.y, vLocalDir.x * s + vLocalDir.z * c);
+          vec3 q = vec3(
+            fbm(p * 2.6 + vec3(0.0, uTime * 0.09, uTime * 0.05), 3),
+            fbm(p * 2.6 + vec3(5.2, -uTime * 0.08, 1.3), 3),
+            fbm(p * 2.6 + vec3(2.1, 3.7, -uTime * 0.07), 3)
+          );
+          float clouds = fbm(p * 3.1 + q * 1.45 + vec3(0.0, uTime * 0.05, 0.0), uOctaves);
+          float filaments = ridgedFbm(p * 4.8 + q * 1.15 - vec3(uTime * 0.06, 0.0, uTime * 0.05), 4);
+          float granules = iqNoise01(p * 26.0 + vec3(uTime * 0.25, -uTime * 0.18, uTime * 0.2));
+          float spots = smoothstep(0.24, 0.50, clouds);
+          float temp = clouds * 0.62 + filaments * 0.42 + granules * 0.11;
+          temp = mix(temp * 0.45, temp * 1.12, spots);
+          float waveCoord = vLocalDir.y * 0.8 + vLocalDir.x * 0.45;
+          float waveBand = exp(-pow((waveCoord - (uPulseWave * 1.8 - 1.0)) * 3.6, 2.0));
+          float flareBoost = uPulse * (0.28 + 0.65 * waveBand) + uHover * 0.10;
+          temp += flareBoost;
+          float limbDark = mix(0.46, 1.0, pow(mu, 0.48));
+          vec3 col = blackbodySolar(temp) * limbDark;
+          float limbHeat = pow(1.0 - mu, 3.2) * (0.45 + 0.55 * filaments);
+          col += vec3(1.85, 0.55, 0.08) * limbHeat * (0.45 + flareBoost * 0.8);
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `
+    });
+    const sunMesh = new THREE.Mesh(sunGeo, sunMat);
+    solarSystemGroup.add(sunMesh);
+
+    const sunUniverseHitMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(SUN_RADIUS * 1.6, 16, 16),
+      new THREE.MeshBasicMaterial({ visible: false })
+    );
+    solarSystemGroup.add(sunUniverseHitMesh);
+
+    // =========================================================================
+    // 4. 3D RAYMARCHED BURNING CHROMOSPHERE & RAY-FREE CORONA (UNTOUCHED)
+    // =========================================================================
+    const flameGeo = new THREE.SphereGeometry(FLAME_RADIUS, isMobile ? 32 : 48, isMobile ? 32 : 48);
+    const flameMat = new THREE.ShaderMaterial({
+      uniforms: {
+        uTime: { value: 0 }, uHover: { value: 0 }, uPulse: { value: 0 },
+        uPulseWave: { value: 0 }, uSteps: { value: 11 }, uScale: { value: 1.0 }, uNoiseTex: { value: noiseTex }
+      },
+      transparent: true, depthWrite: false, side: THREE.BackSide, blending: THREE.AdditiveBlending,
+      vertexShader: `varying vec3 vWorldPos; void main() { vec4 wp = modelMatrix * vec4(position, 1.0); vWorldPos = wp.xyz; gl_Position = projectionMatrix * viewMatrix * wp; }`,
+      fragmentShader: /* glsl */ `
+        uniform float uTime; uniform float uHover; uniform float uPulse;
+        uniform float uPulseWave; uniform int uSteps; uniform float uScale;
+        varying vec3 vWorldPos;
+        ${GLSL_FAST_NOISE_3D}
+        float hash12(vec2 p) {
+          vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+          p3 += dot(p3, p3.yzx + 33.33);
+          return fract((p3.x + p3.y) * p3.z);
+        }
+        void main() {
+          float rInner = ${SUN_RADIUS.toFixed(2)} * uScale;
+          float rOuter = ${FLAME_RADIUS.toFixed(2)} * uScale;
+          vec3 ro = cameraPosition;
+          vec3 rd = normalize(vWorldPos - cameraPosition);
+          float b = dot(ro, rd);
+          float cOuter = dot(ro, ro) - rOuter * rOuter;
+          float hOuter = b * b - cOuter;
+          if (hOuter < 0.0) discard;
+          hOuter = sqrt(hOuter);
+          float tNear = max(0.0, -b - hOuter);
+          float tFar = -b + hOuter;
+          float cInner = dot(ro, ro) - rInner * rInner;
+          float hInner = b * b - cInner;
+          if (hInner > 0.0) {
+            float tHitSun = -b - sqrt(hInner);
+            if (tHitSun > 0.0) tFar = min(tFar, tHitSun);
+          }
+          if (tFar <= tNear) discard;
+          float dt = (tFar - tNear) / float(uSteps);
+          float jitter = hash12(gl_FragCoord.xy + fract(uTime) * 19.0);
+          float t = tNear + dt * jitter;
+          vec3 accum = vec3(0.0);
+          float flareAmp = 1.0 + uHover * 0.25 + uPulse * 0.85;
+          for (int i = 0; i < 14; i++) {
+            if (i >= uSteps) break;
+            vec3 pos = (ro + rd * t) / max(uScale, 0.001);
+            float dist = length(pos);
+            float alt = clamp((dist - ${SUN_RADIUS.toFixed(2)}) / ${(FLAME_RADIUS - SUN_RADIUS).toFixed(2)}, 0.0, 1.0);
+            if (alt < 1.0) {
+              vec3 dir = pos / max(dist, 0.001);
+              vec3 flow = dir * (2.9 + alt * 1.1) - dir * (uTime * 0.65);
+              float n1 = iqNoise01(flow * 1.6 + vec3(0.0, uTime * 0.22, 0.0));
+              float n2 = iqNoise01(flow * 3.5 - vec3(uTime * 0.35, 0.0, uTime * 0.25));
+              float wisp = n1 * 0.65 + n2 * 0.35;
+              float reach = (0.34 + 0.62 * wisp) * (1.0 + uPulse * 0.25);
+              float density = smoothstep(reach, 0.0, alt) * pow(1.0 - alt, 1.65) * smoothstep(0.28, 0.78, wisp);
+              vec3 flameCol = mix(vec3(2.8, 1.35, 0.28), vec3(1.15, 0.20, 0.015), smoothstep(0.0, 0.72, alt));
+              accum += flameCol * density * (dt / max(uScale, 0.001)) * 0.58;
+            }
+            t += dt;
+          }
+          accum *= flareAmp;
+          if (dot(accum, vec3(1.0)) < 0.002) discard;
+          gl_FragColor = vec4(accum, 1.0);
+        }
+      `
+    });
+    const flameMesh = new THREE.Mesh(flameGeo, flameMat);
+    solarSystemGroup.add(flameMesh);
+
+    const coronaGeo = new THREE.PlaneGeometry(32, 32);
+    const coronaMat = new THREE.ShaderMaterial({
+      uniforms: { uTime: { value: 0 }, uHover: { value: 0 }, uPulse: { value: 0 }, uNoiseTex: { value: noiseTex } },
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      vertexShader: `varying vec2 vUv; void main() { vUv = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      fragmentShader: /* glsl */ `
+        uniform float uTime; uniform float uHover; uniform float uPulse; varying vec2 vUv;
+        ${GLSL_FAST_NOISE_3D}
+        void main() {
+          float r = length(vUv);
+          if (r > 1.0) discard;
+          float innerGlow = exp(-r * r * 15.5) * 0.95;
+          float midGlow = exp(-r * 4.4) * 0.48;
+          float outerHaze = exp(-r * 2.3) * 0.14;
+          float neb1 = fbm(vec3(vUv * 2.4, uTime * 0.025), 3);
+          float neb2 = iqNoise01(vec3(vUv * 4.6 + vec2(3.1, -1.7), -uTime * 0.02));
+          float nebula = (neb1 * 0.65 + neb2 * 0.35) * exp(-r * 2.6) * 0.20;
+          float energy = (innerGlow + midGlow + outerHaze + nebula) * smoothstep(1.0, 0.58, r) * (1.0 + uHover * 0.18 + uPulse * 0.55);
+          vec3 col = mix(vec3(0.75, 0.20, 0.02), vec3(1.55, 0.72, 0.18), exp(-r * 3.8));
+          col = mix(col, vec3(2.4, 1.7, 0.95), exp(-r * r * 22.0));
+          float dither = (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
+          gl_FragColor = vec4(max(col * energy + dither, 0.0), 1.0);
+        }
+      `
+    });
+    const coronaMesh = new THREE.Mesh(coronaGeo, coronaMat);
+    coronaMesh.frustumCulled = false;
+    scene.add(coronaMesh);
+
+    const glareGeo = new THREE.PlaneGeometry(13.5, 13.5);
+    const glareMat = new THREE.ShaderMaterial({
+      uniforms: { uHover: { value: 0 }, uPulse: { value: 0 } },
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      vertexShader: `varying vec2 vUv; void main() { vUv = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      fragmentShader: `uniform float uHover; uniform float uPulse; varying vec2 vUv; void main() { float r = length(vUv); if (r > 1.0) discard; float veil = exp(-r * 5.2) * 0.16 * smoothstep(1.0, 0.45, r) * (1.0 + uHover * 0.25 + uPulse * 0.75); gl_FragColor = vec4(vec3(1.5, 0.85, 0.35) * veil, 1.0); }`
+    });
+    const glareMesh = new THREE.Mesh(glareGeo, glareMat);
+    solarSystemGroup.add(glareMesh);
+
+    // =========================================================================
+    // 5. 100% GPU-DRIVEN 360° ASTEROID RING & EMBERS (UNTOUCHED)
+    // =========================================================================
+    const beltGroup = new THREE.Group();
+    beltGroup.rotation.z = BELT_TILT_RAD;
+    beltGroup.rotation.x = THREE.MathUtils.degToRad(5.5);
+    solarSystemGroup.add(beltGroup);
+
+    function createFracturedRockGeometry(seed, detail) {
+      const geo = new THREE.IcosahedronGeometry(1.0, isMobile ? Math.max(1, detail - 1) : detail);
+      const pos = geo.attributes.position;
+      const rRock = createRNG(seed);
+      const ax = 0.74 + rRock() * 0.52, ay = 0.62 + rRock() * 0.46, az = 0.74 + rRock() * 0.52;
+      const f1 = 1.6 + rRock() * 1.1, f2 = 3.2 + rRock() * 1.8, p1 = rRock() * 10.0, p2 = rRock() * 10.0;
+      const planes = [];
+      for (let k = 0; k < 4; k++) {
+        planes.push({ n: new THREE.Vector3(rRock() * 2 - 1, rRock() * 2 - 1, rRock() * 2 - 1).normalize(), d: 0.68 + rRock() * 0.26 });
+      }
+      const v = new THREE.Vector3();
+      for (let i = 0; i < pos.count; i++) {
+        v.fromBufferAttribute(pos, i);
+        const dir = v.clone().normalize();
+        const ridge1 = 1.0 - Math.abs(Math.sin(dir.x * f1 + p1) * Math.cos(dir.y * f1 - p2) + Math.sin(dir.z * f1 + p2));
+        const ridge2 = 1.0 - Math.abs(Math.sin(dir.x * f2 - p2) * Math.sin(dir.z * f2 + p1));
+        let disp = 0.80 + ridge1 * 0.24 + ridge2 * 0.11;
+        for (let k = 0; k < planes.length; k++) {
+          const proj = dir.dot(planes[k].n);
+          if (proj > planes[k].d) disp -= (proj - planes[k].d) * 0.65;
+        }
+        pos.setXYZ(i, dir.x * ax * disp, dir.y * ay * disp, dir.z * az * disp);
+      }
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    const rockGeos = [
+      createFracturedRockGeometry(101, 3),
+      createFracturedRockGeometry(209, 3),
+      createFracturedRockGeometry(317, 2),
+      createFracturedRockGeometry(433, 2)
     ];
-    const missing=required.filter(marker=>!html.includes(marker));
-    if(missing.length)throw new Error("Homepage integrity markers missing: "+missing.join(", "));
-    document.open();document.write(html);document.close();
-  }catch(error){console.error("FUNDANICS loader:",error);fail(error&&error.message?error.message:"Unknown loading error.");}
-})();
-</script>
+
+    const asteroidMat = new THREE.ShaderMaterial({
+      extensions: { derivatives: true },
+      uniforms: { uTime: { value: 0 }, uHover: { value: 0 }, uPulse: { value: 0 }, uScale: { value: 1.0 }, uNoiseTex: { value: noiseTex } },
+      vertexShader: /* glsl */ `
+        attribute vec4 aOrbit; attribute vec4 aBobScale; attribute vec3 aRotInit; attribute vec3 aRotSpeed;
+        uniform float uTime;
+        varying vec3 vWorldPos; varying vec3 vWorldNormal; varying vec3 vLocalPos; varying float vSeed;
+        mat3 eulerMat(vec3 r) {
+          vec3 c = cos(r); vec3 s = sin(r);
+          return mat3(
+            c.y * c.z, c.z * s.x * s.y - c.x * s.z, c.x * c.z * s.y + s.x * s.z,
+            c.y * s.z, c.x * c.z + s.x * s.y * s.z, c.x * s.y * s.z - c.z * s.x,
+            -s.y,      c.y * s.x,                   c.x * c.y
+          );
+        }
+        void main() {
+          float angle = aOrbit.y + uTime * aOrbit.z;
+          float yOff = aOrbit.w + sin(uTime * aBobScale.y + aBobScale.z) * aBobScale.x;
+          vec3 orbitPos = vec3(cos(angle) * aOrbit.x, yOff, sin(angle) * aOrbit.x);
+          mat3 rotM = eulerMat(aRotInit + aRotSpeed * uTime);
+          vec4 wp = modelMatrix * vec4(rotM * (position * aBobScale.w) + orbitPos, 1.0);
+          vWorldPos = wp.xyz;
+          vWorldNormal = normalize(mat3(modelMatrix) * normalize(rotM * normal));
+          vLocalPos = position;
+          vSeed = aOrbit.y;
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        uniform float uHover; uniform float uPulse; uniform float uScale;
+        varying vec3 vWorldPos; varying vec3 vWorldNormal; varying vec3 vLocalPos; varying float vSeed;
+        ${GLSL_FAST_NOISE_3D}
+        void main() {
+          vec3 N = normalize(vWorldNormal);
+          vec3 V = normalize(cameraPosition - vWorldPos);
+          vec3 L = normalize(-vWorldPos);
+          vec3 sampleP = vLocalPos * 4.2 + vec3(vSeed * 3.7);
+          float bump = iqNoise01(sampleP) * 0.65 + iqNoise01(sampleP * 2.4 + vec3(2.3, 5.1, 1.7)) * 0.35;
+          vec3 dPosX = dFdx(vWorldPos), dPosY = dFdy(vWorldPos);
+          vec3 r1 = cross(dPosY, N), r2 = cross(N, dPosX);
+          float det = dot(dPosX, r1);
+          vec3 surfGrad = sign(det) * (dFdx(bump) * r1 + dFdy(bump) * r2);
+          vec3 Nb = normalize(N - surfGrad * clamp(0.28 / max(abs(det) * 18.0 + 0.001, 0.25), 0.0, 0.55));
+          float ndotl = max(dot(Nb, L), 0.0);
+          float cavityAO = smoothstep(0.18, 0.82, bump);
+          vec3 basalt = mix(vec3(0.028, 0.024, 0.022), vec3(0.085, 0.068, 0.056), cavityAO);
+          float distFromSun = length(vWorldPos) / max(uScale, 0.001);
+          float solarEnergy = (1.0 + uHover * 0.22 + uPulse * 0.85) / (0.14 * distFromSun * distFromSun * 0.14 + 0.45);
+          vec3 diffuse = basalt * vec3(2.8, 1.45, 0.55) * solarEnergy * ndotl;
+          vec3 H = normalize(L + V);
+          vec3 specular = vec3(1.8, 1.1, 0.55) * pow(max(dot(Nb, H), 0.0), 18.0) * 0.14 * ndotl * cavityAO * solarEnergy;
+          vec3 ambient = vec3(0.004, 0.0025, 0.0018) * (0.4 + 0.6 * cavityAO);
+          gl_FragColor = vec4(ambient + diffuse + specular, 1.0);
+        }
+      `
+    });
+
+    const BUCKET_COUNTS = [56, 112, 240, 360];
+    const instancedMeshes = [];
+    BUCKET_COUNTS.forEach((count, bucketIdx) => {
+      const geo = rockGeos[bucketIdx].clone();
+      const aOrbit = new Float32Array(count * 4), aBobScale = new Float32Array(count * 4);
+      const aRotInit = new Float32Array(count * 3), aRotSpeed = new Float32Array(count * 3);
+      for (let i = 0; i < count; i++) {
+        const tNorm = Math.pow(rand(), 0.85);
+        const radius = BELT_INNER_RADIUS + tNorm * (BELT_OUTER_RADIUS - BELT_INNER_RADIUS);
+        aOrbit.set([radius, rand() * Math.PI * 2.0, (0.28 / Math.pow(radius, 1.15)) * (0.85 + rand() * 0.3), (rand() + rand() - 1.0) * (0.42 + tNorm * 1.15)], i * 4);
+        const scale = bucketIdx === 0 ? 0.24 + Math.pow(rand(), 1.6) * 0.30 : bucketIdx === 1 ? 0.13 + Math.pow(rand(), 1.4) * 0.16 : bucketIdx === 2 ? 0.065 + rand() * 0.085 : 0.028 + rand() * 0.048;
+        aBobScale.set([0.04 + rand() * 0.12, 0.35 + rand() * 0.65, rand() * Math.PI * 2.0, scale], i * 4);
+        aRotInit.set([rand() * 6.283, rand() * 6.283, rand() * 6.283], i * 3);
+        const spinAmp = bucketIdx === 0 ? 0.22 : (bucketIdx === 3 ? 0.75 : 0.45);
+        aRotSpeed.set([(rand() - 0.5) * spinAmp, (rand() - 0.5) * spinAmp, (rand() - 0.5) * spinAmp], i * 3);
+      }
+      geo.setAttribute('aOrbit', new THREE.InstancedBufferAttribute(aOrbit, 4));
+      geo.setAttribute('aBobScale', new THREE.InstancedBufferAttribute(aBobScale, 4));
+      geo.setAttribute('aRotInit', new THREE.InstancedBufferAttribute(aRotInit, 3));
+      geo.setAttribute('aRotSpeed', new THREE.InstancedBufferAttribute(aRotSpeed, 3));
+      const mesh = new THREE.InstancedMesh(geo, asteroidMat, count);
+      mesh.userData.maxCount = count;
+      mesh.frustumCulled = false;
+      const ident = new THREE.Matrix4();
+      for (let i = 0; i < count; i++) mesh.setMatrixAt(i, ident);
+      mesh.instanceMatrix.needsUpdate = true;
+      beltGroup.add(mesh);
+      instancedMeshes.push(mesh);
+    });
+
+    const MAX_EMBERS = 160;
+    const emberGeo = new THREE.BufferGeometry();
+    const emberDirs = new Float32Array(MAX_EMBERS * 3), emberSeeds = new Float32Array(MAX_EMBERS * 3);
+    for (let i = 0; i < MAX_EMBERS; i++) {
+      const u = rand() * 2.0 - 1.0, th = rand() * 6.283, sq = Math.sqrt(1.0 - u * u);
+      emberDirs.set([sq * Math.cos(th), u, sq * Math.sin(th)], i * 3);
+      emberSeeds.set([rand(), 0.25 + rand() * 0.45, 1.4 + rand() * 2.6], i * 3);
+    }
+    emberGeo.setAttribute('position', new THREE.BufferAttribute(emberDirs, 3));
+    emberGeo.setAttribute('aSeed', new THREE.BufferAttribute(emberSeeds, 3));
+    const emberMat = new THREE.ShaderMaterial({
+      uniforms: { uTime: { value: 0 }, uPulse: { value: 0 } },
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      vertexShader: /* glsl */ `
+        attribute vec3 aSeed; uniform float uTime; uniform float uPulse; varying float vLife;
+        void main() {
+          float life = fract(aSeed.x + uTime * aSeed.y * (1.0 + uPulse * 0.6));
+          vLife = life;
+          vec3 pos = position * (${(SUN_RADIUS + 0.05).toFixed(2)} + pow(life, 0.85) * 1.65);
+          float c = cos(life * 0.65), s = sin(life * 0.65);
+          pos.xz = mat2(c, -s, s, c) * pos.xz;
+          vec4 mv = modelViewMatrix * vec4(pos, 1.0);
+          gl_Position = projectionMatrix * mv;
+          gl_PointSize = clamp(aSeed.z * (1.0 - life * 0.55) * (28.0 / max(-mv.z, 1.0)), 1.0, 7.0);
+        }
+      `,
+      fragmentShader: `varying float vLife; void main() { float d = length(gl_PointCoord - 0.5) * 2.0; if (d > 1.0) discard; float a = exp(-d * d * 4.5) * sin(vLife * 3.14159) * 0.72; gl_FragColor = vec4(mix(vec3(2.4, 1.4, 0.45), vec3(1.2, 0.3, 0.04), vLife) * a, 1.0); }`
+    });
+    const emberPoints = new THREE.Points(emberGeo, emberMat);
+    emberPoints.frustumCulled = false;
+    solarSystemGroup.add(emberPoints);
+
+    const MAX_MOTES = 340;
+    const moteGeo = new THREE.BufferGeometry();
+    const moteOrbits = new Float32Array(MAX_MOTES * 3), moteExtras = new Float32Array(MAX_MOTES * 3);
+    for (let i = 0; i < MAX_MOTES; i++) {
+      const r = BELT_INNER_RADIUS - 0.3 + rand() * (BELT_OUTER_RADIUS - BELT_INNER_RADIUS + 1.2);
+      moteOrbits.set([r, rand() * 6.283, (rand() - 0.5) * 1.8], i * 3);
+      moteExtras.set([0.22 / Math.pow(r, 1.12), 1.1 + rand() * 2.0, rand() * 6.283], i * 3);
+    }
+    moteGeo.setAttribute('position', new THREE.BufferAttribute(moteOrbits, 3));
+    moteGeo.setAttribute('aExtra', new THREE.BufferAttribute(moteExtras, 3));
+    const moteMat = new THREE.ShaderMaterial({
+      uniforms: { uTime: { value: 0 }, uPulse: { value: 0 } },
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      vertexShader: /* glsl */ `
+        attribute vec3 aExtra; uniform float uTime; uniform float uPulse; varying float vBright;
+        void main() {
+          float angle = position.y + uTime * aExtra.x;
+          vec3 pos = vec3(cos(angle) * position.x, position.z + sin(uTime * 0.4 + aExtra.z) * 0.15, sin(angle) * position.x);
+          vec4 mv = modelViewMatrix * vec4(pos, 1.0);
+          gl_Position = projectionMatrix * mv;
+          vBright = (0.35 + 0.35 * sin(uTime * 1.3 + aExtra.z)) * (1.0 + uPulse * 0.6);
+          gl_PointSize = clamp(aExtra.y * (24.0 / max(-mv.z, 1.0)), 1.0, 4.5);
+        }
+      `,
+      fragmentShader: `varying float vBright; void main() { float d = length(gl_PointCoord - 0.5) * 2.0; if (d > 1.0) discard; gl_FragColor = vec4(vec3(1.4, 0.72, 0.25) * exp(-d * d * 5.0) * vBright * 0.48, 1.0); }`
+    });
+    const motePoints = new THREE.Points(moteGeo, moteMat);
+    motePoints.frustumCulled = false;
+    beltGroup.add(motePoints);
+
+    // =========================================================================
+    // 6. TWINKLING STARFIELD ON PURE BLACK SPACE
+    // =========================================================================
+    const MAX_STARS = 1800;
+    const starGeo = new THREE.BufferGeometry();
+    const starPos = new Float32Array(MAX_STARS * 3), starCol = new Float32Array(MAX_STARS * 3);
+    const starSize = new Float32Array(MAX_STARS), starTwinkle = new Float32Array(MAX_STARS * 3);
+    const starRand = createRNG(65432);
+    const starPalette = ['#fff5e4', '#ffd9a8', '#dbeafe', '#fef3c7', '#f8fafc'].map((c) => new THREE.Color(c));
+    for (let i = 0; i < MAX_STARS; i++) {
+      const dist = 1950 + starRand() * 1450, u = starRand() * 2.0 - 1.0, th = starRand() * 6.283, sq = Math.sqrt(1.0 - u * u);
+      starPos.set([dist * sq * Math.cos(th), dist * u, dist * sq * Math.sin(th)], i * 3);
+      const c = starPalette[Math.floor(starRand() * starPalette.length)];
+      const lum = 0.28 + Math.pow(starRand(), 2.2) * 0.82;
+      starCol.set([c.r * lum, c.g * lum, c.b * lum], i * 3);
+      starSize[i] = 0.9 + Math.pow(starRand(), 2.8) * 2.5;
+      if (starRand() < 0.28) starTwinkle.set([1.4 + starRand() * 3.4, starRand() * 6.283, 0.35 + starRand() * 0.55], i * 3);
+    }
+    starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+    starGeo.setAttribute('color', new THREE.BufferAttribute(starCol, 3));
+    starGeo.setAttribute('aSize', new THREE.BufferAttribute(starSize, 1));
+    starGeo.setAttribute('aTwinkle', new THREE.BufferAttribute(starTwinkle, 3));
+    const starMat = new THREE.ShaderMaterial({
+      uniforms: { uTime: { value: 0 } },
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      vertexShader: /* glsl */ `
+        attribute vec3 color; attribute float aSize; attribute vec3 aTwinkle; uniform float uTime; varying vec3 vCol;
+        void main() {
+          float tw = 1.0, sizeBoost = 1.0;
+          if (aTwinkle.x > 0.0) {
+            float sharp = pow(0.5 + 0.5 * sin(uTime * aTwinkle.x + aTwinkle.y), 2.2);
+            tw = mix(1.0 - aTwinkle.z, 1.0 + aTwinkle.z * 0.55, sharp);
+            sizeBoost = mix(0.88, 1.24, sharp);
+          }
+          vCol = color * tw;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          gl_PointSize = clamp(aSize * sizeBoost, 1.0, 4.2);
+        }
+      `,
+      fragmentShader: `varying vec3 vCol; void main() { float d = length(gl_PointCoord - 0.5) * 2.0; if (d > 1.0) discard; gl_FragColor = vec4(vCol * exp(-d * d * 7.5), 1.0); }`
+    });
+    const starPoints = new THREE.Points(starGeo, starMat);
+    starPoints.frustumCulled = false;
+    scene.add(starPoints);
+
+    // =========================================================================
+    // 7. TEN GALAXIES — AUTHENTIC FUNDANICS RESEARCH SECTORS
+    // =========================================================================
+    const HYPOTHESIS_GALAXIES = [
+      {
+        id: 1, slug: 'solar-core', code: 'HUB · 01',
+        title: 'Solar System Core', domain: 'Central Observatory · Home Sector',
+        status: 'Reference Hub', structure: '4-Arm Golden Spiral',
+        summary: 'The central FUNDANICS reference sector. Returns the viewpoint to the solar photosphere and asteroid ring; serves as an orientation hub rather than a research claim.',
+        notes: 'Surrounding galaxies map directly to published manuscripts, active investigations, and preliminary scaffolds.',
+        center: [-220, 48, -175], radius: 175, arms: 4, twist: 0.036, tilt: [0.22, 0.0, -0.14],
+        coreColor: '#fff2d6', innerColor: '#f7b267', outerColor: '#8cb8ff', dustColor: '#c96534', isHome: true
+      },
+      {
+        id: 2, slug: 'fadh', code: 'FND-2026-002',
+        title: 'FADH — FUNDANICS Atomic Decoupling Hypothesis', domain: 'FND-2026-002 · Physics & Materials Science',
+        status: 'Tier 3 · Unverified Extension', structure: '2-Arm Grand Design',
+        summary: 'A theoretical manuscript on whether time-periodic driving can temporarily modify effective interactions in atomic systems. The Floquet baseline is established; the proposed extension remains unverified.',
+        notes: 'Established Floquet results are distinguished from the unverified FADH extension. The current research record does not report an original experiment.',
+        recordUrl: './hypothesis/fadh/', recordLabel: 'Open FADH Paper Page', pdfUrl: './hypothesis/fadh/paper/FUNDANICS_FADH.pdf',
+        center: [340, 95, -180], radius: 210, arms: 2, twist: 0.030, tilt: [0.58, 0.3, 0.35],
+        coreColor: '#eef6ff', innerColor: '#7cc4ff', outerColor: '#4e6bff', dustColor: '#8b5cf6'
+      },
+      {
+        id: 3, slug: 'fame', code: 'FND-2026-001',
+        title: 'FAME', domain: 'FND-2026-001 · Interdisciplinary Research',
+        status: 'Scaffold · v0.1', structure: '3-Arm Rose Spiral',
+        summary: 'A theoretical concept in the FUNDANICS portfolio; its definitions and formulation remain to be documented.',
+        notes: 'The current record does not yet establish formal definitions, equations, or scope. Inclusion in the archive does not imply experimental validation.',
+        recordUrl: './hypothesis/fame/', recordLabel: 'Open FAME Record',
+        center: [-390, 140, -140], radius: 195, arms: 3, twist: 0.034, tilt: [-0.46, 0.2, 0.42],
+        coreColor: '#fff0f6', innerColor: '#f472b6', outerColor: '#a855f7', dustColor: '#ec4899'
+      },
+      {
+        id: 4, slug: 'sdsf', code: 'FND-2026-003',
+        title: 'SDSF', domain: 'FND-2026-003 · Interdisciplinary & Mathematics',
+        status: 'Exploratory · v0.1', structure: '4-Arm Amber Vortex',
+        summary: 'An exploratory numerical relationship recorded as R ≈ 389.17 × Dstar.',
+        notes: 'Variable definitions, dimensional units, source data, uncertainty, and derivation remain to be documented. This is not an established physical law.',
+        recordUrl: './hypothesis/sdsf/', recordLabel: 'Open SDSF Record',
+        center: [280, -135, 290], radius: 205, arms: 4, twist: 0.032, tilt: [0.35, -0.4, -0.52],
+        coreColor: '#fff7e0', innerColor: '#fb923c', outerColor: '#f43f5e', dustColor: '#b45309'
+      },
+      {
+        id: 5, slug: 'time-as-friction', code: 'FND-2026-004',
+        title: 'Time as Friction', domain: 'FND-2026-004 · Physics & Mechanical Engineering',
+        status: 'Scaffold · v0.1', structure: '3-Arm Cyan Spiral',
+        summary: 'A preliminary investigation into the relationship between time and friction.',
+        notes: 'Operational definitions, a mathematical model, boundary assumptions, and falsifiability tests remain to be specified.',
+        recordUrl: './hypothesis/time-as-friction/', recordLabel: 'Open Time as Friction',
+        center: [-320, -120, 310], radius: 185, arms: 3, twist: 0.038, tilt: [-0.62, 0.1, -0.28],
+        coreColor: '#ecfeff', innerColor: '#22d3ee', outerColor: '#3b82f6', dustColor: '#0ea5e9'
+      },
+      {
+        id: 6, slug: 'liquid-memory', code: 'FND-2026-005',
+        title: 'Liquid Memory', domain: 'FND-2026-005 · Physics, Chemistry & Materials',
+        status: 'Scaffold · v0.1', structure: '5-Arm Emerald Spiral',
+        summary: 'A preliminary investigation into information retention in liquid systems.',
+        notes: 'A retention mechanism or measured effect is not established in the current record. The proposal requires measurable observables, controls, and test criteria.',
+        recordUrl: './hypothesis/liquid-memory/', recordLabel: 'Open Liquid Memory',
+        center: [50, 230, -470], radius: 220, arms: 5, twist: 0.028, tilt: [0.74, 0.15, 0.18],
+        coreColor: '#f0fdf4', innerColor: '#34d399', outerColor: '#38bdf8', dustColor: '#10b981'
+      },
+      {
+        id: 7, slug: 'spherical-field-propulsion', code: 'FND-2026-006',
+        title: 'Alternating Spherical Field Propulsion and Levitation Vehicle', domain: 'FND-2026-006 · Aerospace Engineering & Physics',
+        status: 'Under Investigation · v0.1', structure: '2-Arm Crimson Spiral',
+        summary: 'Investigates whether alternating field configurations can generate propulsion or levitation, beginning with momentum-conservation constraints for a two-sphere-plus-platform concept.',
+        notes: 'No propulsion or levitation mechanism is established. Any concrete model must satisfy momentum conservation and realistic force-scale constraints.',
+        recordUrl: './hypothesis/spherical-field-propulsion/', recordLabel: 'Open Propulsion Record',
+        center: [-460, 15, -450], radius: 190, arms: 2, twist: 0.035, tilt: [0.30, 0.5, -0.64],
+        coreColor: '#fff1f2', innerColor: '#fb7185', outerColor: '#f59e0b', dustColor: '#e11d48'
+      },
+      {
+        id: 8, slug: 'floquet-bic', code: 'INV · 001',
+        title: 'Multicolour Floquet Control of Residual Width in Interference-Protected BICs', domain: 'Phase II · Quantum & Floquet Systems',
+        status: 'Active Programme · Phase II', structure: '4-Arm Indigo Spiral',
+        summary: 'Phase II investigates whether multicolour Floquet driving can suppress residual pole width in interference-protected bound states in the continuum (BICs).',
+        notes: 'Immediate milestone: secure complete ⁶Li coupled-channel inputs and reproduce the single-tone BIC baseline prior to optimisation.',
+        recordUrl: './investigations/', recordLabel: 'Open Investigations Page',
+        center: [510, -25, 40], radius: 215, arms: 4, twist: 0.031, tilt: [-0.42, -0.35, 0.55],
+        coreColor: '#eef2ff', innerColor: '#818cf8', outerColor: '#c084fc', dustColor: '#6366f1'
+      },
+      {
+        id: 9, slug: 'reserved-09', code: 'SECTOR · 09',
+        title: 'Reserved Research Sector 09', domain: 'Unassigned · Future Record',
+        status: 'Unassigned', structure: '3-Arm Gold-Teal Spiral',
+        summary: 'Reserved for an upcoming FUNDANICS investigation. No hypothesis is currently assigned to this sector.',
+        notes: 'Intentionally empty until a formal record passes initial framing.',
+        isReserved: true,
+        center: [-40, -240, -340], radius: 180, arms: 3, twist: 0.036, tilt: [0.52, -0.2, 0.25],
+        coreColor: '#fefce8', innerColor: '#facc15', outerColor: '#2dd4bf', dustColor: '#d97706'
+      },
+      {
+        id: 10, slug: 'reserved-10', code: 'SECTOR · 10',
+        title: 'Reserved Research Sector 10', domain: 'Unassigned · Future Record',
+        status: 'Unassigned', structure: '4-Arm Violet-Gold Spiral',
+        summary: 'Reserved for an upcoming FUNDANICS investigation. No hypothesis is currently assigned to this sector.',
+        notes: 'Intentionally empty until a formal record passes initial framing.',
+        isReserved: true,
+        center: [60, 165, 490], radius: 225, arms: 4, twist: 0.029, tilt: [-0.36, 0.42, -0.38],
+        coreColor: '#faf5ff', innerColor: '#d8b4fe', outerColor: '#fbbf24', dustColor: '#9333ea'
+      }
+    ];
+
+    const universeGroup = new THREE.Group();
+    universeGroup.visible = false;
+    scene.add(universeGroup);
+
+    const STARS_PER_GALAXY = 2600;
+    const MAX_UNIVERSE_STARS = HYPOTHESIS_GALAXIES.length * STARS_PER_GALAXY;
+    const uniPositions = new Float32Array(MAX_UNIVERSE_STARS * 3);
+    const uniColors = new Float32Array(MAX_UNIVERSE_STARS * 3);
+    const uniSizes = new Float32Array(MAX_UNIVERSE_STARS);
+    const uniPhases = new Float32Array(MAX_UNIVERSE_STARS);
+
+    const galRand = createRNG(88421);
+    const tmpCol = new THREE.Color(), tmpVec = new THREE.Vector3(), tmpEuler = new THREE.Euler();
+    const galaxyCoreMeshes = [], galaxyHitSpheres = [], galaxyLabelEls = [];
+    const labelsLayerEl = document.getElementById('galaxy-labels-layer');
+
+    const galCoreGeo = new THREE.PlaneGeometry(1.0, 1.0);
+    const galCoreVert = `varying vec2 vUv; void main() { vUv = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+    const galCoreFrag = `uniform float uFade; uniform vec3 uCoreCol; uniform vec3 uHaloCol; varying vec2 vUv; void main() { float r = length(vUv); if (r > 1.0) discard; float core = exp(-r * r * 14.0) * 0.72 + exp(-r * 3.1) * 0.28; vec3 col = mix(uHaloCol, uCoreCol, exp(-r * 4.8)); gl_FragColor = vec4(col * core * uFade * smoothstep(1.0, 0.42, r), 1.0); }`;
+    const hitSphereGeo = new THREE.SphereGeometry(1.0, 12, 12);
+    const hitSphereMat = new THREE.MeshBasicMaterial({ visible: false });
+
+    HYPOTHESIS_GALAXIES.forEach((g, gIdx) => {
+      g.centerVec = new THREE.Vector3(...g.center);
+      tmpEuler.set(g.tilt[0], g.tilt[1], g.tilt[2]);
+      const cCore = new THREE.Color(g.coreColor), cInner = new THREE.Color(g.innerColor);
+      const cOuter = new THREE.Color(g.outerColor), cDust = new THREE.Color(g.dustColor);
+      const baseOffset = gIdx * STARS_PER_GALAXY;
+
+      for (let i = 0; i < STARS_PER_GALAXY; i++) {
+        const idx = baseOffset + i;
+        const isBulge = i < STARS_PER_GALAXY * 0.20;
+        let x, y, z, distNorm;
+        if (isBulge) {
+          const r = Math.pow(galRand(), 2.2) * (g.radius * 0.22);
+          const th = galRand() * 6.283, ph = Math.acos(2.0 * galRand() - 1.0);
+          x = r * Math.sin(ph) * Math.cos(th); y = r * Math.cos(ph) * 0.40; z = r * Math.sin(ph) * Math.sin(th);
+          distNorm = r / g.radius;
+        } else {
+          const arm = i % g.arms;
+          const r = 9.0 + Math.pow(galRand(), 0.78) * (g.radius - 9.0);
+          distNorm = r / g.radius;
+          const angle = (arm / g.arms) * 6.283 + r * g.twist + (galRand() + galRand() + galRand() - 1.5) * (0.28 + distNorm * 0.48);
+          x = Math.cos(angle) * r;
+          y = (galRand() + galRand() - 1.0) * ((1.0 - distNorm * 0.65) * (g.radius * 0.042) + 1.2);
+          z = Math.sin(angle) * r;
+        }
+        tmpVec.set(x, y, z).applyEuler(tmpEuler).add(g.centerVec);
+        uniPositions.set([tmpVec.x, tmpVec.y, tmpVec.z], idx * 3);
+        if (distNorm < 0.24) tmpCol.copy(cCore).lerp(cInner, distNorm / 0.24);
+        else {
+          tmpCol.copy(cInner).lerp(cOuter, Math.min((distNorm - 0.24) / 0.70, 1.0));
+          if (galRand() < 0.22) tmpCol.lerp(cDust, 0.55);
+        }
+        const lum = (isBulge ? 0.68 : 0.34) + Math.pow(galRand(), 2.3) * 0.96;
+        uniColors.set([tmpCol.r * lum, tmpCol.g * lum, tmpCol.b * lum], idx * 3);
+        uniSizes[idx] = isBulge ? (1.4 + galRand() * 2.5) : (1.0 + Math.pow(galRand(), 1.9) * 2.9);
+        uniPhases[idx] = galRand() * 6.283;
+      }
+
+      const coreMat = new THREE.ShaderMaterial({
+        uniforms: { uFade: { value: 0 }, uCoreCol: { value: cCore }, uHaloCol: { value: cInner } },
+        transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+        vertexShader: galCoreVert, fragmentShader: galCoreFrag
+      });
+      const coreMesh = new THREE.Mesh(galCoreGeo, coreMat);
+      coreMesh.position.copy(g.centerVec);
+      coreMesh.scale.setScalar(g.radius * 0.92);
+      universeGroup.add(coreMesh);
+      galaxyCoreMeshes.push(coreMesh);
+
+      const hitMesh = new THREE.Mesh(hitSphereGeo, hitSphereMat);
+      hitMesh.position.copy(g.centerVec);
+      hitMesh.scale.setScalar(g.radius * 0.68);
+      hitMesh.userData.galaxyIndex = gIdx;
+      universeGroup.add(hitMesh);
+      galaxyHitSpheres.push(hitMesh);
+
+      const labelBtn = document.createElement('button');
+      labelBtn.type = 'button';
+      labelBtn.className = 'galaxy-label';
+      labelBtn.dataset.vis = '0';
+      labelBtn.innerHTML = `<span class="galaxy-index">${String(g.id).padStart(2, '0')}</span><span class="label-title">${g.title}</span>`;
+      labelBtn.addEventListener('click', (ev) => { ev.stopPropagation(); openHypothesis(gIdx); });
+      labelsLayerEl.appendChild(labelBtn);
+      galaxyLabelEls.push(labelBtn);
+    });
+
+    const universeGeo = new THREE.BufferGeometry();
+    universeGeo.setAttribute('position', new THREE.BufferAttribute(uniPositions, 3));
+    universeGeo.setAttribute('color', new THREE.BufferAttribute(uniColors, 3));
+    universeGeo.setAttribute('aSize', new THREE.BufferAttribute(uniSizes, 1));
+    universeGeo.setAttribute('aPhase', new THREE.BufferAttribute(uniPhases, 1));
+
+    const universeMat = new THREE.ShaderMaterial({
+      uniforms: { uTime: { value: 0 }, uFade: { value: 0 }, uPixelRatio: { value: renderer.getPixelRatio() } },
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      vertexShader: /* glsl */ `
+        attribute vec3 color; attribute float aSize; attribute float aPhase;
+        uniform float uTime; uniform float uFade; uniform float uPixelRatio; varying vec3 vCol;
+        void main() {
+          vCol = color * (0.85 + 0.15 * sin(uTime * 0.9 + aPhase)) * uFade;
+          vec4 mv = modelViewMatrix * vec4(position, 1.0);
+          gl_Position = projectionMatrix * mv;
+          gl_PointSize = clamp(aSize * uPixelRatio * (460.0 / max(-mv.z, 25.0)), 1.0, 6.5);
+        }
+      `,
+      fragmentShader: `varying vec3 vCol; void main() { float d = length(gl_PointCoord - 0.5) * 2.0; if (d > 1.0) discard; gl_FragColor = vec4(vCol * exp(-d * d * 5.2), 1.0); }`
+    });
+    const universePoints = new THREE.Points(universeGeo, universeMat);
+    universePoints.frustumCulled = false;
+    universeGroup.add(universePoints);
+
+    // =========================================================================
+    // 8. INTERACTIVE DYNAMIC MENU (SEPARATE PAGES + LIVE PREVIEW)
+    // =========================================================================
+    const SITE_PAGES = [
+      {
+        key: 'research',
+        num: '01',
+        title: 'Research Archive',
+        route: './research/',
+        kicker: 'Catalogue · FND-2026-001 — 006',
+        heading: 'Versioned Hypotheses & Scaffolds',
+        desc: 'The complete registry of FUNDANICS theoretical records. Each entry distinguishes established literature from unverified extensions and is maintained on its own dedicated page.',
+        ctaLabel: 'Open Research Archive Page',
+        type: 'hypotheses'
+      },
+      {
+        key: 'investigations',
+        num: '02',
+        title: 'Investigations',
+        route: './investigations/',
+        kicker: 'Active Programme · Phase II',
+        heading: 'Ongoing Analytical & Numerical Work',
+        desc: 'Follow active investigations in real time, including Phase II multicolour Floquet control of interference-protected bound states in the continuum (⁶Li coupled-channel baseline).',
+        ctaLabel: 'Open Investigations Page',
+        items: [
+          { code: 'INV / 001', name: 'Multicolour Floquet Control of Residual Width in BICs', url: './investigations/', galaxyIndex: 7 },
+          { code: 'FND-2026-006', name: 'Alternating Spherical Field Propulsion — Conservation Audit', url: './hypothesis/spherical-field-propulsion/', galaxyIndex: 6 }
+        ]
+      },
+      {
+        key: 'publications',
+        num: '03',
+        title: 'Publications',
+        route: './publications/',
+        kicker: 'Formal Manuscripts & Citations',
+        heading: 'Published Papers & Archival PDFs',
+        desc: 'Downloadable manuscripts, formal derivations, and structured citation metadata (CITATION.cff) preserved separately from early research scaffolds.',
+        ctaLabel: 'Open Publications Page',
+        items: [
+          { code: 'PDF · FND-2026-002', name: 'FUNDANICS Atomic Decoupling Hypothesis (FADH)', url: './hypothesis/fadh/paper/FUNDANICS_FADH.pdf', external: true, galaxyIndex: 1 },          { code: 'READER · FND-2026-002', name: 'FADH Structured Web Manuscript', url: './hypothesis/fadh/', galaxyIndex: 1 }
+        ]
+      },
+      {
+        key: 'domains',
+        num: '04',
+        title: 'Scientific Domains',
+        route: './domains/',
+        kicker: 'Ten Disciplines · Cross-Referenced',
+        heading: 'Explore by Discipline',
+        desc: 'Ten independent domain pages organizing formalisms, apparatus notes, and cross-disciplinary links across physics, engineering, chemistry, mathematics, biology, and computation.',
+        ctaLabel: 'Open Domains Index',
+        type: 'domains',
+        domains: [
+          { code: '01', name: 'Physics', url: './domains/physics/' },
+          { code: '02', name: 'Aerospace Engineering', url: './domains/aerospace-engineering/' },
+          { code: '03', name: 'Materials Science', url: './domains/materials-science/' },
+          { code: '04', name: 'Energy Systems', url: './domains/energy-systems/' },
+          { code: '05', name: 'Chemistry', url: './domains/chemistry/' },
+          { code: '06', name: 'Interdisciplinary', url: './domains/interdisciplinary-research/' },
+          { code: '07', name: 'Mathematics', url: './domains/mathematics/' },
+          { code: '08', name: 'Mechanical Engineering', url: './domains/mechanical-engineering/' },
+          { code: '09', name: 'Biology', url: './domains/biology/' },
+          { code: '10', name: 'Artificial Intelligence', url: './domains/artificial-intelligence/' }
+        ]
+      },
+      {
+        key: 'laboratory',
+        num: '05',
+        title: 'Laboratory',
+        route: './laboratory/',
+        kicker: 'Computational Workbench',
+        heading: 'Numerical Experiments & Reproducibility',
+        desc: 'Dedicated laboratory page for solver diagnostics, parameter sweeps, limiting-case verification, and versioned computational inputs.',
+        ctaLabel: 'Open Laboratory Page',
+        items: [
+          { code: 'LAB · A', name: 'Numerical Experiments & Baseline Solvers', url: './laboratory/' },
+          { code: 'LAB · B', name: 'Model Diagnostics & Conservation Checks', url: './laboratory/' }
+        ]
+      },
+      {
+        key: 'about',
+        num: '06',
+        title: 'About & Method',
+        route: './about/',
+        kicker: 'Epistemic Standard · Tiers 1–4',
+        heading: 'Open to Falsification',
+        desc: 'FUNDANICS separates established physics (Tier 1) and reproduced baselines (Tier 2) from unverified extensions (Tier 3) and experimental confirmation (Tier 4).',
+        ctaLabel: 'Read About & Methodology',
+        items: [
+          { code: 'TIER 1–2', name: 'Established Literature & Reproduced Mathematical Baselines', url: './about/' },
+          { code: 'TIER 3–4', name: 'Unverified Extensions & Independent Experimental Verification', url: './about/' }
+        ]
+      },
+      {
+        key: 'contact',
+        num: '07',
+        title: 'Correspondence',
+        route: './contact/',
+        kicker: 'Peer Scrutiny & Dialogue',
+        heading: 'Direct Scientific Correspondence',
+        desc: 'For counterexamples, dimensional audits, coupled-channel data sharing, or formal correspondence regarding any published record.',
+        ctaLabel: 'Open Correspondence Page',
+        items: [
+          { code: 'DIALOGUE', name: 'Submit Technical Review or Inquiry', url: './contact/' }
+        ]
+      }
+    ];
+
+    const menuEl = document.getElementById('dynamic-menu');
+    const menuPageListEl = document.getElementById('menu-page-list');
+    const menuPreviewColEl = document.getElementById('menu-preview-col');
+    const menuSearchEl = document.getElementById('menu-search-input');
+    const openMenuBtn = document.getElementById('btn-open-menu');
+
+    function renderMenuList() {
+      menuPageListEl.innerHTML = SITE_PAGES.map((p) => `
+        <li class="page-item">
+          <button type="button" class="page-link-row ${p.key === state.activeMenuPageKey ? 'active' : ''}" data-page-key="${p.key}">
+            <span class="page-link-left">
+              <span class="page-num">${p.num}</span>
+              <span class="page-title">${p.title}</span>
+            </span>
+            <span class="page-route">${p.route.replace('./', '/')}</span>
+          </button>
+        </li>
+      `).join('');
+
+      menuPageListEl.querySelectorAll('.page-link-row').forEach((btn) => {
+        btn.addEventListener('mouseenter', () => {
+          if (!menuSearchEl.value.trim()) selectMenuPage(btn.dataset.pageKey);
+        });
+        btn.addEventListener('focus', () => {
+          if (!menuSearchEl.value.trim()) selectMenuPage(btn.dataset.pageKey);
+        });
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.pageKey;
+          if (state.activeMenuPageKey === key && !isMobile) {
+            const target = SITE_PAGES.find((p) => p.key === key);
+            if (target) window.location.href = target.route;
+          } else {
+            menuSearchEl.value = '';
+            selectMenuPage(key);
+          }
+        });
+      });
+    }
+
+    function selectMenuPage(key) {
+      state.activeMenuPageKey = key;
+      menuPageListEl.querySelectorAll('.page-link-row').forEach((b) => {
+        b.classList.toggle('active', b.dataset.pageKey === key);
+      });
+      renderMenuPreview(key);
+    }
+
+    function renderMenuPreview(key) {
+      const page = SITE_PAGES.find((p) => p.key === key) || SITE_PAGES[0];
+      let subHtml = '';
+
+      if (page.type === 'hypotheses') {
+        const hyps = HYPOTHESIS_GALAXIES.filter((g) => g.recordUrl);
+        subHtml = `<div class="sublink-list">${hyps.map((g) => `
+          <div class="sublink-row">
+            <a href="${g.recordUrl}" class="sublink-main">
+              <span class="sublink-code">${g.code} · ${g.status}</span>
+              <span class="sublink-name">${g.title}</span>
+            </a>
+            <div class="sublink-actions">
+              <button type="button" data-menu-fly="${g.id - 1}" title="Locate in 3D Galaxy">Galaxy ${String(g.id).padStart(2, '0')}</button>
+              <a href="${g.recordUrl}">Open →</a>
+            </div>
+          </div>
+        `).join('')}</div>`;
+      } else if (page.type === 'domains') {
+        subHtml = `<div class="domain-inline-grid">${page.domains.map((d) => `
+          <a href="${d.url}">${d.name}<span>${d.code}</span></a>
+        `).join('')}</div>`;
+      } else if (page.items) {
+        subHtml = `<div class="sublink-list">${page.items.map((it) => `
+          <div class="sublink-row">
+            <a href="${it.url}" ${it.external ? 'target="_blank" rel="noopener noreferrer"' : ''} class="sublink-main">
+              <span class="sublink-code">${it.code}</span>
+              <span class="sublink-name">${it.name}</span>
+            </a>
+            <div class="sublink-actions">
+              ${typeof it.galaxyIndex === 'number' ? `<button type="button" data-menu-fly="${it.galaxyIndex}">Galaxy ${String(it.galaxyIndex + 1).padStart(2, '0')}</button>` : ''}
+              <a href="${it.url}" ${it.external ? 'target="_blank" rel="noopener noreferrer"' : ''}>${it.external ? 'PDF ↗' : 'Open →'}</a>
+            </div>
+          </div>
+        `).join('')}</div>`;
+      }
+
+      menuPreviewColEl.innerHTML = `
+        <div class="preview-stage">
+          <div class="preview-kicker">${page.kicker}</div>
+          <h2 class="preview-heading">${page.heading}</h2>
+          <p class="preview-desc">${page.desc}</p>
+          <a class="preview-primary-link" href="${page.route}">
+            <span>${page.ctaLabel}</span>
+            <span>→</span>
+          </a>
+          ${subHtml}
+        </div>
+      `;
+
+      menuPreviewColEl.querySelectorAll('[data-menu-fly]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.menuFly);
+          closeMenu();
+          openHypothesis(idx);
+        });
+      });
+    }
+
+    function renderMenuSearch(query) {
+      const q = query.trim().toLowerCase();
+      if (!q) {
+        renderMenuPreview(state.activeMenuPageKey);
+        return;
+      }
+
+      const matches = [];
+      HYPOTHESIS_GALAXIES.forEach((g, idx) => {
+        if (g.isReserved || g.isHome) return;
+        if (`${g.code} ${g.title} ${g.domain} ${g.summary}`.toLowerCase().includes(q)) {
+          matches.push({ code: g.code, name: g.title, url: g.recordUrl, galaxyIndex: idx });
+        }
+      });
+      SITE_PAGES.forEach((p) => {
+        if (`${p.title} ${p.desc} ${p.kicker}`.toLowerCase().includes(q)) {
+          matches.push({ code: `PAGE · ${p.num}`, name: p.title, url: p.route });
+        }
+        if (p.domains) {
+          p.domains.forEach((d) => {
+            if (d.name.toLowerCase().includes(q)) {
+              matches.push({ code: `DOMAIN · ${d.code}`, name: d.name, url: d.url });
+            }
+          });
+        }
+      });
+
+      menuPreviewColEl.innerHTML = `
+        <div class="preview-stage">
+          <div class="preview-kicker">Search Results · ${matches.length} Found</div>
+          ${matches.length ? `<div class="sublink-list">${matches.map((m) => `
+            <div class="sublink-row">
+              <a href="${m.url}" class="sublink-main">
+                <span class="sublink-code">${m.code}</span>
+                <span class="sublink-name">${m.name}</span>
+              </a>
+              <div class="sublink-actions">
+                ${typeof m.galaxyIndex === 'number' ? `<button type="button" data-menu-fly="${m.galaxyIndex}">Galaxy ${String(m.galaxyIndex + 1).padStart(2, '0')}</button>` : ''}
+                <a href="${m.url}">Open →</a>
+              </div>
+            </div>
+          `).join('')}</div>` : `<p class="preview-desc">No pages or research records match “${q}”.</p>`}
+        </div>
+      `;
+
+      menuPreviewColEl.querySelectorAll('[data-menu-fly]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          closeMenu();
+          openHypothesis(Number(btn.dataset.menuFly));
+        });
+      });
+    }
+
+    function openMenu() {
+      state.menuOpen = true;
+      menuEl.classList.add('open');
+      openMenuBtn.setAttribute('aria-expanded', 'true');
+      renderMenuList();
+      renderMenuPreview(state.activeMenuPageKey);
+    }
+
+    function closeMenu() {
+      if (!state.menuOpen) return;
+      state.menuOpen = false;
+      menuEl.classList.remove('open');
+      openMenuBtn.setAttribute('aria-expanded', 'false');
+      menuSearchEl.value = '';
+      menuSearchEl.blur();
+    }
+
+    openMenuBtn.addEventListener('click', () => (state.menuOpen ? closeMenu() : openMenu()));
+    document.getElementById('btn-close-menu').addEventListener('click', closeMenu);
+    menuSearchEl.addEventListener('input', () => renderMenuSearch(menuSearchEl.value));
+
+    // Hydrate live titles/abstracts/PDF paths from ./data/research.json when deployed
+    async function hydrateFromResearchJson() {
+      try {
+        const res = await fetch('./data/research.json', { cache: 'no-cache' });
+        if (!res.ok) return;
+        const json = await res.json();
+        const records = Array.isArray(json)
+          ? json
+          : (json.entries || json.hypotheses || json.items || json.records || []);
+        if (!Array.isArray(records) || !records.length) return;
+        records.forEach((rec) => {
+          const recSlug = String(rec.slug || rec.id || '').toLowerCase();
+          const idx = HYPOTHESIS_GALAXIES.findIndex((g) =>
+            g.slug === recSlug ||
+            (rec.page && String(rec.page).toLowerCase().includes(g.slug)) ||
+            (rec.title && g.title.toLowerCase() === String(rec.title).toLowerCase())
+          );
+          if (idx === -1) return;
+          const g = HYPOTHESIS_GALAXIES[idx];
+          if (rec.title) g.title = rec.title;
+          if (rec.summary || rec.abstract) g.summary = rec.summary || rec.abstract;
+          if (rec.status) g.status = rec.status;
+          if (rec.page) g.recordUrl = './' + String(rec.page).replace(/^\.?\//, '');
+          if (rec.document?.path) g.pdfUrl = './' + String(rec.document.path).replace(/^\.?\//, '');
+          const labelTitle = galaxyLabelEls[idx]?.querySelector('.label-title');
+          if (labelTitle) labelTitle.textContent = g.title;
+        });
+        if (state.menuOpen) renderMenuPreview(state.activeMenuPageKey);
+      } catch (e) { /* standalone preview fallback */ }
+    }
+    hydrateFromResearchJson();
+
+    // =========================================================================
+    // 9. TOAST, CLIPBOARD, DOSSIER PANEL & PUBLIC SolarStage API
+    // =========================================================================
+    const customBodiesGroup = new THREE.Group();
+    solarSystemGroup.add(customBodiesGroup);
+    const customBodies = [], sunClickListeners = [];
+
+    let toastTimer = null;
+    const toastEl = document.getElementById('toast');
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+    }
+
+    function copyText(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast(successMsg); }
+      catch (e) { showToast('Copy unavailable'); }
+      document.body.removeChild(ta);
+    }
+
+    document.getElementById('btn-copy-citation').addEventListener('click', () => {
+      const bib = `@misc{fundanics2026,\n  title  = {FUNDANICS — Independent Research Archive},\n  year   = {2026},\n  url    = {https://fundanics.github.io/}\n}`;
+      copyText(bib, 'BibTeX citation copied');
+    });
+
+    function triggerFlare(silent = false) {
+      state.pulseEnergy = 1.0;
+      state.pulseWaveTime = 0.0;
+      if (!silent) showToast('Solar flare surge');
+      sunClickListeners.forEach((fn) => { try { fn({ time: state.simTime }); } catch (e) {} });
+    }
+
+    function resetView(silentToast = false) {
+      closeHypothesis(true);
+      closeMenu();
+      state.focusTargetVec.set(0, 0, 0);
+      state.camTarget.radius = DEFAULT_CAM.radius;
+      state.camTarget.theta = DEFAULT_CAM.theta;
+      state.camTarget.phi = DEFAULT_CAM.phi;
+      if (!silentToast) showToast('Focused on Solar Core');
+    }
+
+    function openUniverseView(silentToast = false) {
+      closeHypothesis(true);
+      closeMenu();
+      state.focusTargetVec.set(0, 0, 0);
+      state.camTarget.radius = UNIVERSE_CAM.radius;
+      state.camTarget.theta = UNIVERSE_CAM.theta;
+      state.camTarget.phi = UNIVERSE_CAM.phi;
+      if (!silentToast) showToast('Ten-Galaxy Universe');
+    }
+
+    function toggleGalaxyView() {
+      if (state.camTarget.radius > 120.0 || state.activeGalaxyIndex !== -1) resetView();
+      else openUniverseView();
+    }
+
+    const hypPanelEl = document.getElementById('hypothesis-panel');
+    const hypIndexBadgeEl = document.getElementById('hyp-index-badge');
+    const hypDomainEl = document.getElementById('hyp-domain');
+    const hypTitleEl = document.getElementById('hyp-title');
+    const hypSummaryEl = document.getElementById('hyp-summary');
+    const hypStructureEl = document.getElementById('hyp-structure');
+    const hypStatusEl = document.getElementById('hyp-status');
+    const hypNotesEl = document.getElementById('hyp-notes');
+    const recordLinkEl = document.getElementById('btn-hyp-open-record');
+    const recordLinkLabelEl = document.getElementById('btn-hyp-open-record-label');
+    const pdfLinkEl = document.getElementById('btn-hyp-open-pdf');
+
+    function openHypothesis(index) {
+      const idx = ((index % HYPOTHESIS_GALAXIES.length) + HYPOTHESIS_GALAXIES.length) % HYPOTHESIS_GALAXIES.length;
+      const g = HYPOTHESIS_GALAXIES[idx];
+      state.activeGalaxyIndex = idx;
+      state.focusTargetVec.copy(g.centerVec);
+      state.camTarget.radius = g.radius * 2.15;
+      state.camTarget.phi = 1.02;
+
+      hypIndexBadgeEl.textContent = `SECTOR ${String(g.id).padStart(2, '0')} / ${HYPOTHESIS_GALAXIES.length}`;
+      hypDomainEl.textContent = g.domain;
+      hypTitleEl.textContent = g.title;
+      hypSummaryEl.textContent = g.summary;
+      hypStructureEl.textContent = g.structure;
+      hypStatusEl.textContent = g.status;
+      hypNotesEl.textContent = g.notes;
+
+      recordLinkEl.classList.toggle('hidden', !g.recordUrl);
+      if (g.recordUrl) {
+        recordLinkEl.href = g.recordUrl;
+        recordLinkLabelEl.textContent = g.recordLabel || 'Open Record Page';
+      }
+      pdfLinkEl.classList.toggle('hidden', !g.pdfUrl);
+      if (g.pdfUrl) pdfLinkEl.href = g.pdfUrl;
+
+      hypPanelEl.classList.remove('panel-hidden');
+      hypPanelEl.classList.add('panel-open');
+    }
+
+    function closeHypothesis() {
+      if (state.activeGalaxyIndex === -1) return;
+      state.activeGalaxyIndex = -1;
+      hypPanelEl.classList.add('panel-hidden');
+      hypPanelEl.classList.remove('panel-open');
+    }
+
+    function setQuality(presetName) {
+      if (!QUALITY_PRESETS[presetName]) return;
+      state.quality = presetName;
+      state.autoDprScale = isMobile ? 0.85 : 1.0;
+      state.lowFpsStreak = 0; state.highFpsStreak = 0;
+      const preset = QUALITY_PRESETS[presetName];
+      applyEffectiveDpr();
+      sunMat.uniforms.uOctaves.value = preset.octaves;
+      flameMat.uniforms.uSteps.value = preset.flameSteps;
+      instancedMeshes.forEach((m) => { m.count = Math.max(8, Math.floor(m.userData.maxCount * preset.rockScale)); });
+      starGeo.setDrawRange(0, Math.floor(MAX_STARS * preset.starScale));
+      universeGeo.setDrawRange(0, Math.floor(MAX_UNIVERSE_STARS * preset.starScale));
+      moteGeo.setDrawRange(0, Math.floor(MAX_MOTES * preset.rockScale));
+      emberGeo.setDrawRange(0, Math.floor(MAX_EMBERS * preset.rockScale));
+      document.querySelectorAll('.quality-btn').forEach((btn) => btn.classList.toggle('active', btn.dataset.quality === presetName));
+    }
+
+    window.SolarStage = {
+      THREE, scene, camera, sunMesh, sunRadius: SUN_RADIUS, asteroidBelt: beltGroup,
+      universeGroup, galaxies: HYPOTHESIS_GALAXIES, recommendedPlanetOrbits: [...RECOMMENDED_PLANET_ORBITS],
+      triggerFlare, setQuality, resetView, focusSun: resetView, openUniverseView, toggleGalaxyView,
+      openMenu, closeMenu, openHypothesis, closeHypothesis,
+      onSunClick(cb) { if (typeof cb === 'function') sunClickListeners.push(cb); },
+      addOrbitingBody(mesh, { radius = 12.5, speed = 0.18, inclination = 0.08, phase = 0 } = {}) {
+        const pivot = new THREE.Group();
+        pivot.rotation.z = inclination;
+        pivot.add(mesh);
+        customBodiesGroup.add(pivot);
+        const entry = { mesh, pivot, radius, speed, phase };
+        customBodies.push(entry);
+        return entry;
+      }
+    };
+
+    // =========================================================================
+    // 10. POINTER, 360° ORBIT, PINCH-ZOOM & KEYBOARD CONTROLS
+    // =========================================================================
+    const raycaster = new THREE.Raycaster();
+    const domEl = renderer.domElement;
+
+    function updatePointerNdc(clientX, clientY) {
+      const rect = domEl.getBoundingClientRect();
+      state.pointerNdc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      state.pointerNdc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+      state.parallaxTarget.x = state.pointerNdc.x * 0.05;
+      state.parallaxTarget.y = state.pointerNdc.y * 0.035;
+    }
+
+    function checkSunHit() {
+      raycaster.setFromCamera(state.pointerNdc, camera);
+      const targetMesh = camera.position.length() > 70.0 ? sunUniverseHitMesh : sunMesh;
+      return raycaster.intersectObject(targetMesh, false).length > 0;
+    }
+
+    function checkGalaxyHit() {
+      if (!universeGroup.visible) return -1;
+      raycaster.setFromCamera(state.pointerNdc, camera);
+      const hits = raycaster.intersectObjects(galaxyHitSpheres, false);
+      return hits.length > 0 ? hits[0].object.userData.galaxyIndex : -1;
+    }
+
+    domEl.addEventListener('pointerdown', (e) => {
+      domEl.setPointerCapture(e.pointerId);
+      state.activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      updatePointerNdc(e.clientX, e.clientY);
+      if (state.activePointers.size === 1) {
+        state.isDragging = true; state.pointerMoved = false;
+        state.pointerDownPos = { x: e.clientX, y: e.clientY };
+        state.lastPointerPos = { x: e.clientX, y: e.clientY };
+        container.classList.add('dragging');
+      } else if (state.activePointers.size === 2) {
+        state.isDragging = false;
+        const pts = Array.from(state.activePointers.values());
+        state.pinchStartDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+        state.pinchStartRadius = state.camTarget.radius;
+      }
+    });
+
+    domEl.addEventListener('pointermove', (e) => {
+      updatePointerNdc(e.clientX, e.clientY);
+      if (state.activePointers.has(e.pointerId)) state.activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (state.activePointers.size === 2) {
+        const pts = Array.from(state.activePointers.values());
+        const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+        if (state.pinchStartDist > 10) {
+          state.camTarget.radius = THREE.MathUtils.clamp(state.pinchStartRadius * (state.pinchStartDist / Math.max(dist, 10)), MIN_CAM_RADIUS, MAX_CAM_RADIUS);
+        }
+        state.pointerMoved = true;
+        return;
+      }
+      if (state.isDragging) {
+        const dx = e.clientX - state.lastPointerPos.x, dy = e.clientY - state.lastPointerPos.y;
+        state.lastPointerPos = { x: e.clientX, y: e.clientY };
+        if (Math.hypot(e.clientX - state.pointerDownPos.x, e.clientY - state.pointerDownPos.y) > 5) state.pointerMoved = true;
+        state.camTarget.theta -= dx * 0.0055;
+        state.camTarget.phi = THREE.MathUtils.clamp(state.camTarget.phi - dy * 0.005, 0.18, Math.PI - 0.18);
+      } else {
+        const distFromOrigin = camera.position.length();
+        const hoverSun = checkSunHit();
+        const hoverGal = !hoverSun && distFromOrigin > 75.0 && checkGalaxyHit() !== -1;
+        state.hoverTarget = hoverSun ? 1.0 : 0.0;
+        container.classList.toggle('sun-hover', hoverSun || hoverGal);
+      }
+    });
+
+    function handlePointerEnd(e) {
+      const wasTap = state.isDragging && !state.pointerMoved && state.activePointers.size === 1;
+      state.activePointers.delete(e.pointerId);
+      if (state.activePointers.size === 0) { state.isDragging = false; container.classList.remove('dragging'); }
+      if (wasTap) {
+        updatePointerNdc(e.clientX, e.clientY);
+        const distFromOrigin = camera.position.length();
+        if (checkSunHit()) {
+          if (distFromOrigin > 70.0 || state.activeGalaxyIndex !== -1) { resetView(); triggerFlare(true); }
+          else triggerFlare(false);
+        } else if (distFromOrigin > 75.0) {
+          const hitGal = checkGalaxyHit();
+          if (hitGal !== -1) openHypothesis(hitGal);
+        }
+      }
+    }
+
+    domEl.addEventListener('pointerup', handlePointerEnd);
+    domEl.addEventListener('pointercancel', handlePointerEnd);
+    domEl.addEventListener('pointerleave', () => { state.hoverTarget = 0.0; container.classList.remove('sun-hover'); });
+
+    domEl.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const zoomFactor = 1.0 + Math.sign(e.deltaY) * Math.min(Math.abs(e.deltaY) * 0.0014, 0.16);
+      state.camTarget.radius = THREE.MathUtils.clamp(state.camTarget.radius * zoomFactor, MIN_CAM_RADIUS, MAX_CAM_RADIUS);
+    }, { passive: false });
+
+    domEl.addEventListener('dblclick', () => resetView());
+
+    // Buttons Wiring
+    const galaxyToggleBtn = document.getElementById('btn-galaxy-toggle');
+    const galaxyToggleLabel = document.getElementById('galaxy-toggle-label');
+    const colophonEl = document.getElementById('hero-colophon');
+
+    galaxyToggleBtn.addEventListener('click', toggleGalaxyView);
+    document.getElementById('brand-home').addEventListener('click', (e) => { e.preventDefault(); resetView(); });
+    document.getElementById('btn-close-hypothesis').addEventListener('click', closeHypothesis);
+    document.getElementById('btn-hyp-prev').addEventListener('click', () => openHypothesis(state.activeGalaxyIndex - 1));
+    document.getElementById('btn-hyp-next').addEventListener('click', () => openHypothesis(state.activeGalaxyIndex + 1));
+    document.getElementById('btn-hyp-universe').addEventListener('click', () => openUniverseView());
+    document.getElementById('btn-dive-sun').addEventListener('click', () => resetView());
+
+    const drawerEl = document.getElementById('control-drawer');
+    const toggleDrawerBtn = document.getElementById('btn-toggle-drawer');
+    toggleDrawerBtn.addEventListener('click', () => {
+      const hidden = drawerEl.classList.toggle('hidden');
+      toggleDrawerBtn.setAttribute('aria-expanded', String(!hidden));
+      toggleDrawerBtn.classList.toggle('active', !hidden);
+    });
+
+    document.querySelectorAll('.quality-btn').forEach((btn) => btn.addEventListener('click', () => setQuality(btn.dataset.quality)));
+
+    const playBtn = document.getElementById('btn-play-pause');
+    const playLabel = document.getElementById('play-label');
+    function syncPlayUI() {
+      playBtn.classList.toggle('active', state.playing);
+      playLabel.textContent = state.playing ? 'Playing' : 'Paused';
+    }
+    playBtn.addEventListener('click', () => { state.playing = !state.playing; syncPlayUI(); });
+    syncPlayUI();
+
+    const orbitBtn = document.getElementById('btn-auto-orbit');
+    orbitBtn.addEventListener('click', () => { state.autoOrbit = !state.autoOrbit; orbitBtn.classList.toggle('active', state.autoOrbit); });
+    orbitBtn.classList.toggle('active', state.autoOrbit);
+
+    document.getElementById('btn-reset').addEventListener('click', () => resetView());
+    document.getElementById('btn-copy-url').addEventListener('click', () => copyText(window.location.href, 'Observatory URL copied'));
+
+    window.addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const inInput = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
+      if (e.key === 'Escape') {
+        if (state.menuOpen) closeMenu();
+        else closeHypothesis();
+        return;
+      }
+      if (inInput) return;
+      if (e.key === 'm' || e.key === 'M' || e.key === 'k' || e.key === 'K' || e.key === '/') {
+        e.preventDefault();
+        state.menuOpen ? closeMenu() : openMenu();
+        return;
+      }
+      if (state.menuOpen) return;
+      if (e.key === 'r' || e.key === 'R') resetView();
+      else if (e.key === 'g' || e.key === 'G') toggleGalaxyView();
+      else if (e.key === 'ArrowRight' && state.activeGalaxyIndex !== -1) openHypothesis(state.activeGalaxyIndex + 1);
+      else if (e.key === 'ArrowLeft' && state.activeGalaxyIndex !== -1) openHypothesis(state.activeGalaxyIndex - 1);
+      else if (/^[0-9]$/.test(e.key)) openHypothesis(e.key === '0' ? 9 : Number(e.key) - 1);
+    });
+
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => { fitCamera(); applyEffectiveDpr(); }, 60);
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) { lastNow = performance.now(); state.fpsLastTime = lastNow; state.fpsFrames = 0; }
+    });
+
+    // =========================================================================
+    // 11. SIMULATION & RENDER LOOP
+    // =========================================================================
+    setQuality(state.quality);
+
+    const camDirVec = new THREE.Vector3(), projVec = new THREE.Vector3();
+    const fpsDrawerEl = document.getElementById('fps-badge-drawer');
+    const drawCallsEl = document.getElementById('draw-calls-badge');
+    let lastInUniverseUI = null;
+    let lastColophonFaded = null;
+    let firstFrameRendered = false;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      if (document.hidden || contextLost) return;
+
+      const now = performance.now();
+      const dt = Math.min(Math.max((now - lastNow) * 0.001, 0.0), 0.05);
+      lastNow = now;
+
+      state.fpsFrames++;
+      if (now - state.fpsLastTime >= 500) {
+        state.fpsValue = Math.round((state.fpsFrames * 1000) / (now - state.fpsLastTime));
+        state.fpsFrames = 0; state.fpsLastTime = now;
+        fpsDrawerEl.textContent = `${state.fpsValue} FPS`;
+        drawCallsEl.textContent = `${renderer.info.render.calls} DC`;
+
+        if (state.fpsValue < 42) {
+          state.lowFpsStreak++; state.highFpsStreak = 0;
+          if (state.lowFpsStreak >= 2 && state.autoDprScale > 0.65) {
+            state.autoDprScale = Math.max(0.65, state.autoDprScale - 0.12);
+            state.lowFpsStreak = 0; applyEffectiveDpr();
+          }
+        } else if (state.fpsValue >= 56) {
+          state.highFpsStreak++; state.lowFpsStreak = 0;
+          if (state.highFpsStreak >= 6 && state.autoDprScale < 1.0) {
+            state.autoDprScale = Math.min(1.0, state.autoDprScale + 0.08);
+            state.highFpsStreak = 0; applyEffectiveDpr();
+          }
+        }
+      }
+
+      if (state.playing) {
+        state.simTime += dt;
+        if (state.autoOrbit && !state.isDragging) state.camTarget.theta += dt * 0.055;
+      }
+
+      state.hoverMix += (state.hoverTarget - state.hoverMix) * Math.min(1.0, dt * 6.0);
+      if (state.pulseEnergy > 0.001) {
+        state.pulseEnergy *= Math.exp(-dt * 1.85);
+        state.pulseWaveTime += dt * 1.45;
+      } else {
+        state.pulseEnergy = 0;
+      }
+
+      const t = state.simTime;
+      sunMat.uniforms.uTime.value = t; sunMat.uniforms.uHover.value = state.hoverMix;
+      sunMat.uniforms.uPulse.value = state.pulseEnergy; sunMat.uniforms.uPulseWave.value = state.pulseWaveTime;
+      flameMat.uniforms.uTime.value = t; flameMat.uniforms.uHover.value = state.hoverMix;
+      flameMat.uniforms.uPulse.value = state.pulseEnergy; flameMat.uniforms.uPulseWave.value = state.pulseWaveTime;
+      coronaMat.uniforms.uTime.value = t; coronaMat.uniforms.uHover.value = state.hoverMix; coronaMat.uniforms.uPulse.value = state.pulseEnergy;
+      glareMat.uniforms.uHover.value = state.hoverMix; glareMat.uniforms.uPulse.value = state.pulseEnergy;
+      asteroidMat.uniforms.uTime.value = t; asteroidMat.uniforms.uHover.value = state.hoverMix; asteroidMat.uniforms.uPulse.value = state.pulseEnergy;
+      emberMat.uniforms.uTime.value = t; emberMat.uniforms.uPulse.value = state.pulseEnergy;
+      moteMat.uniforms.uTime.value = t; moteMat.uniforms.uPulse.value = state.pulseEnergy;
+      starMat.uniforms.uTime.value = t;
+      universeMat.uniforms.uTime.value = t; universeMat.uniforms.uPixelRatio.value = renderer.getPixelRatio();
+
+      for (let i = 0; i < customBodies.length; i++) {
+        const b = customBodies[i];
+        const a = b.phase + t * b.speed;
+        b.mesh.position.set(Math.cos(a) * b.radius, 0, Math.sin(a) * b.radius);
+      }
+
+      const damp = 1.0 - Math.exp(-dt * 6.5);
+      state.camCurrent.radius += (state.camTarget.radius - state.camCurrent.radius) * damp;
+      state.camCurrent.theta  += (state.camTarget.theta  - state.camCurrent.theta)  * damp;
+      state.camCurrent.phi    += (state.camTarget.phi    - state.camCurrent.phi)    * damp;
+      state.focusCurrentVec.lerp(state.focusTargetVec, damp);
+
+      state.parallaxCurrent.x += (state.parallaxTarget.x - state.parallaxCurrent.x) * (1.0 - Math.exp(-dt * 4.0));
+      state.parallaxCurrent.y += (state.parallaxTarget.y - state.parallaxCurrent.y) * (1.0 - Math.exp(-dt * 4.0));
+
+      const r = state.camCurrent.radius;
+      const effTheta = state.camCurrent.theta + state.parallaxCurrent.x;
+      const effPhi = THREE.MathUtils.clamp(state.camCurrent.phi - state.parallaxCurrent.y, 0.14, Math.PI - 0.14);
+
+      camera.position.set(
+        state.focusCurrentVec.x + r * Math.sin(effPhi) * Math.sin(effTheta),
+        state.focusCurrentVec.y + r * Math.cos(effPhi),
+        state.focusCurrentVec.z + r * Math.sin(effPhi) * Math.cos(effTheta)
+      );
+      camera.lookAt(state.focusCurrentVec);
+
+      const distFromSun = camera.position.length();
+      const presetSteps = (QUALITY_PRESETS[state.quality] || QUALITY_PRESETS.balanced).flameSteps;
+      flameMat.uniforms.uSteps.value = distFromSun > 220.0 ? Math.min(presetSteps, 6) : presetSteps;
+      emberPoints.visible = distFromSun < 220.0;
+
+      const solarScale = 1.0 + 13.5 * THREE.MathUtils.smoothstep(distFromSun, 35.0, 560.0);
+      solarSystemGroup.scale.setScalar(solarScale);
+      flameMat.uniforms.uScale.value = solarScale;
+      asteroidMat.uniforms.uScale.value = solarScale;
+
+      const universeFade = THREE.MathUtils.smoothstep(distFromSun, 36.0, 145.0);
+      universeGroup.visible = universeFade > 0.005;
+      if (universeGroup.visible) {
+        universeMat.uniforms.uFade.value = universeFade;
+        for (let i = 0; i < galaxyCoreMeshes.length; i++) {
+          galaxyCoreMeshes[i].material.uniforms.uFade.value = universeFade;
+          galaxyCoreMeshes[i].quaternion.copy(camera.quaternion);
+        }
+      }
+
+      const labelOpacity = THREE.MathUtils.smoothstep(distFromSun, 120.0, 260.0);
+      const showLabels = labelOpacity > 0.02 && !state.menuOpen;
+      for (let i = 0; i < HYPOTHESIS_GALAXIES.length; i++) {
+        const el = galaxyLabelEls[i];
+        if (!showLabels || state.activeGalaxyIndex === i) {
+          if (el.dataset.vis !== '0') { el.dataset.vis = '0'; el.style.opacity = '0'; el.classList.remove('visible'); }
+          continue;
+        }
+        projVec.copy(HYPOTHESIS_GALAXIES[i].centerVec).project(camera);
+        const inFront = projVec.z < 1.0 && projVec.x > -1.05 && projVec.x < 1.05 && projVec.y > -1.05 && projVec.y < 1.05;
+        if (inFront) {
+          const sx = Math.round((projVec.x * 0.5 + 0.5) * window.innerWidth);
+          const sy = Math.round((-projVec.y * 0.5 + 0.5) * window.innerHeight);
+          const tf = `translate(${sx}px, ${sy}px) translate(-50%, -50%)`;
+          const op = (labelOpacity * 0.92).toFixed(2);
+          if (el.dataset.tf !== tf) el.style.transform = el.dataset.tf = tf;
+          if (el.dataset.op !== op) el.style.opacity = el.dataset.op = op;
+          if (el.dataset.vis !== '1') { el.dataset.vis = '1'; el.classList.add('visible'); }
+        } else if (el.dataset.vis !== '0') {
+          el.dataset.vis = '0'; el.style.opacity = '0'; el.classList.remove('visible');
+        }
+      }
+
+      const inUniverseView = state.camTarget.radius > 120.0 || state.activeGalaxyIndex !== -1;
+      if (inUniverseView !== lastInUniverseUI) {
+        lastInUniverseUI = inUniverseView;
+        galaxyToggleLabel.textContent = inUniverseView ? 'Solar Core' : '10 Galaxies';
+        galaxyToggleBtn.classList.toggle('active', inUniverseView);
+      }
+
+      const colophonFaded = inUniverseView || distFromSun > 42.0;
+      if (colophonFaded !== lastColophonFaded) {
+        lastColophonFaded = colophonFaded;
+        colophonEl.classList.toggle('faded', colophonFaded);
+      }
+
+      const coronaOffset = (BELT_OUTER_RADIUS + 1.5) * solarScale;
+      camDirVec.copy(camera.position).normalize();
+      coronaMesh.position.copy(camDirVec).multiplyScalar(-coronaOffset);
+      coronaMesh.scale.setScalar(solarScale * ((distFromSun + coronaOffset) / Math.max(distFromSun, 0.1)));
+      coronaMesh.quaternion.copy(camera.quaternion);
+      glareMesh.quaternion.copy(camera.quaternion);
+
+      renderer.render(scene, camera);
+      if (!firstFrameRendered) {
+        firstFrameRendered = true;
+        container.classList.add('webgl-ready');
+      }
+    }
+
+    animate();
+  </script>
 </body>
 </html>
