@@ -424,28 +424,28 @@ html[data-theme="dark"] body:has(.admin-shell) :is(.secondary-button,.quiet-butt
 /* WHITE SINGULARITY — DAY MODE
    Preserve FUNDANICS typography and layout; only the scene and palette change. */
 html[data-theme="light"] {
-  color-scheme: light;
-  --void: #f7f8fc;
-  --surface: rgba(255,255,255,.86);
-  --surface-solid: #ffffff;
-  --surface-elevated: rgba(255,255,255,.93);
-  --menu-bg: rgba(247,248,252,.97);
-  --label-bg: rgba(255,255,255,.90);
-  --label-bg-hover: rgba(239,242,247,.98);
-  --ink: #101522;
-  --ink-soft: #4a5568;
-  --ink-muted: #697386;
-  --hairline: #dce2eb;
-  --hairline-subtle: rgba(16,21,34,.08);
-  --hairline-strong: #bfc9d9;
-  --brass: #9a7b50;
-  --brass-pale: #7d623c;
-  --brass-tint: rgba(154,123,80,.10);
-  --note-bg: #eff2f7;
-  --colophon-shadow: 0 1px 16px rgba(247,248,252,.96);
-  --colophon-note-shadow: 0 1px 10px rgba(247,248,252,.96);
-  --canvas-preload: radial-gradient(circle at 50% 48%,#fff 0%,#f7f8fc 68%);
-  --panel-shadow: 0 16px 40px rgba(16,21,34,.09);
+  color-scheme: light !important;
+  --void: #f7f8fc !important;
+  --surface: rgba(255,255,255,.86) !important;
+  --surface-solid: #ffffff !important;
+  --surface-elevated: rgba(255,255,255,.93) !important;
+  --menu-bg: rgba(247,248,252,.97) !important;
+  --label-bg: rgba(255,255,255,.90) !important;
+  --label-bg-hover: rgba(239,242,247,.98) !important;
+  --ink: #101522 !important;
+  --ink-soft: #4a5568 !important;
+  --ink-muted: #697386 !important;
+  --hairline: #dce2eb !important;
+  --hairline-subtle: rgba(16,21,34,.08) !important;
+  --hairline-strong: #bfc9d9 !important;
+  --brass: #9a7b50 !important;
+  --brass-pale: #7d623c !important;
+  --brass-tint: rgba(154,123,80,.10) !important;
+  --note-bg: #eff2f7 !important;
+  --colophon-shadow: 0 1px 16px rgba(247,248,252,.96) !important;
+  --colophon-note-shadow: 0 1px 10px rgba(247,248,252,.96) !important;
+  --canvas-preload: radial-gradient(circle at 50% 48%,#fff 0%,#f7f8fc 68%) !important;
+  --panel-shadow: 0 16px 40px rgba(16,21,34,.09) !important;
 }
 html[data-theme="light"] body {
   background: #f7f8fc !important;
