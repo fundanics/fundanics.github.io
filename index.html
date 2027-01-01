@@ -2849,6 +2849,10 @@
       if (universeGroup.visible) {
         universeMat.uniforms.uFade.value = universeFade;
         for (let i = 0; i < galaxyCoreMeshes.length; i++) {
+          // The camera-facing galaxy core planes read as large circular backplates
+          // in Night mode. Keep the actual star-field galaxies, but show these soft
+          // core glows only in Day mode.
+          galaxyCoreMeshes[i].visible = themeMix > 0.5;
           galaxyCoreMeshes[i].material.uniforms.uFade.value = universeFade;
           galaxyCoreMeshes[i].material.uniforms.uDayMode.value = themeMix;
           galaxyCoreMeshes[i].quaternion.copy(camera.quaternion);
