@@ -456,11 +456,21 @@ export function createWhiteSingularity(THREE, scene, options = {}) {
     points.position.set(x, y, z);
     points.rotation.set(tilt[0], tilt[1], tilt[2]);
     points.frustumCulled = false;
+    points.userData.maxCount = count;
     scene.add(points);
     backdropGalaxies.push(points);
   }
   makeBackdropGalaxy(23, 13, -82, 9.5, 3, [0.25, -0.36, 0.18]);
   makeBackdropGalaxy(-25, -15, -92, 8.0, 4, [-0.18, 0.42, -0.24]);
+
+  function setQuality(level = "balanced") {
+    const scale = level === "lite" ? 0.44 : (level === "ultra" ? 1.0 : 0.74);
+    asteroidGeometry.setDrawRange(0, Math.max(48, Math.floor(asteroidCount * scale)));
+    dayStarGeometry.setDrawRange(0, Math.floor(dayStarCount * scale));
+    backdropGalaxies.forEach(points => {
+      points.geometry.setDrawRange(0, Math.floor(points.userData.maxCount * scale));
+    });
+  }
 
   function update(time, mix, worldScale = 1, hover = 0, pulse = 0, viewDistance = 0) {
     const amount = Math.max(0, Math.min(1, mix));
@@ -509,5 +519,5 @@ export function createWhiteSingularity(THREE, scene, options = {}) {
     }
   }
 
-  return { group, hitMesh: horizon, update };
+  return { group, hitMesh: horizon, update, setQuality };
 }
