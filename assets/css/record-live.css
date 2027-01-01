@@ -65,3 +65,20 @@
 .live-link:hover{background:rgba(141,73,52,.22)}
 .record-loading{color:#d2c1af!important}
 .record-error{background:rgba(80,25,20,.45)!important;border-color:rgba(227,154,142,.35)!important;color:#f1b1a7!important}
+
+/* FUNDANICS OBSERVATORY RECORD THEME — override legacy palette below. */
+.live-crumbs,.live-code,.live-record-footer{color:rgba(236,231,223,.40)!important}
+.live-crumbs a,.live-related a{color:#d4a66a!important}
+.live-state{border-color:rgba(212,166,106,.45)!important;color:#f0d5ad!important;background:rgba(212,166,106,.08)!important}
+#record-title,.live-section h2,.live-publication h3{color:#ece7df!important;font-family:'Newsreader',Georgia,serif!important;font-weight:300!important}
+.live-summary,.live-meta span,.live-section-body,.live-related p,.live-section-body p,.live-section-body li,.live-references li{color:rgba(236,231,223,.68)!important}
+.live-meta,.live-meta span,.live-section,.live-related,.record-loading,.live-abstract{border-color:rgba(236,231,223,.12)!important}
+.live-meta span,.live-section,.live-related,.record-loading,.live-abstract{background:rgba(8,8,9,.86)!important;color:#ece7df!important}
+.live-abstract{border-left:2px solid #d4a66a!important}
+.live-section-body pre{background:#09090b!important;color:#ece7df!important}
+.live-section-body th,.live-section-body td{border-color:rgba(236,231,223,.16)!important;color:rgba(236,231,223,.68)!important}
+.live-link{border-color:rgba(236,231,223,.20)!important;background:rgba(8,8,9,.86)!important;color:#ece7df!important}
+.live-link:hover{background:rgba(212,166,106,.09)!important;color:#f0d5ad!important}
+.record-error{background:rgba(65,25,22,.5)!important;border-color:rgba(227,154,142,.35)!important;color:#f1b1a7!important}
+.live-code,.live-eyebrow,.live-section-label,.live-record-footer{font-family:'JetBrains Mono',monospace!important}
+.live-record-main{background:transparent!important}

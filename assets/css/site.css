@@ -25,3 +25,26 @@ main .fx-steps li:before{content:counter(s);position:absolute;left:0;font:1.6rem
 html body:not(:has(#stage)),html body:not(:has(#stage)) :is(main,main *){background-image:none!important}
 html body::before,html body::after{background:none}
 body:not(:has(#stage)) main>*{background-color:transparent!important}
+/* FUNDANICS OBSERVATORY METHOD THEME — keeps method page in the shared identity. */
+:root,:root[data-theme="light"],:root[data-theme="dark"]{
+ color-scheme:dark!important;--bg:#000!important;--bg-soft:#09090b!important;--ink:#ece7df!important;
+ --ink-2:rgba(236,231,223,.68)!important;--ink-3:rgba(236,231,223,.40)!important;
+ --line:rgba(236,231,223,.12)!important;--accent:#d4a66a!important;
+ --serif:'Newsreader',Georgia,serif!important;--sans:'Inter',sans-serif!important;--mono:'JetBrains Mono',monospace!important;
+}
+html,body{background:#000!important;color:#ece7df!important;font-family:'Inter',sans-serif!important}
+body :is(h1,h2,h3,h4,.top-brand,.menu b){font-family:'Newsreader',Georgia,serif!important;font-weight:300!important;color:#ece7df!important}
+body :is(code,pre,.mono,.eyebrow,.top nav,.drawer-hint){font-family:'JetBrains Mono',monospace!important}
+body .top{background:rgba(8,8,9,.92)!important;border-color:rgba(236,231,223,.12)!important}
+body .top nav a,body .top-menu,body .menu-close{color:#ece7df!important;border-color:rgba(236,231,223,.24)!important}
+body .top nav a{background-image:linear-gradient(#d4a66a,#d4a66a)!important}
+body .menu{background:rgba(8,8,9,.98)!important;color:#ece7df!important}
+body .menu b,body .menu a{color:#ece7df!important}
+body .menu a:hover b,body .menu a:focus-visible b{color:#f0d5ad!important}
+body .menu input{background:transparent!important;color:#ece7df!important;border-color:rgba(236,231,223,.24)!important}
+body .foot{color:rgba(236,231,223,.56)!important;border-color:rgba(236,231,223,.12)!important}
+body .foot a,body .door a{color:#ece7df!important}
+body .door-k,body .fx-steps li:before{color:#d4a66a!important}
+body .door a.go{background:#d4a66a!important;color:#000!important}
+body .doors a{border-color:#d4a66a!important}
+body main .fx-steps li{border-color:rgba(236,231,223,.12)!important}

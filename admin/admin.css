@@ -247,3 +247,20 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .ops-indicator{background:#a8927f}
 .ops-indicator.ok{background:#8fc59a;box-shadow:0 0 0 3px rgba(143,197,154,.12)}
 .ops-indicator.warn{background:#e3bd70;box-shadow:0 0 0 3px rgba(227,189,112,.12)}
+
+/* FUNDANICS OBSERVATORY ADMIN THEME — matching typography and brass/ivory palette. */
+:root{color-scheme:dark!important;--bg:#000!important;--panel:rgba(8,8,9,.9)!important;--panel-2:#09090b!important;--line:rgba(236,231,223,.12)!important;--text:#ece7df!important;--muted:rgba(236,231,223,.56)!important;--soft:rgba(236,231,223,.68)!important;--accent:#d4a66a!important;--blue:#8f7657!important;--green:#8fc59a!important;--amber:#f0d5ad!important;--red:#e39a8e!important;--sans:'Inter',sans-serif!important;--mono:'JetBrains Mono',monospace!important}
+html,body{background:#000!important;color:#ece7df!important;font-family:'Inter',sans-serif!important}
+body :is(h1,h2,h3,h4){font-family:'Newsreader',Georgia,serif!important;font-weight:300!important;color:#ece7df!important}
+body :is(code,pre,.eyebrow,.topbar-meta,.record-code,.state-pill){font-family:'JetBrains Mono',monospace!important}
+body :is(.login-card,.metric,.workspace,.record-sidebar,.session-box,.editor-panel,.form-section,.dashboard,.modal,.panel){background:rgba(8,8,9,.90)!important;border-color:rgba(236,231,223,.12)!important;color:#ece7df!important}
+body :is(.topbar,.editor-head,.form-section,.sidebar-footer){border-color:rgba(236,231,223,.12)!important}
+body :is(.login-copy,.dashboard-subtitle,.metric span,.record-meta,.login-foot,.sidebar-footer,.editor-status){color:rgba(236,231,223,.60)!important}
+body :is(.eyebrow,.record-item .record-code,.section-heading>span){color:#d4a66a!important}
+body :is(input,textarea,select){background:rgba(8,8,9,.92)!important;color:#ece7df!important;border-color:rgba(236,231,223,.24)!important}
+body .primary-button{background:#d4a66a!important;color:#000!important;border-color:#d4a66a!important}
+body :is(.secondary-button,.quiet-button,.add-button){background:rgba(8,8,9,.9)!important;color:#ece7df!important;border-color:rgba(236,231,223,.24)!important}
+body :is(.record-item:hover,.record-item[aria-current=true]){background:rgba(212,166,106,.09)!important}
+body :is(.record-item .record-title,.metric b,.editor-head h2){color:#ece7df!important}
+body .brand-mark{color:#f0d5ad!important;border-color:rgba(236,231,223,.24)!important}
+body .secure-dot,body .live-dot{box-shadow:0 0 12px rgba(143,197,154,.35)}

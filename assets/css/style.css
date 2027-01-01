@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,300;1,6..72,400&display=swap');
 /* FUNDANICS design system — Swiss/academic. No external fonts or libraries. */
 :root{
   color-scheme:dark;
@@ -939,3 +940,161 @@ body:not(:has(.dark-home)) ::selection{background:rgba(199,167,122,.38);color:#f
   scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;
  }
 }
+
+
+/* ==========================================================================
+   FUNDANICS OBSERVATORY THEME — shared across every non-home page
+   Exact typography and palette from the live solar observatory homepage.
+   ========================================================================== */
+:root,
+:root[data-theme="light"],
+:root[data-theme="dark"]{
+  color-scheme:dark!important;
+  --void:#000000!important;
+  --surface:rgba(8,8,9,.86)!important;
+  --surface-solid:#09090b!important;
+  --surface-raised:rgba(14,13,12,.94)!important;
+  --ink:#ece7df!important;
+  --ink-soft:rgba(236,231,223,.68)!important;
+  --ink-muted:rgba(236,231,223,.40)!important;
+  --hairline:rgba(236,231,223,.12)!important;
+  --hairline-strong:rgba(236,231,223,.24)!important;
+  --brass:#d4a66a!important;
+  --brass-pale:#f0d5ad!important;
+  --bg:#000000!important;
+  --bg-soft:#09090b!important;
+  --silver:#4c443a!important;
+  --silver-2:#8f7657!important;
+  --line:rgba(236,231,223,.12)!important;
+  --ink-2:rgba(236,231,223,.68)!important;
+  --ink-3:rgba(236,231,223,.40)!important;
+  --accent:#d4a66a!important;
+  --accent-soft:rgba(212,166,106,.09)!important;
+  --paper:#000000!important;
+  --paper-ink:#ece7df!important;
+  --paper-muted:rgba(236,231,223,.58)!important;
+  --serif:'Newsreader',Georgia,'Times New Roman',serif!important;
+  --sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif!important;
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace!important;
+}
+html{color-scheme:dark!important;background:#000!important}
+body{
+  background:#000!important;
+  color:#ece7df!important;
+  font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif!important;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+body :is(button,input,select,textarea){font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+body :is(h1,h2,h3,h4,h5,h6,.page-title,.home-title){
+  color:#ece7df;
+  font-family:'Newsreader',Georgia,'Times New Roman',serif!important;
+  font-weight:300;
+  letter-spacing:-.015em;
+}
+body :is(code,pre,.mono,.id,time,.eyebrow,.live-code,.live-section-label,.live-record-footer){
+  font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace!important;
+}
+body :is(p,li,dd,dt,small,label,figcaption){color:inherit}
+body a{color:#d4a66a}
+body a:hover{color:#f0d5ad}
+body :is(.site-header,.nav,.hero,.hero-fig,.stats,.cols>*,.tool,.badge,.hsearch input,.hsearch button,.menu-btn,.empty,.site-footer,.pending,.out,.meta,.rail,.row,.record-loading,.live-section,.live-related,.live-abstract){
+  border-color:rgba(236,231,223,.12)!important;
+}
+body .site-header{
+  background:rgba(8,8,9,.92)!important;
+  color:#ece7df!important;
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+}
+body .site-header .brand,body .site-header .nav a{color:#ece7df!important}
+body .site-header .nav a:hover,body .site-header .nav a[aria-current=page]{color:#f0d5ad!important;border-color:#d4a66a!important}
+body .menu-btn,body .hsearch button{
+  background:rgba(8,8,9,.86)!important;
+  color:#ece7df!important;
+  border:1px solid rgba(236,231,223,.24)!important;
+}
+body .hsearch input,body :is(input[type=text],input[type=search],input[type=email],input[type=number],select,textarea){
+  background:rgba(8,8,9,.92)!important;
+  color:#ece7df!important;
+  border:1px solid rgba(236,231,223,.24)!important;
+  border-radius:2px!important;
+}
+body :is(input,textarea,select)::placeholder{color:rgba(236,231,223,.4)!important}
+body .hero{
+  background-color:#000!important;
+  background-image:
+    linear-gradient(rgba(236,231,223,.035) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(236,231,223,.035) 1px,transparent 1px)!important;
+}
+body :is(.hero-fig,.stats,.cols>*,.tool,.meta,.rail,.out,.pending,.empty,.record-loading,.live-section,.live-related,.live-abstract){
+  background:rgba(8,8,9,.86)!important;
+  color:#ece7df!important;
+}
+body :is(.stat,.cols>*,.tool,.hero-fig){border-color:rgba(236,231,223,.12)!important}
+body .badge{background:rgba(8,8,9,.86)!important;color:#d4a66a}
+body .tag{background:rgba(8,8,9,.86)!important;color:rgba(236,231,223,.68)!important;border-color:rgba(236,231,223,.12)!important}
+body .btn{
+  background:rgba(8,8,9,.86)!important;
+  color:#ece7df!important;
+  border:1px solid rgba(236,231,223,.24)!important;
+  border-radius:2px!important;
+}
+body .btn:hover,body .btn.ghost:hover{
+  background:rgba(212,166,106,.10)!important;
+  color:#f0d5ad!important;
+  border-color:#d4a66a!important;
+}
+body .btn.ghost{background:transparent!important;color:#ece7df!important}
+body :is(.row,.news li,.sect,.rail>div,.stat,.meta div,.live-meta span,.live-publication){
+  border-color:rgba(236,231,223,.12)!important;
+}
+body .row h2 a,body .row h3 a{color:#ece7df!important}
+body .row h2 a:hover,body .row h3 a:hover{color:#d4a66a!important}
+body .row p,body .lead,body .colophon-note{color:rgba(236,231,223,.68)!important}
+body .site-footer{
+  background:#09090b!important;
+  color:rgba(236,231,223,.68)!important;
+  border-top:1px solid rgba(236,231,223,.12)!important;
+}
+body .site-footer :is(h2,a){color:#ece7df!important}
+body .site-footer a:hover{color:#f0d5ad!important}
+body .site-footer .legal{color:rgba(236,231,223,.4)!important;border-color:rgba(236,231,223,.12)!important}
+body .simp{background:#d4a66a!important;color:#000!important}
+body :is(.toc,.toc a,.crumbs,.crumbs a,.muted,.count,.eyebrow){color:rgba(236,231,223,.56)!important}
+body .toc{border-color:rgba(236,231,223,.12)!important}
+body .toc a:hover{background:rgba(212,166,106,.08)!important;color:#f0d5ad!important}
+body :is(table.data,.data th,.data td,table,.live-section-body th,.live-section-body td){
+  border-color:rgba(236,231,223,.16)!important;
+}
+body :is(.data th,.live-section-body th){background:#09090b!important;color:#ece7df!important}
+body :is(pre,pre.eq,code){background:#09090b!important;color:#ece7df!important}
+body canvas{background:#09090b!important}
+body :focus-visible{outline:1px solid #d4a66a!important;outline-offset:4px}
+body ::selection{background:rgba(212,166,106,.35)!important;color:#fff!important}
+@media(prefers-reduced-motion:reduce){
+  body *,body *::before,body *::after{scroll-behavior:auto!important}
+}
+/* Admin console: retain all controls and layout, change only its visual system. */
+body.admin-page,body:has(.admin-shell){
+  background:#000!important;color:#ece7df!important;
+  font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif!important;
+}
+body:has(.admin-shell) :is(h1,h2,h3,h4){font-family:'Newsreader',Georgia,serif!important;font-weight:300!important;color:#ece7df!important}
+body:has(.admin-shell) :is(code,pre,.eyebrow,.topbar-meta,.record-code,.state-pill){font-family:'JetBrains Mono',ui-monospace,monospace!important}
+body:has(.admin-shell) :is(.login-card,.metric,.workspace,.record-sidebar,.session-box,.editor-panel,.form-section,.dashboard,.modal,.panel){
+  background:rgba(8,8,9,.90)!important;border-color:rgba(236,231,223,.12)!important;color:#ece7df!important;
+}
+body:has(.admin-shell) :is(.topbar,.editor-head,.form-section,.sidebar-footer){border-color:rgba(236,231,223,.12)!important}
+body:has(.admin-shell) :is(.login-copy,.dashboard-subtitle,.metric span,.record-meta,.login-foot,.sidebar-footer,.editor-status){color:rgba(236,231,223,.60)!important}
+body:has(.admin-shell) :is(.eyebrow,.record-item .record-code,.section-heading>span){color:#d4a66a!important}
+body:has(.admin-shell) :is(input,textarea,select){
+  background:rgba(8,8,9,.92)!important;color:#ece7df!important;border-color:rgba(236,231,223,.24)!important;
+}
+body:has(.admin-shell) .primary-button{background:#d4a66a!important;color:#000!important;border-color:#d4a66a!important}
+body:has(.admin-shell) :is(.secondary-button,.quiet-button,.add-button){
+  background:rgba(8,8,9,.9)!important;color:#ece7df!important;border-color:rgba(236,231,223,.24)!important;
+}
+body:has(.admin-shell) :is(.record-item:hover,.record-item[aria-current=true]){background:rgba(212,166,106,.09)!important}
+body:has(.admin-shell) :is(.record-item .record-title,.metric b,.editor-head h2){color:#ece7df!important}
+body:has(.admin-shell) .brand-mark{color:#f0d5ad!important;border-color:rgba(236,231,223,.24)!important}
