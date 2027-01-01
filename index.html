@@ -2492,6 +2492,7 @@
       moteGeo.setDrawRange(0, Math.floor(MAX_MOTES * preset.rockScale));
       emberGeo.setDrawRange(0, Math.floor(MAX_EMBERS * preset.rockScale));
       document.querySelectorAll('.quality-btn').forEach((btn) => btn.classList.toggle('active', btn.dataset.quality === presetName));
+      if (whiteSingularity && typeof whiteSingularity.setQuality === 'function') whiteSingularity.setQuality(presetName);
     }
 
     window.SolarStage = {
