@@ -566,12 +566,12 @@ html[data-theme="light"] #webgl-fallback p { color: #4a5568 !important; }
   border-radius: 999px;
   background: transparent;
   color: var(--ink-muted);
-  font-family: var(--mono);
-  font-size: 9px;
+  font-family: var(--sans);
+  font-size: 12px;
   font-weight: 400;
   line-height: 1;
-  letter-spacing: .08em;
-  text-transform: uppercase;
+  letter-spacing: .06em;
+  text-transform: none;
   transition: color .25s ease,background-color .25s ease;
 }
 .theme-opt:hover { color: var(--ink); }
@@ -590,7 +590,7 @@ html[data-theme="light"] .theme-opt.active {
 }
 @media(max-width:760px) {
   .theme-switch { gap: 0; }
-  .theme-opt { min-height: 28px; padding: 4px 6px; font-size: 8px; }
+  .theme-opt { min-height: 28px; padding: 4px 6px; font-size: 12px; }
 }
 @media(max-width:540px) {
   .top-actions { gap: 8px !important; }
