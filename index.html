@@ -1135,7 +1135,7 @@
 
     let createWhiteSingularity = null;
     try {
-      ({ createWhiteSingularity } = await import('./assets/js/white-singularity.js?v=fundanics-white-singularity-polish-20270101'));
+      ({ createWhiteSingularity } = await import('./assets/js/white-singularity.js?v=fundanics-black-core-day-20270101-r1'));
     } catch (error) {
       console.warn('White Singularity module unavailable; Night mode remains available.', error);
     }
@@ -2800,8 +2800,8 @@
       emberPoints.visible = themeMix < 0.5 && distFromSun < 220.0;
       motePoints.visible = themeMix < 0.5;
       asteroidMat.uniforms.uDayFade.value = themeMix;
-      beltGroup.visible = true;
-      if (whiteSingularity) whiteSingularity.update(t, themeMix, solarScale, state.hoverMix, state.pulseEnergy, distFromSun);
+      beltGroup.visible = themeMix < 0.999;
+      if (whiteSingularity) whiteSingularity.update(t, themeMix, solarScale, state.hoverMix, state.pulseEnergy, distFromSun, camera);
       flameMat.uniforms.uScale.value = solarScale;
       asteroidMat.uniforms.uScale.value = solarScale;
 
