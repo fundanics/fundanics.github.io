@@ -631,3 +631,91 @@ html[data-theme="light"] #bg-canvas-container.webgl-ready {
 html[data-theme="light"] #bg-canvas-container canvas {
   background: transparent !important;
 }
+
+
+/* Responsive integrity layer — shared across the public FUNDANICS pages. */
+html, body { max-width:100%; overflow-x:clip; }
+body { min-width:320px; }
+body :is(img, picture, video, iframe, canvas, svg) { max-width:100%; }
+body :is(main, article, section, .wrap, .container, .content, .page-wrap, .page-content, .research-content) { min-width:0; }
+body :is(pre, .eq, .code-block, .code-wrap) { max-width:100%; overflow-x:auto; overscroll-behavior-x:contain; }
+body :is(h1,h2,h3,h4,.page-title,.record-title,.live-record-title) { overflow-wrap:anywhere; text-wrap:balance; }
+body :is(.cols,.two,.hero-grid,.rec,.stats,.rail,.row,.news li,.tool .grid) > * { min-width:0; }
+body :is(table,.data) { max-width:100%; }
+body :is(.table-wrap,.table-responsive,.data-wrap) { max-width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+body :is(input,textarea,select,button) { max-width:100%; }
+body .site-header { max-width:100vw; }
+body .site-header .hbar { min-width:0; }
+body .brand, body .nav { min-width:0; }
+body .nav a { overflow-wrap:anywhere; }
+
+@media (max-width: 760px) {
+  body:not(:has(#bg-canvas-container)) .wrap {
+    width:100%; max-width:100%;
+    padding-left:clamp(14px,4vw,24px);
+    padding-right:clamp(14px,4vw,24px);
+  }
+  body:not(:has(#bg-canvas-container)) .site-header .hbar {
+    min-height:58px; gap:.65rem; flex-wrap:wrap;
+  }
+  body:not(:has(#bg-canvas-container)) .site-header .brand {
+    max-width:calc(100% - 68px);
+    font-size:clamp(.82rem,3.4vw,1rem);
+    letter-spacing:clamp(.10em,1.2vw,.20em);
+    overflow-wrap:anywhere;
+  }
+  body:not(:has(#bg-canvas-container)) .site-header .brand small {
+    white-space:normal; line-height:1.35; font-size:.54rem;
+  }
+  body:not(:has(#bg-canvas-container)) .menu-btn { min-height:42px; padding:.55rem .7rem; }
+  body:not(:has(#bg-canvas-container)) .nav.open {
+    max-height:calc(100dvh - 60px); overflow-y:auto; overscroll-behavior:contain;
+  }
+  body:not(:has(#bg-canvas-container)) :is(.hero-grid,.two,.rec) { grid-template-columns:minmax(0,1fr); }
+  body:not(:has(#bg-canvas-container)) .rec { gap:1rem; }
+  body:not(:has(#bg-canvas-container)) .toc {
+    position:relative; top:auto; max-height:260px; overflow:auto;
+  }
+  body:not(:has(#bg-canvas-container)) .cols {
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));
+  }
+  body:not(:has(#bg-canvas-container)) .stats {
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,128px),1fr));
+  }
+  body:not(:has(#bg-canvas-container)) .news li { grid-template-columns:minmax(0,1fr); gap:.25rem; }
+  body:not(:has(#bg-canvas-container)) .row { grid-template-columns:minmax(0,1fr); gap:.4rem; }
+  body:not(:has(#bg-canvas-container)) .rail { grid-template-columns:minmax(0,1fr); }
+  body:not(:has(#bg-canvas-container)) .site-footer {
+    flex-direction:column; align-items:flex-start; gap:.85rem;
+  }
+  body:not(:has(#bg-canvas-container)) .actions { gap:.5rem; }
+  body:not(:has(#bg-canvas-container)) .btn {
+    min-height:42px; display:inline-flex; align-items:center; justify-content:center;
+  }
+}
+@media (max-width: 420px) {
+  body:not(:has(#bg-canvas-container)) :is(.pagehead h1,.hero h1) {
+    font-size:clamp(1.8rem,9vw,2.45rem); overflow-wrap:anywhere;
+  }
+  body:not(:has(#bg-canvas-container)) .stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  body:not(:has(#bg-canvas-container)) :is(pre,pre.eq) { font-size:.76rem; padding:.75rem; }
+  body:not(:has(#bg-canvas-container)) .lead { font-size:1.02rem; }
+  body:not(:has(#bg-canvas-container)) .btn { padding:.75rem .85rem; }
+}
+@media (max-height: 560px) and (orientation:landscape) {
+  body:not(:has(#bg-canvas-container)) .site-header { position:relative; }
+  body:not(:has(#bg-canvas-container)) .pagehead { padding-top:1.4rem; }
+  body:not(:has(#bg-canvas-container)) .toc { max-height:40dvh; }
+}
+
+/* Casual copy/drag deterrent. Editable fields remain typeable, but clipboard actions are blocked. */
+body, body * {
+  -webkit-user-select:none !important;
+  user-select:none !important;
+  -webkit-touch-callout:none;
+}
+body :is(input,textarea,select,[contenteditable="true"],[role="textbox"]) {
+  -webkit-user-select:text !important;
+  user-select:text !important;
+  -webkit-touch-callout:default;
+}
