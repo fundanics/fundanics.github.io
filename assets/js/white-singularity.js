@@ -303,7 +303,10 @@ export function createWhiteSingularity(THREE, scene, options = {}) {
       color: spec.color,
       map: map || null,
       roughness: spec.surface === "gas" ? 0.63 : 0.84,
-      metalness: 0.015
+      metalness: 0.015,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false
     });
     const mesh = new THREE.Mesh(
       new THREE.SphereGeometry(spec.size, lowEnd ? 18 : 32, lowEnd ? 14 : 24),
@@ -487,6 +490,7 @@ export function createWhiteSingularity(THREE, scene, options = {}) {
       const a = spec.phase + time * spec.speed;
       mesh.position.set(Math.cos(a) * spec.orbit, Math.sin(a) * spec.orbit * 0.78, 0);
       mesh.rotation.y = time * mesh.userData.rotationRate;
+      mesh.material.opacity = amount;
       if (mesh.userData.ringMaterial) mesh.userData.ringMaterial.opacity = amount * 0.72;
     });
     ambient.visible = key.visible = rim.visible = amount > 0.01;
