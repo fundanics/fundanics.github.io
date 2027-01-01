@@ -60,4 +60,26 @@
   mo.observe(document.body,{childList:true,subtree:true});
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+
+ // Best-effort casual-copy deterrents. Public client-side content cannot be made impossible to inspect.
+ const cancel=(event)=>{event.preventDefault();event.stopPropagation();};
+ ['copy','cut','paste','beforecopy','beforecut','beforepaste'].forEach(type=>{
+  document.addEventListener(type,cancel,true);
+ });
+ document.addEventListener('contextmenu',cancel,true);
+ document.addEventListener('dragstart',event=>{
+  if(event.target && event.target.closest('img,video,canvas,a,[draggable="true"]')) cancel(event);
+ },true);
+ document.addEventListener('selectstart',event=>{
+  if(!event.target || !event.target.closest('input,textarea,select,[contenteditable="true"],[role="textbox"]')) cancel(event);
+ },true);
+ document.addEventListener('keydown',event=>{
+  const key=(event.key||'').toLowerCase();
+  const mod=event.ctrlKey||event.metaKey;
+  const clipboardKey=mod && ['c','x','v'].includes(key);
+  const fileKey=mod && ['s','u','p'].includes(key);
+  const devtoolsKey=event.key==='F12' || (mod && event.shiftKey && ['i','j','c'].includes(key));
+  const insertPaste=event.shiftKey && event.key==='Insert';
+  if(clipboardKey||fileKey||devtoolsKey||insertPaste) cancel(event);
+ },true);
 })();
