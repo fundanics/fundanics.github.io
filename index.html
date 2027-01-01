@@ -1152,6 +1152,15 @@
 
     const DEFAULT_CAM = { radius: 15.8, theta: 0.0, phi: Math.PI * 0.485 };
     const UNIVERSE_CAM = { radius: 1080.0, theta: 0.36, phi: 1.06 };
+
+    // Reframe the wide observatory scene for the current viewport aspect ratio.
+    function responsiveHomeRadius(aspect = window.innerWidth / Math.max(window.innerHeight, 1)) {
+      const framingAspect = Math.min(1.56, Math.max(0.90, aspect || 1));
+      const halfWidth = 9.65 * 1.07;
+      const halfFov = Math.tan(THREE.MathUtils.degToRad(45) * 0.5);
+      return Math.max(DEFAULT_CAM.radius, halfWidth / (halfFov * framingAspect));
+    }
+    const INITIAL_HOME_RADIUS = responsiveHomeRadius();
     const MIN_CAM_RADIUS = 6.8;
     const MAX_CAM_RADIUS = 1750.0;
 
@@ -1192,8 +1201,8 @@
       hoverMix: 0,
       pulseEnergy: 0,
       pulseWaveTime: 0,
-      camTarget:  { ...DEFAULT_CAM },
-      camCurrent: { ...DEFAULT_CAM },
+      camTarget:  { ...DEFAULT_CAM, radius: INITIAL_HOME_RADIUS },
+      camCurrent: { ...DEFAULT_CAM, radius: INITIAL_HOME_RADIUS },
       focusTargetVec:  new THREE.Vector3(0, 0, 0),
       focusCurrentVec: new THREE.Vector3(0, 0, 0),
       activeGalaxyIndex: -1,
@@ -1288,7 +1297,7 @@
         // The Ten-Galaxy view remains available through the existing toggle.
         if (wasDayMode || state.camTarget.radius > 120.0 || state.activeGalaxyIndex !== -1) {
           state.focusTargetVec.set(0, 0, 0);
-          state.camTarget.radius = DEFAULT_CAM.radius;
+          state.camTarget.radius = responsiveHomeRadius();
           state.camTarget.theta = DEFAULT_CAM.theta;
           state.camTarget.phi = DEFAULT_CAM.phi;
           state.activeGalaxyIndex = -1;
@@ -1337,11 +1346,25 @@
 
     const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 4500);
 
+    let lastResponsiveHomeRadius = INITIAL_HOME_RADIUS;
+
     function fitCamera() {
-      const w = window.innerWidth, h = window.innerHeight;
-      camera.aspect = w / h;
-      camera.zoom = Math.min(1, camera.aspect / 0.9);
-      if (h > w) camera.setViewOffset(w, h, 0, h * 0.06, w, h);
+      const w = Math.max(1, window.visualViewport?.width || window.innerWidth);
+      const h = Math.max(1, window.visualViewport?.height || window.innerHeight);
+      const aspect = w / h;
+      const nextHomeRadius = responsiveHomeRadius(aspect);
+      if (lastResponsiveHomeRadius > 0 &&
+          Math.abs(nextHomeRadius - lastResponsiveHomeRadius) > 0.5 &&
+          state.activeGalaxyIndex === -1 && state.camTarget.radius < 90) {
+        const targetRatio = state.camTarget.radius / lastResponsiveHomeRadius;
+        const currentRatio = state.camCurrent.radius / lastResponsiveHomeRadius;
+        state.camTarget.radius = THREE.MathUtils.clamp(nextHomeRadius * targetRatio, MIN_CAM_RADIUS, 90);
+        state.camCurrent.radius = THREE.MathUtils.clamp(nextHomeRadius * currentRatio, MIN_CAM_RADIUS, 90);
+      }
+      lastResponsiveHomeRadius = nextHomeRadius;
+      camera.aspect = aspect;
+      camera.zoom = Math.min(1, aspect / 0.9);
+      if (h > w) camera.setViewOffset(w, h, 0, h * 0.035, w, h);
       else camera.clearViewOffset();
       camera.updateProjectionMatrix();
     }
@@ -2436,7 +2459,7 @@
       closeHypothesis(true);
       closeMenu();
       state.focusTargetVec.set(0, 0, 0);
-      state.camTarget.radius = DEFAULT_CAM.radius;
+      state.camTarget.radius = responsiveHomeRadius();
       state.camTarget.theta = DEFAULT_CAM.theta;
       state.camTarget.phi = DEFAULT_CAM.phi;
       if (!silentToast) showToast(themeMix > 0.5 ? 'Focused on Black Hole' : 'Focused on Solar Core');
