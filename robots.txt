@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /admin/
 
-Sitemap: https://fundanics.github.io/sitemap.xml
+Sitemap: https://fundanics.pages.dev/sitemap.xml
