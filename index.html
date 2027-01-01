@@ -957,6 +957,102 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
     }
+    /* Ratio-specific controls for compact phones, tablets and landscape screens. */
+    html, body { width:100%; max-width:100%; min-width:320px; overflow-x:clip; }
+    #bg-canvas-container {
+      position:fixed; inset:0; width:auto; height:100vh; height:100dvh;
+      min-height:100svh; overflow:hidden;
+    }
+    #bg-canvas-container canvas { width:100% !important; height:100% !important; display:block; }
+    .top-bar, .bottom-bar { width:100%; max-width:100vw; }
+    .brand, .top-actions, .colophon, .stage-dock,
+    .menu-grid, .menu-nav-col, .menu-preview-col, .preview-stage { min-width:0; }
+
+    @media (max-width:860px) {
+      .top-bar { padding-left:clamp(14px,3vw,24px); padding-right:clamp(14px,3vw,24px); }
+      .top-actions { gap:clamp(8px,1.8vw,16px); }
+      .bottom-bar { gap:clamp(10px,2vw,18px); }
+      .stage-links { gap:clamp(9px,2vw,16px); }
+    }
+    @media (max-width:640px) {
+      .top-bar {
+        display:flex; flex-direction:column; align-items:stretch; justify-content:flex-start;
+        gap:9px; padding:max(10px,env(safe-area-inset-top)) 14px 8px;
+      }
+      .brand { align-self:flex-start; gap:8px; min-height:24px; }
+      .brand-mark { width:20px; height:20px; }
+      .brand-wordmark { font-size:10px; letter-spacing:.22em; }
+      .top-actions {
+        width:100%; display:flex; align-items:center; justify-content:space-between;
+        gap:7px; flex-wrap:nowrap;
+      }
+      .theme-switch { flex-shrink:0; }
+      .theme-opt { min-height:30px; padding:5px 7px; font-size:10px; letter-spacing:.025em; }
+      .quiet-btn { flex:0 0 auto; font-size:10px; letter-spacing:.02em; padding:6px 1px; }
+      .menu-trigger { flex:0 0 auto; gap:7px; padding:7px 0 7px 9px; font-size:10px; letter-spacing:.08em; }
+      .menu-lines { width:15px; }
+      .bottom-bar {
+        align-items:flex-end; gap:10px;
+        padding:10px 14px max(12px,env(safe-area-inset-bottom));
+      }
+      .colophon { flex:1 1 auto; max-width:min(70vw,360px); }
+      .colophon-title { font-size:clamp(18px,4.8vw,24px); line-height:1.15; margin-bottom:0; }
+      .colophon-note { display:none; }
+      .stage-dock { flex:0 0 auto; gap:5px; max-width:30vw; }
+      .stage-links { gap:8px; font-size:8px; letter-spacing:.08em; }
+      .stage-drawer { width:min(270px,calc(100vw - 28px)); padding:12px; }
+      .drawer-head { gap:8px; font-size:9px; }
+      .drawer-btn { min-height:38px; padding:8px 4px; font-size:9px; }
+      .dynamic-menu { overflow-y:auto; }
+      .menu-topbar { gap:12px; padding:max(12px,env(safe-area-inset-top)) 16px 12px; }
+      .menu-search-wrap { min-width:0; }
+      .menu-grid { grid-template-columns:minmax(0,1fr); overflow-y:auto; }
+      .menu-nav-col, .menu-preview-col { padding:20px 18px; }
+      .menu-nav-col { gap:20px; }
+      .page-link-row { gap:10px; }
+      .page-link-left { gap:10px; min-width:0; }
+      .page-title { font-size:clamp(20px,6vw,27px); }
+      .page-route { display:none; }
+      #hypothesis-panel {
+        left:10px; right:10px; top:auto;
+        bottom:max(66px,calc(env(safe-area-inset-bottom) + 54px));
+        width:auto; max-height:min(62dvh,520px); padding:16px 15px;
+      }
+      #hypothesis-panel.panel-hidden { transform:translateY(14px); }
+      #hypothesis-panel.panel-open { transform:translateY(0); }
+      .galaxy-label { max-width:min(68vw,250px); font-size:9px; gap:5px; padding:4px 7px; }
+    }
+    @media (max-width:380px) {
+      .top-bar { padding-left:11px; padding-right:11px; }
+      .brand-wordmark { font-size:9px; letter-spacing:.18em; }
+      .top-actions { gap:5px; }
+      .theme-opt { padding:5px 5px; font-size:9px; }
+      .quiet-btn { font-size:9px; }
+      .menu-trigger { font-size:9px; gap:5px; padding-left:7px; }
+      .bottom-bar { padding-left:11px; padding-right:11px; }
+      .colophon { max-width:68vw; }
+      .colophon-title { font-size:18px; }
+    }
+    @media (max-height:560px) and (orientation:landscape) {
+      .top-bar { flex-direction:row; align-items:center; gap:10px; padding:8px 14px 6px; }
+      .brand { gap:7px; }
+      .brand-mark { width:18px; height:18px; }
+      .brand-wordmark { font-size:9px; letter-spacing:.17em; }
+      .top-actions { width:auto; margin-left:auto; gap:8px; }
+      .theme-opt { min-height:26px; padding:4px 6px; font-size:9px; }
+      .quiet-btn, .menu-trigger { font-size:9px; }
+      .bottom-bar { padding:7px 14px max(8px,env(safe-area-inset-bottom)); }
+      .colophon { max-width:55vw; }
+      .colophon-title { font-size:18px; line-height:1.1; }
+      .colophon-note { display:none; }
+      #hypothesis-panel { max-height:68dvh; padding:13px 14px; }
+      .menu-topbar { padding:8px 16px; }
+      .menu-nav-col, .menu-preview-col { padding:14px 18px; }
+    }
+    @media (min-width:1600px) {
+      .colophon { max-width:480px; }
+      .colophon-title { font-size:clamp(28px,2vw,36px); }
+    }
   </style>
 <link rel="stylesheet" href="./assets/css/theme-controls.css?v=fundanics-white-singularity-polish-20270101" data-fundanics-theme-controls="1">
 </head>
