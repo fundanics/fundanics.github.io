@@ -281,7 +281,7 @@ ${pubinfo}
 write('assets/favicon.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#1b1f24"/><path d="M18 16h30v8H27v8h17v8H27v12h-9z" fill="#fff"/><rect x="44" y="44" width="6" height="6" fill="#6c8cff"/></svg>\n`);
 const urls = ['', 'research/', 'investigations/', 'domains/', 'publications/', 'laboratory/', 'about/', 'contact/', ...RECORDS.map(recUrl), ...DOMAINS.map(d => `domains/${d.slug}/`)];
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${SITE}${u}</loc><lastmod>${BUILD_DATE}</lastmod></url>`).join('\n')}\n</urlset>\n`);
-write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}sitemap.xml\n`);
+write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /admin/\n\nSitemap: ${SITE}sitemap.xml\n`);
 write('.nojekyll', '');
 write('render.yaml', `services:\n  - type: web\n    name: fundanics\n    runtime: static\n    buildCommand: echo "static site, no build"\n    staticPublishPath: .\n    headers:\n      - path: /*\n        name: X-Content-Type-Options\n        value: nosniff\n      - path: /*\n        name: Referrer-Policy\n        value: strict-origin-when-cross-origin\n`);
 console.log('built', urls.length + 1, 'pages');
